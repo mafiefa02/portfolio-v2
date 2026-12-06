@@ -13,9 +13,10 @@ const y: Record<Place, string> = {
   below: '0.4rem',
 };
 
-/** Rough label width as a percent of the map, measured on a 320px screen where
-    the map is about 280px wide and the labels are 13px. Only an estimate, so
-    it moves a label only when the real one is nowhere near fitting. */
+/** Label width as a percent of the map, guessed from the name's length against
+    a 320px screen, where the map is about 280px wide and the labels are 13px.
+    Only a guess, so it moves a label only when the real one is nowhere near
+    fitting. */
 const widthPct = (city: (typeof cities)[number]) =>
   (((city.name.length + (city.home ? 7 : 0)) * 7) / 280) * 100;
 

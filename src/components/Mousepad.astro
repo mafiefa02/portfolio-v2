@@ -15,6 +15,10 @@ const markerX = startCentre + CM_PER_360;
 // A slower sens needs more pad than there is. Drawing the marker anyway puts
 // it and its label past the pad's right edge, which scrolls the page sideways.
 const turnFits = markerX <= PAD.w - 0.2;
+const markerPct = (markerX / PAD.w) * 100;
+// The label is centred on the marker, so near either end of the pad it still
+// reaches past the edge even when the marker itself fits. There it grows inward.
+const labelShift = markerPct > 80 ? '-100%' : markerPct < 20 ? '0' : '-50%';
 const turns = CM_PER_360.toFixed(1);
 ---
 
@@ -87,7 +91,7 @@ const turns = CM_PER_360.toFixed(1);
         turnFits && (
           <span
             class="pointer-events-none absolute bottom-0 font-mono text-xs whitespace-nowrap text-slate-500"
-            style={`left:${((markerX / PAD.w) * 100).toFixed(2)}%;transform:translateX(-50%)`}
+            style={`left:${markerPct.toFixed(2)}%;transform:translateX(${labelShift})`}
           >
             one full turn
           </span>
