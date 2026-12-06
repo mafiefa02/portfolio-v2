@@ -1,3 +1,5 @@
+import { SITE } from './site';
+
 export type Link = { label: string; href: string };
 
 export type Highlight = { text: string; metric?: string };
@@ -36,6 +38,16 @@ export const profile = {
     { label: 'LinkedIn', href: 'https://linkedin.com/in/mafiefa/' },
     { label: 'Upwork', href: 'https://www.upwork.com/freelancers/~0120241e9c7a598527' },
   ] satisfies Link[],
+};
+
+export const seo = {
+  canonical: `${SITE}/`,
+  title: 'Afief Abdurrahman, Full-Stack Engineer',
+  description:
+    'Afief Abdurrahman is a full-stack engineer in Indonesia who builds web and mobile software with a team of AI agents.',
+  ogImage: `${SITE}/og.png`,
+  ogImageAlt: 'Afief Abdurrahman, I build software with a team of AI agents.',
+  themeColor: '#1d4ed8',
 };
 
 export const jobs: Job[] = [
