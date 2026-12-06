@@ -3,6 +3,7 @@ import katex from 'katex';
 import Base from '../layouts/Base.astro';
 import Rows from '../components/Rows.astro';
 import OffTheClock from '../components/OffTheClock.astro';
+import { now } from '../data/off-the-clock';
 import { awards, earlier, earlierRoles, education, jobs, profile, projects } from '../data/profile';
 import type { Row } from '../data/profile';
 
@@ -279,6 +280,9 @@ const rowSections = (
           </button>
           <span data-copy-status role="status" class="sr-only"></span>
         </div>
+        <p class="mt-3 text-sm text-pretty text-slate-500">
+          <span class="me-1 font-mono text-xs text-blue-700">Now:</span>{now}
+        </p>
       </footer>
     </main>
   </div>
