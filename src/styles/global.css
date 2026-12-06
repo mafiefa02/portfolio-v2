@@ -1,19 +1,74 @@
 @import 'tailwindcss';
+@import './theme.css';
 
-/* Tailwind 4 ships OKLCH palettes. The mock and the SVG use Tailwind 3 hexes,
-   so pin the shades the page uses or the text blue drifts from the bob blue. */
 @theme {
   --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
-
-  --color-slate-100: #f1f5f9;
-  --color-slate-500: #64748b;
-  --color-slate-700: #334155;
-  --color-slate-900: #0f172a;
-  --color-blue-300: #93c5fd;
-  --color-blue-700: #1d4ed8;
-  --color-blue-800: #1e40af;
-
   --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* The shades the page already writes are pointed at theme tokens, so every
+   `text-slate-500` follows the mode without touching the markup. */
+:root {
+  --color-slate-100: var(--line);
+  --color-slate-300: var(--line-strong);
+  --color-slate-500: var(--muted);
+  --color-slate-700: var(--mid);
+  --color-slate-900: var(--ink);
+  --color-blue-700: var(--accent);
+
+  /* Hover mixes toward ink, so it darkens in light and lightens in dark. Both
+     directions move the label's contrast up, never down. */
+  --accent-fill-hover: color-mix(in oklab, var(--accent-fill), var(--ink) 18%);
+  --link-rest: color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+body {
+  background-color: var(--bg);
+}
+
+::selection {
+  background-color: color-mix(in oklab, var(--accent) 25%, transparent);
+}
+
+/* The accent as a fill needs its own label colour, which no other element
+   should inherit. */
+.cta {
+  background-color: var(--accent-fill);
+  color: var(--on-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    background-color: var(--accent-fill-hover);
+  }
+}
+
+/* Colours for drawn parts, so no SVG carries a hex. */
+.f-ink {
+  fill: var(--ink);
+}
+.s-ink {
+  stroke: var(--ink);
+}
+.f-accent {
+  fill: var(--accent-strong);
+}
+.s-accent {
+  stroke: var(--accent-strong);
+}
+.f-surface {
+  fill: var(--surface);
+}
+.f-bg {
+  fill: var(--bg);
+}
+.s-draw {
+  stroke: var(--draw);
+}
+.map-dot {
+  background-color: var(--accent-strong);
+}
+.map-dot-home {
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent-strong) 20%, transparent);
 }
 
 /* The hero needs a wider text measure than max-w-3xl allows, but its left edge
@@ -57,8 +112,16 @@
 
 .graph-paper {
   background-image:
-    linear-gradient(to right, rgb(29 78 216 / 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(29 78 216 / 0.06) 1px, transparent 1px);
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--accent-strong) var(--grid-alpha), transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--accent-strong) var(--grid-alpha), transparent) 1px,
+      transparent 1px
+    );
   background-size: 24px 24px;
 }
 
@@ -95,7 +158,7 @@
   text-decoration-line: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
-  text-decoration-color: var(--link-rest, rgb(0 0 0 / 0.2));
+  text-decoration-color: var(--link-rest);
   transition:
     text-decoration-color 150ms ease,
     color 150ms ease;
@@ -145,10 +208,16 @@
 .pendulum-bob[data-dragging='true'] {
   transform: scale(1.15);
 }
+/* Two circles: a page-coloured halo on the bob, an ink ring outside it. Each
+   edge then contrasts with what it touches, in every theme. */
 g:has(> .pendulum-handle:focus-visible) > .pendulum-bob {
-  stroke: #93c5fd;
+  stroke: var(--bg);
   stroke-width: 4;
   paint-order: stroke;
+}
+g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
+  stroke: var(--ink);
+  stroke-width: 2;
 }
 @media (hover: hover) and (pointer: fine) {
   /* :where() drops the specificity so the grab scale still wins under a cursor. */
@@ -175,8 +244,8 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-bob {
 }
 
 .pad-mouse:focus-visible > rect {
-  stroke: #1d4ed8;
-  stroke-width: 1;
+  stroke: var(--ink);
+  stroke-width: 0.5;
 }
 
 /* Two rules so neither the display utility nor [hidden] has to win on order. */

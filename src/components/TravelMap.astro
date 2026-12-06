@@ -19,7 +19,7 @@ const at = (city: (typeof cities)[number]) => `left:${pctX(city.lon)}%;top:${pct
     {
       cities.map((city) => (
         <span
-          class:list={['absolute rounded-full bg-blue-700', city.home ? 'size-2.5 ring-4 ring-blue-700/20' : 'size-2']}
+          class:list={['map-dot absolute rounded-full', city.home ? 'map-dot-home size-2.5' : 'size-2']}
           style={`${at(city)};transform:translate(-50%,-50%)`}
         />
       ))
