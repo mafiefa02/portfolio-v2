@@ -208,13 +208,17 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
     return Math.hypot(x - bobNow.x, y - bobNow.y) <= radius;
   };
 
+  // One finger owns the drag. Without this a second finger landing on the bob
+  // re-grabs it, and lifting that finger ends the first one's drag.
+  let activeId: number | null = null;
+
   // iOS ignores touch-action on SVG children, and touch-action on the whole SVG
   // would trap page scrolls that merely pass over it. Cancelling only the
   // touches that start on the bob keeps both.
   svg.addEventListener(
     'touchstart',
     (e) => {
-      const t = e.touches[0];
+      const t = e.changedTouches[0];
       if (t && nearBob(t.clientX, t.clientY, grabRadius('touch'))) e.preventDefault();
     },
     { passive: false },
@@ -228,7 +232,12 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
   );
 
   svg.addEventListener('pointerdown', (e) => {
+    // The same pointer pressing twice means its release never arrived, so it
+    // takes the drag back. A second finger has another id and is still ignored.
+    if (activeId !== null && e.pointerId !== activeId) return;
+    if (e.button !== 0) return;
     if (!nearBob(e.clientX, e.clientY, grabRadius(e.pointerType))) return;
+    activeId = e.pointerId;
     // Without this a mouse press starts a text selection that follows the drag.
     e.preventDefault();
     getSelection()?.removeAllRanges();
@@ -249,7 +258,7 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
   });
 
   svg.addEventListener('pointermove', (e) => {
-    if (!s.dragging) return;
+    if (!s.dragging || e.pointerId !== activeId) return;
     const p = toSvg(e);
     const dx = p.x - s.grab.dx - PIVOT.x;
     const dy = p.y - s.grab.dy - PIVOT.y;
@@ -269,7 +278,9 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
     return wrap(last.theta - first.theta) / ((last.t - first.t) / 1000);
   };
 
-  const release = () => {
+  const release = (e?: PointerEvent) => {
+    if (e && e.pointerId !== activeId) return;
+    activeId = null;
     if (!s.dragging) return;
     s.dragging = false;
     bob.dataset.dragging = 'false';
@@ -291,9 +302,10 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
     wake();
   };
 
-  svg.addEventListener('pointerup', release);
-  svg.addEventListener('pointercancel', release);
-  // If capture failed or was taken away, the pointerup lands elsewhere.
+  // On the window, not the SVG: if capture failed or was taken away, the
+  // release lands somewhere else on the page and the swing would stay held.
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
   svg.addEventListener('lostpointercapture', release);
 
   handle.addEventListener('keydown', (e) => {

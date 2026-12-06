@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { PIVOT, W } from '../src/data/pendulum';
+
 declare global {
   interface Window {
     pd: {
@@ -19,7 +21,9 @@ declare global {
 // Playwright's mouse chases a bob that keeps moving between calls, so the
 // drags are dispatched PointerEvents driven from inside the page instead.
 async function install(page: Page) {
-  await page.addInitScript(() => {
+  // The SVG is rendered wider than its viewBox, so the helpers need the same
+  // constants the page draws from to turn SVG units into client pixels.
+  await page.addInitScript((geo: { pivotX: number; pivotY: number; w: number }) => {
     const raf = requestAnimationFrame;
     window.lastRaf = 0;
     window.requestAnimationFrame = (cb) => {
@@ -54,10 +58,11 @@ async function install(page: Page) {
       },
       at(deg, lengthPx) {
         const r = rect();
+        const scale = r.width / geo.w;
         const rad = (deg * Math.PI) / 180;
         return {
-          x: r.left + 120 + lengthPx * Math.sin(rad),
-          y: r.top + 18 + lengthPx * Math.cos(rad),
+          x: r.left + (geo.pivotX + lengthPx * Math.sin(rad)) * scale,
+          y: r.top + (geo.pivotY + lengthPx * Math.cos(rad)) * scale,
         };
       },
       frame,
@@ -79,7 +84,7 @@ async function install(page: Page) {
         return -1;
       },
     };
-  });
+  }, { pivotX: PIVOT.x, pivotY: PIVOT.y, w: W });
 }
 
 async function open(page: Page, reduced = false) {
@@ -435,7 +440,7 @@ test('on a touch screen the bob takes the gesture and the rest of the page still
   const bob = (await page.locator('[data-bob]').boundingBox())!;
   const bx = bob.x + bob.width / 2;
   const by = bob.y + bob.height / 2;
-  // 30px off-centre: inside the fingertip radius, outside the 14px bob.
+  // 30px off-centre: inside the fingertip radius, outside the drawn bob.
   await touch('touchStart', bx + 30, by);
   for (let i = 1; i <= 10; i++) await touch('touchMove', bx + 30 + i * 6, by + i * 2);
   const lengthWhileDragging = await page.evaluate(() => window.pd.length());
@@ -449,4 +454,107 @@ test('on a touch screen the bob takes the gesture and the rest of the page still
   expect(blocked).toEqual([true, false]);
   expect(lengthWhileDragging).not.toBe('1.00');
   await context.close();
+});
+
+test('a second finger cannot hijack or end a bob drag', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await install(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('[data-pendulum]').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(700);
+
+  const cdp = await context.newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: { id: number; x: number; y: number }[]) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: points.map((p) => ({ id: p.id, x: Math.round(p.x), y: Math.round(p.y) })),
+    });
+
+  const bob = (await page.locator('[data-bob]').boundingBox())!;
+  const bx = bob.x + bob.width / 2;
+  const by = bob.y + bob.height / 2;
+  const a = { id: 1, x: bx, y: by };
+  const held = { id: 1, x: bx + 60, y: by };
+
+  await send('touchStart', [a]);
+  await send('touchMove', [held]);
+  const pulled = await page.evaluate(() => window.pd.theta());
+  expect(Math.abs(pulled)).toBeGreaterThan(0.1);
+
+  // Finger B grabs the bob too, pulls the other way, then lifts.
+  await send('touchStart', [held, { id: 2, x: bx + 60, y: by }]);
+  await send('touchMove', [held, { id: 2, x: bx - 80, y: by }]);
+  expect(await page.evaluate(() => window.pd.theta())).toBeCloseTo(pulled, 3);
+
+  await send('touchEnd', [{ id: 2, x: bx - 80, y: by }]);
+  expect(await page.evaluate(() => document.documentElement.dataset.dragging)).toBe('true');
+
+  await send('touchMove', [{ id: 1, x: bx + 90, y: by }]);
+  expect(Math.abs(await page.evaluate(() => window.pd.theta()))).toBeGreaterThan(Math.abs(pulled));
+
+  await send('touchEnd', [{ id: 1, x: bx + 90, y: by }]);
+  expect(await page.evaluate(() => document.documentElement.dataset.dragging)).toBeUndefined();
+  await context.close();
+});
+
+test('a right-click on the bob does not start a drag', async ({ page }) => {
+  await open(page);
+  await settled(page);
+
+  const held = await page.evaluate(() => {
+    const p = window.pd.at(0, 120);
+    document.querySelector('[data-handle]')!.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        clientX: p.x,
+        clientY: p.y,
+        bubbles: true,
+        pointerId: 1,
+        pointerType: 'mouse',
+        isPrimary: true,
+        button: 2,
+        buttons: 2,
+      }),
+    );
+    return {
+      root: document.documentElement.dataset.dragging,
+      bob: document.querySelector<SVGCircleElement>('[data-bob]')!.dataset.dragging,
+    };
+  });
+
+  expect(held.root).toBeUndefined();
+  expect(held.bob).not.toBe('true');
+});
+
+test('a release dispatched away from the bob still ends the drag', async ({ page }) => {
+  await open(page, true);
+  await settled(page);
+
+  const seen = await page.evaluate(async () => {
+    const p = window.pd.at(0, 120);
+    window.pd.send('pointerdown', p.x, p.y);
+    window.pd.send('pointermove', p.x + 60, p.y);
+    await window.pd.frame();
+    const during = document.documentElement.dataset.dragging;
+
+    // Nowhere near the SVG, which is what a lost capture leaves behind.
+    dispatchEvent(
+      new PointerEvent('pointerup', { clientX: 0, clientY: 0, pointerId: 1, pointerType: 'mouse', isPrimary: true }),
+    );
+    return { during, after: document.documentElement.dataset.dragging };
+  });
+
+  expect(seen.during).toBe('true');
+  expect(seen.after).toBeUndefined();
+
+  await settled(page);
+  const again = await page.evaluate(async () => {
+    const p = window.pd.at(0, 120);
+    window.pd.send('pointerdown', p.x, p.y);
+    const held = document.documentElement.dataset.dragging;
+    window.pd.send('pointerup', p.x, p.y);
+    return held;
+  });
+  expect(again).toBe('true');
 });

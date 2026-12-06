@@ -1,0 +1,69 @@
+---
+import { DEFAULT_THEME, themes } from '../data/palette';
+
+// Native radios, so arrow keys move within each group for free. Light and Ink
+// are checked here because they are what a page with no script renders.
+const modes = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'system', label: 'System' },
+] as const;
+
+const seg =
+  'seg press relative flex min-h-9 min-w-9 cursor-pointer items-center justify-center gap-1.5 rounded-full text-slate-500 sm:px-2.5';
+---
+
+<div class="switch flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+  <fieldset class="flex items-center">
+    <legend class="sr-only">Colour mode</legend>
+    {
+      modes.map((mode) => (
+        <label class={seg}>
+          <input type="radio" name="mode" value={mode.value} checked={mode.value === 'light'} class="seg-input" />
+          <svg class="seg-icon size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            {mode.value === 'light' && (
+              <Fragment>
+                <circle cx="8" cy="8" r="3.1" fill="currentColor" />
+                <path
+                  d="M8 1.2v1.5M8 13.3v1.5M14.8 8h-1.5M2.7 8H1.2M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1M12.8 12.8l-1.1-1.1M4.3 4.3L3.2 3.2"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linecap="round"
+                />
+              </Fragment>
+            )}
+            {mode.value === 'dark' && (
+              <path d="M13.6 9.8A6.2 6.2 0 0 1 6.2 2.4 6.2 6.2 0 1 0 13.6 9.8Z" fill="currentColor" />
+            )}
+            {mode.value === 'system' && (
+              <Fragment>
+                <circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="1.3" />
+                <path d="M8 2.4a5.6 5.6 0 0 0 0 11.2Z" fill="currentColor" />
+              </Fragment>
+            )}
+          </svg>
+          <span class="seg-name sr-only sm:not-sr-only">{mode.label}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+
+  <fieldset class="flex items-center">
+    <legend class="sr-only">Theme</legend>
+    {
+      Object.entries(themes).map(([name, theme]) => (
+        <label class={seg}>
+          <input
+            type="radio"
+            name="theme"
+            value={name}
+            checked={name === DEFAULT_THEME}
+            class="seg-input"
+          />
+          <span class="swatch size-2.5 shrink-0 rounded-full" data-swatch={name} />
+          <span class="seg-name sr-only sm:not-sr-only">{theme.label}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+</div>

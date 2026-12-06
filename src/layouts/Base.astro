@@ -4,6 +4,7 @@ import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import dmSansLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
 import { jsonLd } from '../data/person-jsonld';
+import { themeNames } from '../data/palette';
 import { seo } from '../data/profile';
 
 interface Props {
@@ -48,8 +49,32 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="twitter:image:alt" content={seo.ogImageAlt} />
 
     <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+
+    {/* is:inline keeps this out of the bundle, so it runs before the first paint. */}
+    <script is:inline define:vars={{ known: themeNames }}>
+      // A block, so these names never reach the page's own scripts.
+      {
+        let mode = null;
+        let theme = null;
+        // Storage can be blocked outright, so only the read is guarded. Past it
+        // the OS preference still decides, and Light and Ink are already on :root.
+        try {
+          mode = localStorage.getItem('mode');
+          theme = localStorage.getItem('theme');
+        } catch {}
+        // Anything but a value the switch still offers means the default, the
+        // same call switch.ts makes once it runs. Disagreeing here is a flash.
+        if (mode !== 'dark' && mode !== 'light') mode = 'system';
+        if (!known.includes(theme)) theme = 'ink';
+
+        const d = document.documentElement;
+        if (mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches))
+          d.dataset.mode = 'dark';
+        d.dataset.theme = theme;
+      }
+    </script>
   </head>
-  <body class="min-h-dvh bg-white font-sans text-slate-900 antialiased">
+  <body class="min-h-dvh font-sans text-slate-900 antialiased">
     <slot />
   </body>
 </html>
