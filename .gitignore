@@ -29,3 +29,6 @@ npm-debug.log*
 
 # private list for scripts/check-content.ts
 scripts/banned-terms.local
+
+# Cloudflare CLI build output
+.cloudflare/
