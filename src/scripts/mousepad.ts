@@ -1,0 +1,101 @@
+import { CM_PER_360, HIT_CM, MAX_TRAVEL, MOUSE, PAD, START_CM } from '../data/off-the-clock';
+
+const pad = document.querySelector<SVGSVGElement>('[data-pad]');
+const mouse = document.querySelector<SVGGElement>('[data-mouse]');
+const travelLine = document.querySelector<SVGLineElement>('[data-travel]');
+const dial = document.querySelector<SVGGElement>('[data-dial-rot]');
+const readout = document.querySelector<HTMLElement>('[data-readout]');
+const hint = document.querySelector<HTMLElement>('[data-pad-hint]');
+
+if (pad && mouse && travelLine && dial && readout) {
+  const startCentre = START_CM + MOUSE.w / 2;
+  let travel = 0;
+  let grab = 0;
+  let dragging = false;
+  let rect = pad.getBoundingClientRect();
+
+  // The viewBox is the pad in centimetres, so one division is the whole
+  // conversion from screen to the number the readout shows.
+  const cm = (clientX: number) => ((clientX - rect.left) / rect.width) * PAD.w;
+  const clamp = (v: number) => Math.min(MAX_TRAVEL, Math.max(0, v));
+
+  const draw = () => {
+    const deg = (travel / CM_PER_360) * 360;
+    const whole = Math.round(deg);
+    mouse.setAttribute('transform', `translate(${travel.toFixed(2)} 0)`);
+    travelLine.setAttribute('x2', (startCentre + travel).toFixed(2));
+    dial.setAttribute('transform', `rotate(${deg.toFixed(1)})`);
+    readout.textContent = `Δx ${travel.toFixed(1)} cm → ${whole}°`;
+    mouse.setAttribute('aria-valuenow', travel.toFixed(1));
+    mouse.setAttribute('aria-valuetext', `${Math.round(travel)} centimetres, ${whole} degrees`);
+  };
+
+  const onMouse = (clientX: number) => {
+    rect = pad.getBoundingClientRect();
+    return Math.abs(cm(clientX) - (startCentre + travel)) <= HIT_CM;
+  };
+
+  // iOS ignores touch-action on SVG children, and blocking the whole pad would
+  // trap scrolls that merely pass over it. Only a touch on the mouse is taken.
+  pad.addEventListener(
+    'touchstart',
+    (e) => {
+      const t = e.touches[0];
+      if (t && onMouse(t.clientX)) e.preventDefault();
+    },
+    { passive: false },
+  );
+  pad.addEventListener('touchmove', (e) => dragging && e.preventDefault(), { passive: false });
+
+  pad.addEventListener('pointerdown', (e) => {
+    if (!onMouse(e.clientX)) return;
+    // Without this a mouse press starts a text selection that follows the drag.
+    e.preventDefault();
+    getSelection()?.removeAllRanges();
+    document.documentElement.dataset.dragging = 'true';
+    try {
+      pad.setPointerCapture(e.pointerId);
+    } catch {}
+    grab = cm(e.clientX) - travel;
+    dragging = true;
+    mouse.dataset.dragging = 'true';
+    if (hint) hint.dataset.hidden = 'true';
+  });
+
+  pad.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    travel = clamp(cm(e.clientX) - grab);
+    draw();
+  });
+
+  const release = () => {
+    if (!dragging) return;
+    dragging = false;
+    mouse.dataset.dragging = 'false';
+    delete document.documentElement.dataset.dragging;
+  };
+  pad.addEventListener('pointerup', release);
+  pad.addEventListener('pointercancel', release);
+  // If capture failed or was taken away, the pointerup lands elsewhere.
+  pad.addEventListener('lostpointercapture', release);
+
+  mouse.addEventListener('keydown', (e) => {
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    travel = clamp(travel + step * (e.shiftKey ? 10 : 1));
+    if (hint) hint.dataset.hidden = 'true';
+    draw();
+  });
+
+  // Static markup until now, so only here does the pad become something to operate.
+  pad.setAttribute('role', 'group');
+  pad.setAttribute('aria-label', 'A mousepad with a mouse you can drag across it');
+  mouse.setAttribute('role', 'slider');
+  mouse.setAttribute('tabindex', '0');
+  mouse.setAttribute('aria-label', 'Mouse travel across the pad');
+  mouse.setAttribute('aria-valuemin', '0');
+  mouse.setAttribute('aria-valuemax', MAX_TRAVEL.toFixed(1));
+  draw();
+  if (hint) hint.dataset.hidden = 'false';
+}

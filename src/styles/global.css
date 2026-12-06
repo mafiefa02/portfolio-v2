@@ -147,6 +147,11 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-bob {
   }
 }
 
+.pad-mouse:focus-visible > rect {
+  stroke: #1d4ed8;
+  stroke-width: 1;
+}
+
 /* Two rules so neither the display utility nor [hidden] has to win on order. */
 .copy-email {
   display: grid;

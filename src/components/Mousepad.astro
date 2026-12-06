@@ -1,0 +1,111 @@
+---
+import { CM_PER_360, DPI, EDPI, FOV_DEG, MOUSE, PAD, SENS, START_CM } from '../data/off-the-clock';
+
+const DIAL_R = 44;
+const half = (FOV_DEG / 2) * (Math.PI / 180);
+const edge = (side: number) => {
+  const a = -Math.PI / 2 + side * half;
+  return `${(DIAL_R * Math.cos(a)).toFixed(1)} ${(DIAL_R * Math.sin(a)).toFixed(1)}`;
+};
+const wedge = `M0 0L${edge(-1)}A${DIAL_R} ${DIAL_R} 0 0 1 ${edge(1)}Z`;
+
+const mouseY = (PAD.h - MOUSE.h) / 2;
+const startCentre = START_CM + MOUSE.w / 2;
+const markerX = startCentre + CM_PER_360;
+const turns = CM_PER_360.toFixed(1);
+---
+
+<figure class="flex max-w-[34rem] flex-col gap-2">
+  <p class="font-mono text-xs text-slate-500">[{PAD.w} × {PAD.h} cm pad?]</p>
+
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+    <div class="relative min-w-0 flex-1 pb-[1.4em]">
+      <!-- The viewBox is in pad centimetres, so a pointer maps to the number
+           the readout shows with one division and no other conversion. -->
+      <svg
+        data-pad
+        viewBox={`0 0 ${PAD.w} ${PAD.h}`}
+        width={PAD.w}
+        height={PAD.h}
+        class="h-auto w-full touch-pan-y select-none"
+        role="img"
+        aria-label={`A ${PAD.w} by ${PAD.h} centimetre mousepad drawn to scale, with a mouse near its left edge`}
+      >
+        <rect
+          x="0.2"
+          y="0.2"
+          width={PAD.w - 0.4}
+          height={PAD.h - 0.4}
+          rx="1.5"
+          fill="#f8fafc"
+          stroke="#cbd5e1"
+          stroke-width="0.4"></rect>
+        <line
+          x1={markerX}
+          y1="0.2"
+          x2={markerX}
+          y2={PAD.h - 0.2}
+          stroke="#1d4ed8"
+          stroke-opacity="0.35"
+          stroke-width="0.3"
+          stroke-dasharray="1.2 1.4"></line>
+        <line
+          data-travel
+          x1={startCentre}
+          y1={PAD.h / 2}
+          x2={startCentre}
+          y2={PAD.h / 2}
+          stroke="#1d4ed8"
+          stroke-width="0.5"
+          stroke-linecap="round"></line>
+        <circle cx={startCentre} cy={PAD.h / 2} r="0.6" fill="#1d4ed8"></circle>
+        <g data-mouse class="pad-mouse cursor-grab outline-none active:cursor-grabbing">
+          <rect
+            x={START_CM}
+            y={mouseY}
+            width={MOUSE.w}
+            height={MOUSE.h}
+            rx="2.6"
+            fill="#fff"
+            stroke="#0f172a"
+            stroke-width="0.4"></rect>
+          <line
+            x1={START_CM + MOUSE.w / 2}
+            y1={mouseY + 1.6}
+            x2={START_CM + MOUSE.w / 2}
+            y2={mouseY + 3.6}
+            stroke="#1d4ed8"
+            stroke-width="0.5"
+            stroke-linecap="round"></line>
+        </g>
+      </svg>
+      <span
+        class="pointer-events-none absolute top-full font-mono text-[0.6875rem] whitespace-nowrap text-slate-500"
+        style={`left:${((markerX / PAD.w) * 100).toFixed(2)}%;transform:translateX(-50%)`}
+      >
+        one full turn
+      </span>
+    </div>
+
+    <div class="flex items-center gap-3 sm:flex-col sm:gap-1.5">
+      <svg viewBox="-50 -50 100 100" width="100" height="100" class="size-20 shrink-0" aria-hidden="true">
+        <circle r={DIAL_R + 3} fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"></circle>
+        <g data-dial-rot transform="rotate(0)">
+          <path d={wedge} fill="#1d4ed8" fill-opacity="0.12"></path>
+          <line x1="0" y1="0" x2="0" y2={-DIAL_R} stroke="#1d4ed8" stroke-width="3" stroke-linecap="round"></line>
+        </g>
+        <circle r="4" fill="#0f172a"></circle>
+      </svg>
+      <span class="font-mono text-[0.6875rem] text-slate-500 sm:text-center">top-down<br class="hidden sm:inline" /> view</span>
+    </div>
+  </div>
+
+  <p class="mt-3 font-mono text-sm tabular-nums text-slate-700">
+    <span data-readout>Δx 0.0 cm → 0°</span>
+    <span data-pad-hint data-hidden="true" class="swap ms-2 text-xs text-blue-700">drag the mouse →</span>
+  </p>
+
+  <figcaption class="font-mono text-xs tabular-nums text-slate-500">
+    {SENS} sens × {DPI} DPI = {EDPI} eDPI → {turns} cm of mousepad per 360°
+  </figcaption>
+</figure>

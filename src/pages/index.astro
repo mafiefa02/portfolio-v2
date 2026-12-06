@@ -2,6 +2,7 @@
 import katex from 'katex';
 import Base from '../layouts/Base.astro';
 import Rows from '../components/Rows.astro';
+import OffTheClock from '../components/OffTheClock.astro';
 import { awards, earlier, earlierRoles, education, jobs, profile, projects } from '../data/profile';
 import type { Row } from '../data/profile';
 
@@ -220,6 +221,13 @@ const rowSections = (
         ))
       }
 
+      <section class={sectionGrid} id="off-the-clock">
+        <h2 class={sectionLabel}>
+          <span class={sectionIndex}>§{rowSections.length + 3}</span>Off the clock
+        </h2>
+        <OffTheClock />
+      </section>
+
       <footer id="contact" class="mt-24 flex flex-col gap-3 border-t border-slate-100 pt-8">
         <p class="text-lg font-semibold">Building something? Let’s talk.</p>
         <div class="flex max-w-full items-center gap-1 self-start">
@@ -278,3 +286,4 @@ const rowSections = (
 
 <script src="../scripts/pendulum.ts"></script>
 <script src="../scripts/copy-email.ts"></script>
+<script src="../scripts/mousepad.ts"></script>
