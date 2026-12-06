@@ -23,7 +23,7 @@ const formulaTail = katex.renderToString(String.raw`\,\mathrm{s}`, { throwOnErro
 const bobY = PIVOT.y + LENGTH_PX;
 const sectionGrid = 'mt-20 grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[9rem_minmax(0,1fr)]';
 const sectionLabel =
-  'text-base leading-snug font-semibold tracking-[-0.01em] md:sticky md:top-16 md:self-start';
+  'text-lg leading-snug font-semibold tracking-[-0.01em] md:sticky md:top-16 md:self-start';
 const rowSections = (
   [
     ['Earlier', earlier],
@@ -157,7 +157,7 @@ const rowSections = (
                   {job.highlights.map((highlight) => (
                     <li class="text-pretty">
                       {highlight.metric && (
-                        <span class="me-2 font-semibold tabular-nums text-blue-700">
+                        <span class="me-2 font-semibold tabular-nums text-slate-900">
                           {highlight.metric}
                         </span>
                       )}
@@ -202,7 +202,7 @@ const rowSections = (
                 <p class="text-pretty opacity-90">{project.text}</p>
                 {(project.metric || project.stack.length > 0) && (
                   <p class="text-sm text-slate-500">
-                    {project.metric && <span class="font-medium text-blue-700">{project.metric}</span>}
+                    {project.metric && <span class="font-semibold text-slate-900">{project.metric}</span>}
                     {project.metric && project.stack.length > 0 && ' · '}
                     {project.stack.join(' · ')}
                   </p>
@@ -279,7 +279,7 @@ const rowSections = (
           <span data-copy-status role="status" class="sr-only"></span>
         </div>
         <p class="mt-3 text-sm text-pretty text-slate-500">
-          <span class="font-mono text-xs text-blue-700">Now:</span> {now}
+          <span class="font-mono text-xs text-slate-900">Now:</span> {now}
         </p>
       </footer>
     </main>
