@@ -455,3 +455,46 @@ test('on a touch screen the bob takes the gesture and the rest of the page still
   expect(lengthWhileDragging).not.toBe('1.00');
   await context.close();
 });
+
+test('a second finger cannot hijack or end a bob drag', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await install(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('[data-pendulum]').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(700);
+
+  const cdp = await context.newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: { id: number; x: number; y: number }[]) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: points.map((p) => ({ id: p.id, x: Math.round(p.x), y: Math.round(p.y) })),
+    });
+
+  const bob = (await page.locator('[data-bob]').boundingBox())!;
+  const bx = bob.x + bob.width / 2;
+  const by = bob.y + bob.height / 2;
+  const a = { id: 1, x: bx, y: by };
+  const held = { id: 1, x: bx + 60, y: by };
+
+  await send('touchStart', [a]);
+  await send('touchMove', [held]);
+  const pulled = await page.evaluate(() => window.pd.theta());
+  expect(Math.abs(pulled)).toBeGreaterThan(0.1);
+
+  // Finger B grabs the bob too, pulls the other way, then lifts.
+  await send('touchStart', [held, { id: 2, x: bx + 60, y: by }]);
+  await send('touchMove', [held, { id: 2, x: bx - 80, y: by }]);
+  expect(await page.evaluate(() => window.pd.theta())).toBeCloseTo(pulled, 3);
+
+  await send('touchEnd', [{ id: 2, x: bx - 80, y: by }]);
+  expect(await page.evaluate(() => document.documentElement.dataset.dragging)).toBe('true');
+
+  await send('touchMove', [{ id: 1, x: bx + 90, y: by }]);
+  expect(Math.abs(await page.evaluate(() => window.pd.theta()))).toBeGreaterThan(Math.abs(pulled));
+
+  await send('touchEnd', [{ id: 1, x: bx + 90, y: by }]);
+  expect(await page.evaluate(() => document.documentElement.dataset.dragging)).toBeUndefined();
+  await context.close();
+});

@@ -41,12 +41,16 @@ if (pad && mouse && travelLine && dial && readout) {
     );
   };
 
+  // One finger owns the drag. Without this a second finger landing on the mouse
+  // re-grabs it, and lifting that finger ends the first one's drag.
+  let activeId: number | null = null;
+
   // iOS ignores touch-action on SVG children, and blocking the whole pad would
   // trap scrolls that merely pass over it. Only a touch on the mouse is taken.
   pad.addEventListener(
     'touchstart',
     (e) => {
-      const t = e.touches[0];
+      const t = e.changedTouches[0];
       if (t && onMouse(t.clientX, t.clientY, GRAB_SLACK.touch)) e.preventDefault();
     },
     { passive: false },
@@ -54,8 +58,10 @@ if (pad && mouse && travelLine && dial && readout) {
   pad.addEventListener('touchmove', (e) => dragging && e.preventDefault(), { passive: false });
 
   pad.addEventListener('pointerdown', (e) => {
+    if (activeId !== null) return;
     if (!onMouse(e.clientX, e.clientY, e.pointerType === 'mouse' ? GRAB_SLACK.mouse : GRAB_SLACK.touch)) return;
     // Without this a mouse press starts a text selection that follows the drag.
+    activeId = e.pointerId;
     e.preventDefault();
     getSelection()?.removeAllRanges();
     document.documentElement.dataset.dragging = 'true';
@@ -68,12 +74,14 @@ if (pad && mouse && travelLine && dial && readout) {
   });
 
   pad.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
+    if (!dragging || e.pointerId !== activeId) return;
     travel = clamp(cm(e.clientX) - grab);
     draw();
   });
 
-  const release = () => {
+  const release = (e?: PointerEvent) => {
+    if (e && e.pointerId !== activeId) return;
+    activeId = null;
     if (!dragging) return;
     dragging = false;
     delete document.documentElement.dataset.dragging;

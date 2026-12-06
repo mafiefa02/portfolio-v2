@@ -149,3 +149,41 @@ test('without JavaScript the pad is a picture with its caption', async ({ browse
   await expect(page.locator('figcaption').filter({ hasText: 'eDPI' })).toBeVisible();
   await context.close();
 });
+
+test('a second finger cannot hijack or end a drag', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await open(page);
+
+  const cdp = await context.newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: { id: number; x: number; y: number }[]) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: points.map((p) => ({ id: p.id, x: Math.round(p.x), y: Math.round(p.y) })),
+    });
+
+  const p = await pad(page);
+  const at = (cm: number) => p.x + cm * p.ppc;
+  const a = (cm: number) => ({ id: 1, x: at(cm), y: p.midY });
+  const b = (cm: number) => ({ id: 2, x: at(cm), y: p.midY });
+
+  await send('touchStart', [a(START_CENTRE)]);
+  await send('touchMove', [a(START_CENTRE + 20)]);
+  expect(await travel(page)).toBeCloseTo(20, 0);
+
+  // Finger B lands on the mouse too, drags far, then lifts. None of it counts.
+  await send('touchStart', [a(START_CENTRE + 20), b(START_CENTRE + 20)]);
+  await send('touchMove', [a(START_CENTRE + 20), b(START_CENTRE + 60)]);
+  expect(await travel(page)).toBeCloseTo(20, 0);
+
+  await send('touchEnd', [b(START_CENTRE + 60)]);
+  expect(await page.evaluate(() => document.documentElement.dataset.dragging)).toBe('true');
+
+  // The first finger still owns the drag.
+  await send('touchMove', [a(START_CENTRE + 35)]);
+  expect(await travel(page)).toBeCloseTo(35, 0);
+
+  await send('touchEnd', [a(START_CENTRE + 35)]);
+  expect(await page.evaluate(() => document.documentElement.dataset.dragging)).toBeUndefined();
+  await context.close();
+});
