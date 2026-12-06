@@ -17,7 +17,7 @@
 }
 
 /* The hero needs a wider text measure than max-w-3xl allows, but its left edge
-   must stay on main's, or the §-label column stops lining up. So the header is
+   must stay on main's, or the section-label column stops lining up. So the header is
    left-anchored to where a centred max-w-3xl would start and grows only right. */
 @media (min-width: 48rem) {
   .hero-wide {

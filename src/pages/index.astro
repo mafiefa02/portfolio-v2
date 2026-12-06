@@ -22,8 +22,7 @@ const formulaTail = katex.renderToString(String.raw`\,\mathrm{s}`, { throwOnErro
 const bobY = PIVOT.y + LENGTH_PX;
 const sectionGrid = 'mt-20 grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[9rem_minmax(0,1fr)]';
 const sectionLabel =
-  'flex items-baseline gap-2 text-sm font-medium text-slate-500 md:sticky md:top-16 md:self-start';
-const sectionIndex = 'font-mono text-xs tabular-nums text-blue-700';
+  'text-base leading-snug font-semibold tracking-[-0.01em] md:sticky md:top-16 md:self-start';
 const rowSections = (
   [
     ['Earlier', earlier],
@@ -138,7 +137,7 @@ const rowSections = (
 
     <main class="mx-auto max-w-3xl px-5 pb-16 [overflow-wrap:anywhere]">
       <section class={sectionGrid}>
-        <h2 class={sectionLabel}><span class={sectionIndex}>§1</span>Work</h2>
+        <h2 class={sectionLabel}>Work</h2>
         <div class="flex flex-col gap-12">
           {
             jobs.map((job) => (
@@ -171,7 +170,7 @@ const rowSections = (
       </section>
 
       <section class={sectionGrid}>
-        <h2 class={sectionLabel}><span class={sectionIndex}>§2</span>Projects</h2>
+        <h2 class={sectionLabel}>Projects</h2>
         <div class="flex flex-col gap-10">
           {
             projects.map((project) => (
@@ -211,21 +210,16 @@ const rowSections = (
       </section>
 
       {
-        rowSections.map(([title, rows], i) => (
+        rowSections.map(([title, rows]) => (
           <section class={sectionGrid}>
-            <h2 class={sectionLabel}>
-              <span class={sectionIndex}>§{i + 3}</span>
-              {title}
-            </h2>
+            <h2 class={sectionLabel}>{title}</h2>
             <Rows rows={rows} />
           </section>
         ))
       }
 
       <section class={sectionGrid} id="off-the-clock">
-        <h2 class={sectionLabel}>
-          <span class={sectionIndex}>§{rowSections.length + 3}</span>Off the clock
-        </h2>
+        <h2 class={sectionLabel}>Off the clock</h2>
         <OffTheClock />
       </section>
 
