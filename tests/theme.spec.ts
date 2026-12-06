@@ -83,12 +83,45 @@ for (const scheme of ['light', 'dark'] as const) {
         },
       });
     });
+    await page.addInitScript(() => {
+      const probe: { firstPaintBg: string | null } = { firstPaintBg: null };
+      (window as unknown as { probe: typeof probe }).probe = probe;
+      const grab = () => {
+        if (!document.body) return void requestAnimationFrame(grab);
+        probe.firstPaintBg = getComputedStyle(document.body).backgroundColor;
+      };
+      requestAnimationFrame(grab);
+    });
     await page.goto('/');
     expect(await theme(page)).toBe('ink');
     expect(await mode(page)).toBe(scheme === 'dark' ? 'dark' : null);
     await expect(page.locator('body')).toHaveCSS('background-color', rgb(modes[scheme].bg));
+    // The OS preference still has to land before the first paint, even when
+    // the stored one cannot be read.
+    const probe = await page.evaluate(() => (window as unknown as { probe: { firstPaintBg: string } }).probe);
+    expect(probe.firstPaintBg).toBe(rgb(modes[scheme].bg));
   });
 }
+
+test('a stored value that is no longer offered falls back', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('mode', 'twilight');
+    localStorage.setItem('theme', 'wasabi');
+  });
+  await page.goto('/');
+  expect(await mode(page)).toBeNull();
+  expect(await theme(page)).toBe('ink');
+  expect(await page.locator('input[value="system"]').isChecked()).toBe(true);
+  expect(await page.locator('input[value="ink"]').isChecked()).toBe(true);
+});
+
+test('the hero entrance still plays on the first paint', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'commit' });
+  const swapping = await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => done(document.documentElement.hasAttribute('data-swapping')))),
+  );
+  expect(swapping).toBe(false);
+});
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`only the ${scheme} map art is fetched in ${scheme}`, async ({ page }) => {

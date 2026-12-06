@@ -1,3 +1,4 @@
+import { themes } from './palette';
 import { SITE } from './site';
 
 export type Link = { label: string; href: string };
@@ -47,7 +48,7 @@ export const seo = {
     'Afief Abdurrahman is a full-stack engineer in Indonesia who builds web and mobile software with a team of AI agents.',
   ogImage: `${SITE}/og.png`,
   ogImageAlt: 'Afief Abdurrahman, I build software with a team of AI agents.',
-  themeColor: '#1d4ed8',
+  themeColor: themes.ink.light.fill,
 };
 
 export const jobs: Job[] = [

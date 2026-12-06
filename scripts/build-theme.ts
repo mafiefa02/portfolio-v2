@@ -18,7 +18,6 @@ const modeVars = (name: ModeName) => {
   return `  color-scheme: ${name};
   --bg: ${m.bg};
   --surface: ${m.surface};
-  --land: ${m.land};
   --ink: ${m.ink};
   --mid: ${m.mid};
   --muted: ${m.muted};

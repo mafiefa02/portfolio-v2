@@ -19,20 +19,31 @@ function write(key: string, value: string) {
   }
 }
 
-function paint() {
-  // A swap should land at once. Letting the links cross-fade over 150ms reads
-  // as lag, not polish, and it is one less thing to wait on in a test.
-  root.dataset.swapping = '';
-  requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.swapping));
+const inputs = [...document.querySelectorAll<HTMLInputElement>('.switch input')];
 
-  const mode = read('mode') ?? 'system';
-  const theme = read('theme') ?? 'ink';
+/** The radios are the list of what is offered, so a stale stored value falls back. */
+function chosen(name: 'mode' | 'theme', fallback: string) {
+  const value = read(name);
+  return inputs.some((input) => input.name === name && input.value === value) ? value! : fallback;
+}
+
+function paint(swapping = false) {
+  // A swap should land at once. Letting the links cross-fade over 150ms reads
+  // as lag, not polish. The first paint is left alone, so the hero still
+  // plays its entrance.
+  if (swapping) {
+    root.dataset.swapping = '';
+    requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.swapping));
+  }
+
+  const mode = chosen('mode', 'system');
+  const theme = chosen('theme', 'ink');
   if (mode === 'dark' || (mode === 'system' && media.matches)) root.dataset.mode = 'dark';
   else delete root.dataset.mode;
   root.dataset.theme = theme;
   themeColor?.setAttribute('content', getComputedStyle(root).getPropertyValue('--accent-fill').trim());
 
-  for (const input of document.querySelectorAll<HTMLInputElement>('.switch input')) {
+  for (const input of inputs) {
     input.checked = input.value === (input.name === 'mode' ? mode : theme);
   }
 }
@@ -41,11 +52,11 @@ document.addEventListener('change', (event) => {
   const input = event.target as HTMLInputElement;
   if (input.name !== 'mode' && input.name !== 'theme') return;
   write(input.name, input.value);
-  paint();
+  paint(true);
 });
 
 // Only matters while the mode is System, but leaving the listener on is
 // cheaper than adding and removing it around every change.
-media.addEventListener('change', paint);
+media.addEventListener('change', () => paint(true));
 
 paint();

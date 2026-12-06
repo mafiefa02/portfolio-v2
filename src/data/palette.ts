@@ -18,7 +18,6 @@ export const modes = {
     // shade is picked to sit the same distance off its background.
     draw: '#cbd5e1',
     coast: '#cbd5e1',
-    onAccent: '#ffffff',
   },
   dark: {
     bg: '#0b1220',
@@ -31,7 +30,6 @@ export const modes = {
     lineStrong: '#59697f',
     draw: '#263449',
     coast: '#2b3a50',
-    onAccent: '#0b1220',
   },
 } as const;
 
