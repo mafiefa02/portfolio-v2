@@ -394,3 +394,59 @@ test('a failed copy does not claim success', async ({ page }) => {
   await expect(page.locator('[data-copy-status]')).toHaveText(/Couldn’t copy/);
   await expect(page.locator('[data-check-icon]')).toHaveAttribute('data-hidden', 'true');
 });
+
+test('dragging the bob with a mouse never selects page text', async ({ page }) => {
+  await open(page, true);
+  const bob = await page.locator('[data-bob]').boundingBox();
+  const x = bob!.x + bob!.width / 2;
+  const y = bob!.y + bob!.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 400, y + 300, { steps: 20 });
+  const lengthWhileDragging = await page.evaluate(() => window.pd.length());
+  await page.mouse.up();
+
+  expect(lengthWhileDragging).not.toBe('1.00');
+  expect(await page.evaluate(() => getSelection()?.toString() ?? '')).toBe('');
+  expect(await page.evaluate(() => document.documentElement.dataset.dragging)).toBeUndefined();
+});
+
+test('on a touch screen the bob takes the gesture and the rest of the page still scrolls', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await install(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('[data-pendulum]').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(700);
+
+  await page.evaluate(() => {
+    (window as unknown as { blocked: boolean[] }).blocked = [];
+    addEventListener('touchstart', (e) => (window as unknown as { blocked: boolean[] }).blocked.push(e.defaultPrevented));
+  });
+
+  const cdp = await context.newCDPSession(page);
+  const touch = (type: string, x: number, y: number) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x: Math.round(x), y: Math.round(y) }],
+    });
+
+  const bob = (await page.locator('[data-bob]').boundingBox())!;
+  const bx = bob.x + bob.width / 2;
+  const by = bob.y + bob.height / 2;
+  // 30px off-centre: inside the fingertip radius, outside the 14px bob.
+  await touch('touchStart', bx + 30, by);
+  for (let i = 1; i <= 10; i++) await touch('touchMove', bx + 30 + i * 6, by + i * 2);
+  const lengthWhileDragging = await page.evaluate(() => window.pd.length());
+  await touch('touchEnd', 0, 0);
+
+  const svg = (await page.locator('[data-pendulum]').boundingBox())!;
+  await touch('touchStart', svg.x + 4, svg.y + 4);
+  await touch('touchEnd', 0, 0);
+
+  const blocked = await page.evaluate(() => (window as unknown as { blocked: boolean[] }).blocked);
+  expect(blocked).toEqual([true, false]);
+  expect(lengthWhileDragging).not.toBe('1.00');
+  await context.close();
+});

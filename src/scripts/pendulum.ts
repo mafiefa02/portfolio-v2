@@ -9,6 +9,8 @@ const MAX_ANGLE = (55 * Math.PI) / 180;
 const TRAIL_POINTS = 12;
 const TRAIL_EVERY_MS = 32;
 // A release after the pointer sat still this long is a drop, not a throw.
+// Any further and the bob reaches the caption under the drawing.
+const MAX_STRETCH = 12;
 const VELOCITY_WINDOW_MS = 80;
 // The opening swing comes to rest in about five seconds. Lighter damping
 // swings longer but leaves the bob visibly drifting past nine.
@@ -190,16 +192,53 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
     y: ((e.clientY - rect.top) / rect.height) * H,
   });
 
-  handle.addEventListener('pointerdown', (e) => {
-    try {
-      handle.setPointerCapture(e.pointerId);
-    } catch {}
+  const bobAt = () => ({
+    x: PIVOT.x + s.length * Math.sin(s.theta),
+    y: PIVOT.y + s.length * Math.cos(s.theta),
+  });
+
+  // A fingertip covers far more than the 14px bob, and the bob keeps moving.
+  const grabRadius = (pointerType: string) => (pointerType === 'mouse' ? 26 : 44);
+
+  const nearBob = (clientX: number, clientY: number, radius: number) => {
     rect = svg.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * W;
+    const y = ((clientY - rect.top) / rect.height) * H;
+    const bobNow = bobAt();
+    return Math.hypot(x - bobNow.x, y - bobNow.y) <= radius;
+  };
+
+  // iOS ignores touch-action on SVG children, and touch-action on the whole SVG
+  // would trap page scrolls that merely pass over it. Cancelling only the
+  // touches that start on the bob keeps both.
+  svg.addEventListener(
+    'touchstart',
+    (e) => {
+      const t = e.touches[0];
+      if (t && nearBob(t.clientX, t.clientY, grabRadius('touch'))) e.preventDefault();
+    },
+    { passive: false },
+  );
+  svg.addEventListener(
+    'touchmove',
+    (e) => {
+      if (s.dragging) e.preventDefault();
+    },
+    { passive: false },
+  );
+
+  svg.addEventListener('pointerdown', (e) => {
+    if (!nearBob(e.clientX, e.clientY, grabRadius(e.pointerType))) return;
+    // Without this a mouse press starts a text selection that follows the drag.
+    e.preventDefault();
+    getSelection()?.removeAllRanges();
+    document.documentElement.dataset.dragging = 'true';
+    try {
+      svg.setPointerCapture(e.pointerId);
+    } catch {}
     const p = toSvg(e);
-    s.grab = {
-      dx: p.x - (PIVOT.x + s.length * Math.sin(s.theta)),
-      dy: p.y - (PIVOT.y + s.length * Math.cos(s.theta)),
-    };
+    const bobNow = bobAt();
+    s.grab = { dx: p.x - bobNow.x, dy: p.y - bobNow.y };
     s.samples = [];
     s.back = null;
     s.omega = 0;
@@ -209,7 +248,7 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
     wake();
   });
 
-  handle.addEventListener('pointermove', (e) => {
+  svg.addEventListener('pointermove', (e) => {
     if (!s.dragging) return;
     const p = toSvg(e);
     const dx = p.x - s.grab.dx - PIVOT.x;
@@ -219,7 +258,7 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
     s.samples.push({ theta, t: now });
     while (s.samples.length > 1 && now - s.samples[0]!.t > VELOCITY_WINDOW_MS * 2) s.samples.shift();
     s.theta = rubberBand(theta, -MAX_ANGLE, MAX_ANGLE);
-    s.length = rubberBand(Math.hypot(dx, dy), MIN_L, MAX_L);
+    s.length = Math.min(rubberBand(Math.hypot(dx, dy), MIN_L, MAX_L), MAX_L + MAX_STRETCH);
   });
 
   const releaseSpeed = (now: number) => {
@@ -234,6 +273,7 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
     if (!s.dragging) return;
     s.dragging = false;
     bob.dataset.dragging = 'false';
+    delete document.documentElement.dataset.dragging;
     s.damping = THROWN_DAMPING;
     const length = clamp(s.length, MIN_L, MAX_L);
     if (reduced()) {
@@ -251,10 +291,10 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
     wake();
   };
 
-  handle.addEventListener('pointerup', release);
-  handle.addEventListener('pointercancel', release);
+  svg.addEventListener('pointerup', release);
+  svg.addEventListener('pointercancel', release);
   // If capture failed or was taken away, the pointerup lands elsewhere.
-  handle.addEventListener('lostpointercapture', release);
+  svg.addEventListener('lostpointercapture', release);
 
   handle.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {

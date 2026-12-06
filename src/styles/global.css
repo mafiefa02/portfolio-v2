@@ -125,3 +125,8 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-bob {
 .copy-email[hidden] {
   display: none;
 }
+
+:root[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
