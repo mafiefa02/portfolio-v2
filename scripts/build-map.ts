@@ -1,6 +1,7 @@
 /**
- * Writes public/indonesia.svg, the coastline behind the travel map. Run by
- * hand when the map's frame changes:
+ * Writes public/indonesia.svg and public/indonesia-dark.svg, the coastline
+ * behind the travel map. Run by hand when the map's frame or its shades
+ * change:
  *
  *   node --experimental-strip-types scripts/build-map.ts
  *
@@ -14,6 +15,8 @@ import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 
 import { MAP, px, py } from '../src/data/geo.ts';
+import { modes } from '../src/data/palette.ts';
+import type { ModeName } from '../src/data/palette.ts';
 
 const require = createRequire(import.meta.url);
 const topology = require('world-atlas/countries-50m.json') as Topology<{ land: GeometryCollection }>;
@@ -100,13 +103,21 @@ function toPath(ring: Ring): string | null {
 
 const paths = rings.filter(inView).map(toPath).filter((d): d is string => d !== null);
 
-const svg =
+// Two files, one per mode. Inlining the art would push the page past the
+// 30 KB gzipped HTML budget, and a file per mode stays cacheable.
+const render = (mode: ModeName) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAP.w} ${MAP.h}" ` +
   `width="${MAP.w}" height="${MAP.h}">` +
-  `<path fill="#eef2f7" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" ` +
-  `fill-rule="evenodd" d="${paths.join('')}"/></svg>`;
+  `<path fill="${modes[mode].land}" stroke="${modes[mode].coast}" stroke-width="0.6" ` +
+  `stroke-linejoin="round" fill-rule="evenodd" d="${paths.join('')}"/></svg>`;
 
 const out = fileURLToPath(new URL('../public/', import.meta.url));
 await mkdir(out, { recursive: true });
-await writeFile(`${out}indonesia.svg`, svg);
-console.log(`${paths.length} rings, ${(svg.length / 1024).toFixed(1)} kB raw`);
+for (const [mode, name] of [
+  ['light', 'indonesia.svg'],
+  ['dark', 'indonesia-dark.svg'],
+] satisfies [ModeName, string][]) {
+  const svg = render(mode);
+  await writeFile(`${out}${name}`, svg);
+  console.log(`${name}: ${paths.length} rings, ${(svg.length / 1024).toFixed(1)} kB raw`);
+}

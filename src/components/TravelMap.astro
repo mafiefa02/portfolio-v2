@@ -15,7 +15,26 @@ const at = (city: (typeof cities)[number]) => `left:${pctX(city.lon)}%;top:${pct
 
 <figure class="map-figure flex max-w-[36rem] flex-col gap-2">
   <div data-map class="relative w-full" style={`aspect-ratio:${MAP.w}/${MAP.h}`}>
-    <img src="/indonesia.svg" alt="" width={MAP.w} height={MAP.h} loading="lazy" decoding="async" class="size-full" />
+    {/* One file per mode. The hidden one is never fetched, so the swap costs
+        nothing on the mode it is not showing. */}
+    <img
+      src="/indonesia.svg"
+      alt=""
+      width={MAP.w}
+      height={MAP.h}
+      loading="lazy"
+      decoding="async"
+      class="map-art map-art-light size-full"
+    />
+    <img
+      src="/indonesia-dark.svg"
+      alt=""
+      width={MAP.w}
+      height={MAP.h}
+      loading="lazy"
+      decoding="async"
+      class="map-art map-art-dark size-full"
+    />
     {
       cities.map((city) => (
         <span

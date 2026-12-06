@@ -226,6 +226,14 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
   }
 }
 
+.map-art-dark,
+:root[data-mode='dark'] .map-art-light {
+  display: none;
+}
+:root[data-mode='dark'] .map-art-dark {
+  display: block;
+}
+
 /* Labels pinned to the map only work while the map is wide against the text.
    At 200% zoom it is not, so the plain list under the map takes over. */
 .map-figure {
