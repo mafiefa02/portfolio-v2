@@ -20,6 +20,11 @@ function write(key: string, value: string) {
 }
 
 function paint() {
+  // A swap should land at once. Letting the links cross-fade over 150ms reads
+  // as lag, not polish, and it is one less thing to wait on in a test.
+  root.dataset.swapping = '';
+  requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.swapping));
+
   const mode = read('mode') ?? 'system';
   const theme = read('theme') ?? 'ink';
   if (mode === 'dark' || (mode === 'system' && media.matches)) root.dataset.mode = 'dark';

@@ -42,6 +42,10 @@ body {
   }
 }
 
+:root[data-swapping] * {
+  transition: none !important;
+}
+
 /* The switch. Selected state is colour and a ring only: a weight change would
    widen the label and shove the row around on every click. */
 /* The radio covers its whole segment, so the hit target is the control, not a
