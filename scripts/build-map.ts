@@ -1,0 +1,112 @@
+/**
+ * Writes public/indonesia.svg, the coastline behind the travel map. Run by
+ * hand when the map's frame changes:
+ *
+ *   node --experimental-strip-types scripts/build-map.ts
+ *
+ * Natural Earth 1:50m data is public domain, so the generated file can ship.
+ */
+import { mkdir, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+import { feature } from 'topojson-client';
+import type { GeometryCollection, Topology } from 'topojson-specification';
+
+import { MAP, px, py } from '../src/data/geo.ts';
+
+const require = createRequire(import.meta.url);
+const topology = require('world-atlas/countries-50m.json') as Topology<{ land: GeometryCollection }>;
+
+type Ring = [number, number][];
+
+const rings: Ring[] = [];
+for (const f of feature(topology, topology.objects.land).features) {
+  const g = f.geometry;
+  const polygons = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+  for (const poly of polygons) for (const ring of poly) rings.push(ring as Ring);
+}
+
+// A generous margin keeps a coastline that only clips the frame from vanishing.
+const inView = (ring: Ring) => {
+  const lons = ring.map((p) => p[0]);
+  const lats = ring.map((p) => p[1]);
+  return (
+    Math.max(...lons) > MAP.lon0 - 2 &&
+    Math.min(...lons) < MAP.lon1 + 2 &&
+    Math.max(...lats) > MAP.lat1 - 2 &&
+    Math.min(...lats) < MAP.lat0 + 2
+  );
+};
+
+const round = (n: number) => Math.round(n * 10) / 10;
+
+/** Douglas-Peucker. 50m data carries far more detail than 660px can show. */
+const TOLERANCE_PX = 2;
+
+function simplify(pts: [number, number][], tol: number): [number, number][] {
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  const stack: [number, number][] = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [lo, hi] = stack.pop()!;
+    const [ax, ay] = pts[lo]!;
+    const [bx, by] = pts[hi]!;
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len = Math.hypot(dx, dy) || 1;
+    let best = -1;
+    let bestD = tol;
+    for (let i = lo + 1; i < hi; i++) {
+      const [cx, cy] = pts[i]!;
+      const d = Math.abs(dy * (cx - ax) - dx * (cy - ay)) / len;
+      if (d > bestD) {
+        bestD = d;
+        best = i;
+      }
+    }
+    if (best > 0) {
+      keep[best] = 1;
+      stack.push([lo, best], [best, hi]);
+    }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+
+function toPath(ring: Ring): string | null {
+  let pts: [number, number][] = [];
+  for (const [lon, lat] of ring) {
+    const p: [number, number] = [round(px(lon)), round(py(lat))];
+    const last = pts[pts.length - 1];
+    if (last && last[0] === p[0] && last[1] === p[1]) continue;
+    pts.push(p);
+  }
+  // A closed ring starts and ends on the same point, which makes the first
+  // Douglas-Peucker segment degenerate. Simplify the two halves separately.
+  if (pts.length > 4) {
+    const mid = pts.length >> 1;
+    const head = simplify(pts.slice(0, mid + 1), TOLERANCE_PX);
+    const tail = simplify(pts.slice(mid), TOLERANCE_PX);
+    pts = [...head, ...tail.slice(1)];
+  }
+  if (pts.length < 3) return null;
+  // Drop specks: anything under a few pixels across reads as noise at this size.
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  if (Math.max(...xs) - Math.min(...xs) < 2 && Math.max(...ys) - Math.min(...ys) < 2) return null;
+  return `M${pts.map((p) => `${p[0]} ${p[1]}`).join('L')}Z`;
+}
+
+const paths = rings.filter(inView).map(toPath).filter((d): d is string => d !== null);
+
+const svg =
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAP.w} ${MAP.h}" ` +
+  `width="${MAP.w}" height="${MAP.h}">` +
+  `<path fill="#eef2f7" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round" ` +
+  `fill-rule="evenodd" d="${paths.join('')}"/></svg>`;
+
+const out = fileURLToPath(new URL('../public/', import.meta.url));
+await mkdir(out, { recursive: true });
+await writeFile(`${out}indonesia.svg`, svg);
+console.log(`${paths.length} rings, ${(svg.length / 1024).toFixed(1)} kB raw`);

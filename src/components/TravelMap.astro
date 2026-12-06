@@ -1,0 +1,53 @@
+---
+import { MAP, pctX, pctY } from '../data/geo';
+import { cities, type Place } from '../data/off-the-clock';
+
+// Dots and labels are HTML over the image, not SVG text: that keeps the labels
+// at a real CSS size on a phone instead of shrinking with the map.
+const shift: Record<Place, string> = {
+  right: 'translate(0.65rem, -50%)',
+  left: 'translate(calc(-100% - 0.65rem), -50%)',
+  above: 'translate(-50%, calc(-100% - 0.4rem))',
+  below: 'translate(-50%, 0.4rem)',
+};
+const at = (city: (typeof cities)[number]) => `left:${pctX(city.lon)}%;top:${pctY(city.lat)}%`;
+---
+
+<figure class="map-figure flex max-w-[36rem] flex-col gap-2">
+  <div data-map class="relative w-full" style={`aspect-ratio:${MAP.w}/${MAP.h}`}>
+    <img src="/indonesia.svg" alt="" width={MAP.w} height={MAP.h} loading="lazy" decoding="async" class="size-full" />
+    {
+      cities.map((city) => (
+        <span
+          class:list={['absolute rounded-full bg-blue-700', city.home ? 'size-2.5 ring-4 ring-blue-700/20' : 'size-2']}
+          style={`${at(city)};transform:translate(-50%,-50%)`}
+        />
+      ))
+    }
+    <div class="map-labels">
+      {
+        cities.map((city) => (
+          <span
+            data-city
+            class:list={[
+              'absolute text-[0.8125rem] leading-tight whitespace-nowrap sm:text-xs',
+              city.home ? 'font-semibold text-slate-900' : 'text-slate-700',
+            ]}
+            style={`${at(city)};transform:${shift[city.place]}`}
+          >
+            {city.name}
+            {city.home && <span class="font-normal text-slate-500"> · home</span>}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+
+  <p class="map-list text-sm text-pretty text-slate-700">
+    {cities.map((city) => `${city.name}${city.home ? ' (home)' : ''}`).join(', ')}
+  </p>
+
+  <figcaption class="font-mono text-xs text-slate-500">
+    Natural Earth coastlines, equirectangular projection.
+  </figcaption>
+</figure>

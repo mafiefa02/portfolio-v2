@@ -24,10 +24,15 @@
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.11",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
     "cf": "1.0.0-rc.7",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "topojson-client": "^3.1.0",
+    "typescript": "^5.9.3",
+    "world-atlas": "^2.0.2"
   },
   "engines": {
     "node": ">=22.18"

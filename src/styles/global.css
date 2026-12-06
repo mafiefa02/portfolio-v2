@@ -147,6 +147,23 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-bob {
   }
 }
 
+/* Labels pinned to the map only work while the map is wide against the text.
+   At 200% zoom it is not, so the plain list under the map takes over. */
+.map-figure {
+  container: map / inline-size;
+}
+.map-labels {
+  display: none;
+}
+@container map (min-width: 16em) {
+  .map-labels {
+    display: contents;
+  }
+  .map-list {
+    display: none;
+  }
+}
+
 .pad-mouse:focus-visible > rect {
   stroke: #1d4ed8;
   stroke-width: 1;

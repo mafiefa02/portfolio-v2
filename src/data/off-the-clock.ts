@@ -26,16 +26,19 @@ export const valorant = {
   agents: 'Mostly Jett, Phoenix and Sova.',
 };
 
-export type City = { name: string; lat: number; lon: number; island: string; home?: boolean };
+/** Which side the label sits on, so close pairs don't collide. */
+export type Place = 'right' | 'left' | 'above' | 'below';
+export type City = { name: string; lat: number; lon: number; island: string; place: Place; home?: boolean };
 
 export const cities: City[] = [
-  { name: 'Samarinda', lat: -0.502, lon: 117.154, island: 'Borneo', home: true },
-  { name: 'Balikpapan', lat: -1.268, lon: 116.829, island: 'Borneo' },
-  { name: 'Makassar', lat: -5.148, lon: 119.432, island: 'Sulawesi' },
-  { name: 'Surabaya', lat: -7.257, lon: 112.752, island: 'Java' },
-  { name: 'Malang', lat: -7.983, lon: 112.621, island: 'Java' },
-  { name: 'Jakarta', lat: -6.209, lon: 106.846, island: 'Java' },
-  { name: 'Bandung', lat: -6.917, lon: 107.619, island: 'Java' },
+  // Above, not right: at 320px the "· home" suffix runs off the map's edge.
+  { name: 'Samarinda', lat: -0.502, lon: 117.154, island: 'Borneo', place: 'above', home: true },
+  { name: 'Balikpapan', lat: -1.268, lon: 116.829, island: 'Borneo', place: 'below' },
+  { name: 'Makassar', lat: -5.148, lon: 119.432, island: 'Sulawesi', place: 'right' },
+  { name: 'Surabaya', lat: -7.257, lon: 112.752, island: 'Java', place: 'right' },
+  { name: 'Malang', lat: -7.983, lon: 112.621, island: 'Java', place: 'below' },
+  { name: 'Jakarta', lat: -6.209, lon: 106.846, island: 'Java', place: 'above' },
+  { name: 'Bandung', lat: -6.917, lon: 107.619, island: 'Java', place: 'below' },
 ];
 
 export const islands = [...new Set(cities.map((c) => c.island))].sort();
