@@ -16,6 +16,35 @@
   --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* The hero needs a wider text measure than max-w-3xl allows, but its left edge
+   must stay on main's, or the §-label column stops lining up. So the header is
+   left-anchored to where a centred max-w-3xl would start and grows only right. */
+@media (min-width: 48rem) {
+  .hero-wide {
+    margin-inline-start: max(1.25rem, calc((100% - 48rem) / 2));
+    margin-inline-end: 1.25rem;
+    max-width: 60rem;
+  }
+}
+
+/* One scale drives both the drawing's width and how far it hangs, so the beam
+   can sit on the page's top edge without the two drifting apart. */
+.hero-hang {
+  --pendulum-scale: 1.1667;
+}
+.hero-pendulum {
+  width: calc(var(--svg-w) * var(--pendulum-scale));
+  max-width: 100%;
+  height: auto;
+}
+@media (min-width: 48rem) {
+  .hero-hang {
+    --pendulum-scale: 1.75;
+    /* +6px keeps the beam's round caps off the viewport edge. */
+    margin-block-start: calc(6px - var(--pivot-y) * var(--pendulum-scale));
+  }
+}
+
 .graph-paper {
   background-image:
     linear-gradient(to right, rgb(29 78 216 / 0.06) 1px, transparent 1px),

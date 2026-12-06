@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { PIVOT, W } from '../src/data/pendulum';
+
 declare global {
   interface Window {
     pd: {
@@ -19,7 +21,9 @@ declare global {
 // Playwright's mouse chases a bob that keeps moving between calls, so the
 // drags are dispatched PointerEvents driven from inside the page instead.
 async function install(page: Page) {
-  await page.addInitScript(() => {
+  // The SVG is rendered wider than its viewBox, so the helpers need the same
+  // constants the page draws from to turn SVG units into client pixels.
+  await page.addInitScript((geo: { pivotX: number; pivotY: number; w: number }) => {
     const raf = requestAnimationFrame;
     window.lastRaf = 0;
     window.requestAnimationFrame = (cb) => {
@@ -54,10 +58,11 @@ async function install(page: Page) {
       },
       at(deg, lengthPx) {
         const r = rect();
+        const scale = r.width / geo.w;
         const rad = (deg * Math.PI) / 180;
         return {
-          x: r.left + 120 + lengthPx * Math.sin(rad),
-          y: r.top + 18 + lengthPx * Math.cos(rad),
+          x: r.left + (geo.pivotX + lengthPx * Math.sin(rad)) * scale,
+          y: r.top + (geo.pivotY + lengthPx * Math.cos(rad)) * scale,
         };
       },
       frame,
@@ -79,7 +84,7 @@ async function install(page: Page) {
         return -1;
       },
     };
-  });
+  }, { pivotX: PIVOT.x, pivotY: PIVOT.y, w: W });
 }
 
 async function open(page: Page, reduced = false) {
@@ -435,7 +440,7 @@ test('on a touch screen the bob takes the gesture and the rest of the page still
   const bob = (await page.locator('[data-bob]').boundingBox())!;
   const bx = bob.x + bob.width / 2;
   const by = bob.y + bob.height / 2;
-  // 30px off-centre: inside the fingertip radius, outside the 14px bob.
+  // 30px off-centre: inside the fingertip radius, outside the drawn bob.
   await touch('touchStart', bx + 30, by);
   for (let i = 1; i <= 10; i++) await touch('touchMove', bx + 30 + i * 6, by + i * 2);
   const lengthWhileDragging = await page.evaluate(() => window.pd.length());

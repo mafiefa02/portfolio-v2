@@ -35,18 +35,19 @@ const rowSections = (
   <div style="--link-rest: rgb(29 78 216 / 0.35)">
     <div class="graph-paper border-b border-slate-100 pb-12">
       <header
-        class="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-8 px-5 pt-16 pb-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:pt-24"
+        class="hero-wide mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 px-5 pt-10 pb-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:px-0 md:pt-0"
       >
-        <div class="flex flex-col gap-4">
-          <p class="rise text-sm text-slate-500" style="--i: 0">{profile.name}</p>
+        <div class="flex flex-col gap-4 md:pt-20">
+          <p class="rise text-sm text-pretty text-slate-500" style="--i: 0">
+            <span class="font-medium text-slate-900">{profile.name}</span> · {profile.subline}
+          </p>
           <h1
-            class="rise text-4xl leading-[1.1] font-semibold tracking-[-0.02em] hyphens-auto [overflow-wrap:anywhere] text-balance md:text-5xl"
+            class="rise text-4xl leading-[1.05] font-semibold tracking-[-0.02em] hyphens-auto [overflow-wrap:anywhere] text-balance md:text-5xl"
             style="--i: 1"
           >
             {profile.tagline}
           </h1>
-          <p class="rise text-slate-500" style="--i: 2">{profile.subline}</p>
-          <p class="rise max-w-[60ch] leading-relaxed text-pretty opacity-90" style="--i: 3">
+          <p class="rise max-w-[58ch] leading-relaxed text-pretty opacity-90" style="--i: 3">
             {profile.intro}
           </p>
           <div class="rise mt-2 flex flex-wrap items-center gap-x-1 gap-y-3" style="--i: 4">
@@ -66,13 +67,16 @@ const rowSections = (
           </div>
         </div>
 
-        <figure class="rise flex flex-col items-center gap-1 justify-self-center md:justify-self-auto" style="--i: 2">
+        <figure
+          class="rise hero-hang flex flex-col items-center gap-1 justify-self-center md:justify-self-auto"
+          style={`--i: 2; --svg-w: ${W}px; --pivot-y: ${PIVOT.y}px`}
+        >
           <svg
             data-pendulum
             width={W}
             height={H}
             viewBox={`0 0 ${W} ${H}`}
-            class="overflow-visible select-none"
+            class="hero-pendulum overflow-visible select-none"
             role="img"
             aria-label="A pendulum hanging at rest from a beam"
           >
