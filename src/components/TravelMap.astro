@@ -4,13 +4,42 @@ import { cities, type Place } from '../data/off-the-clock';
 
 // Dots and labels are HTML over the image, not SVG text: that keeps the labels
 // at a real CSS size on a phone instead of shrinking with the map.
-const shift: Record<Place, string> = {
-  right: 'translate(0.65rem, -50%)',
-  left: 'translate(calc(-100% - 0.65rem), -50%)',
-  above: 'translate(-50%, calc(-100% - 0.4rem))',
-  below: 'translate(-50%, 0.4rem)',
-};
 const at = (city: (typeof cities)[number]) => `left:${pctX(city.lon)}%;top:${pctY(city.lat)}%`;
+
+const y: Record<Place, string> = {
+  right: '-50%',
+  left: '-50%',
+  above: 'calc(-100% - 0.4rem)',
+  below: '0.4rem',
+};
+
+/** Rough label width as a percent of the map, measured on a 320px screen where
+    the map is about 280px wide and the labels are 13px. Only an estimate, so
+    it moves a label only when the real one is nowhere near fitting. */
+const widthPct = (city: (typeof cities)[number]) =>
+  (((city.name.length + (city.home ? 7 : 0)) * 7) / 280) * 100;
+
+/** A label is placed by hand, but a name long enough or a dot close enough to
+    the frame still sends it off the map. Near an edge it grows inward instead. */
+function shift(city: (typeof cities)[number]): string {
+  const x = pctX(city.lon);
+  const w = widthPct(city);
+  let place: Place = city.place;
+  if (place === 'left' && x < w) place = 'right';
+  else if (place === 'right' && x > 100 - w) place = 'left';
+
+  const dx =
+    place === 'right'
+      ? '0.65rem'
+      : place === 'left'
+        ? 'calc(-100% - 0.65rem)'
+        : x < w / 2
+          ? '-0.5rem'
+          : x > 100 - w / 2
+            ? 'calc(-100% + 0.5rem)'
+            : '-50%';
+  return `translate(${dx}, ${y[place]})`;
+}
 ---
 
 <figure class="map-figure flex max-w-[36rem] flex-col gap-2">
@@ -52,7 +81,7 @@ const at = (city: (typeof cities)[number]) => `left:${pctX(city.lon)}%;top:${pct
               'absolute text-[0.8125rem] leading-tight whitespace-nowrap sm:text-xs',
               city.home ? 'font-semibold text-slate-900' : 'text-slate-700',
             ]}
-            style={`${at(city)};transform:${shift[city.place]}`}
+            style={`${at(city)};transform:${shift(city)}`}
           >
             {city.name}
             {city.home && <span class="font-normal text-slate-500"> · home</span>}

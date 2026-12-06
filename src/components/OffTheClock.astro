@@ -2,9 +2,11 @@
 import Mousepad from './Mousepad.astro';
 import TravelMap from './TravelMap.astro';
 import OrderSlip from './OrderSlip.astro';
-import { cities, islands, valorant } from '../data/off-the-clock';
+import { cities, islands, order, valorant } from '../data/off-the-clock';
 
 const head = 'flex flex-col gap-0.5 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-4';
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 ---
 
 <div class="flex flex-col gap-14">
@@ -19,22 +21,33 @@ const head = 'flex flex-col gap-0.5 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm
     <Mousepad />
   </article>
 
-  <article class="flex flex-col gap-4">
-    <div class={head}>
-      <h3 class="font-semibold">
-        Travel <span class="font-normal text-slate-500">
-          · {cities.length} cities, {islands.length} islands</span
-        >
-      </h3>
-      <p class="text-sm text-slate-500">{islands.join(' · ')}</p>
-    </div>
-    <TravelMap />
-  </article>
+  {
+    cities.length > 0 && (
+      <article class="flex flex-col gap-4">
+        <div class={head}>
+          <h3 class="font-semibold">
+            Travel{' '}
+            <span class="font-normal text-slate-500">
+              · {count(cities.length, 'city', 'cities')}, {count(islands.length, 'island', 'islands')}
+            </span>
+          </h3>
+          <p class="text-sm text-slate-500">{islands.join(' · ')}</p>
+        </div>
+        <TravelMap />
+      </article>
+    )
+  }
 
-  <article class="flex flex-col gap-4">
-    <div class={head}>
-      <h3 class="font-semibold">Food <span class="font-normal text-slate-500">· spicy, always</span></h3>
-    </div>
-    <OrderSlip />
-  </article>
+  {
+    order.length > 0 && (
+      <article class="flex flex-col gap-4">
+        <div class={head}>
+          <h3 class="font-semibold">
+            Food <span class="font-normal text-slate-500">· spicy, always</span>
+          </h3>
+        </div>
+        <OrderSlip />
+      </article>
+    )
+  }
 </div>

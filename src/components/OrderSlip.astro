@@ -6,7 +6,7 @@ import { order } from '../data/off-the-clock';
 ---
 
 <div class="flex max-w-[26rem] flex-col gap-3 font-mono text-sm">
-  <div class="flex items-baseline justify-between text-xs text-slate-500">
+  <div class="flex items-baseline justify-between gap-4 text-xs text-slate-500">
     <span>[warung name?]</span>
     <span class="tabular-nums">[any given evening]</span>
   </div>
@@ -15,7 +15,7 @@ import { order } from '../data/off-the-clock';
     {
       order.map((item) => (
         <li class="flex items-baseline gap-3">
-          <span class="w-10 shrink-0 tabular-nums text-blue-700">{item.qty}</span>
+          <span class="min-w-10 shrink-0 whitespace-nowrap tabular-nums text-blue-700">{item.qty}</span>
           <span class="text-slate-900">{item.name}</span>
           {item.note && <span class="text-slate-500">· {item.note}</span>}
         </li>
@@ -27,7 +27,7 @@ import { order } from '../data/off-the-clock';
     <span class="text-slate-500">spice level</span>
     <span class="text-end text-slate-900">as high as they will go</span>
   </div>
-  <div class="flex items-baseline justify-between text-xs text-slate-500">
+  <div class="flex items-baseline justify-between gap-4 text-xs text-slate-500">
     <span>total</span>
     <span class="tabular-nums">[?]</span>
   </div>

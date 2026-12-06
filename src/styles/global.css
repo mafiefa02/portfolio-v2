@@ -276,6 +276,13 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
   display: block;
 }
 
+/* The last guard on a label: whatever its name or where its dot sits, it can
+   never widen the page. The margin keeps a dot's halo at the frame edge. */
+[data-map] {
+  overflow: clip;
+  overflow-clip-margin: 0.5rem;
+}
+
 /* Labels pinned to the map only work while the map is wide against the text.
    At 200% zoom it is not, so the plain list under the map takes over. */
 .map-figure {

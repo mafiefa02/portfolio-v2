@@ -12,6 +12,9 @@ const wedge = `M0 0L${edge(-1)}A${DIAL_R} ${DIAL_R} 0 0 1 ${edge(1)}Z`;
 const mouseY = (PAD.h - MOUSE.h) / 2;
 const startCentre = START_CM + MOUSE.w / 2;
 const markerX = startCentre + CM_PER_360;
+// A slower sens needs more pad than there is. Drawing the marker anyway puts
+// it and its label past the pad's right edge, which scrolls the page sideways.
+const turnFits = markerX <= PAD.w - 0.2;
 const turns = CM_PER_360.toFixed(1);
 ---
 
@@ -37,15 +40,20 @@ const turns = CM_PER_360.toFixed(1);
           rx="1.5"
           class="f-surface s-draw"
           stroke-width="0.4"></rect>
-        <line
-          x1={markerX}
-          y1="0.2"
-          x2={markerX}
-          y2={PAD.h - 0.2}
-          class="s-accent"
-          stroke-opacity="0.35"
-          stroke-width="0.3"
-          stroke-dasharray="1.2 1.4"></line>
+        {
+          turnFits && (
+            <line
+              x1={markerX}
+              y1="0.2"
+              x2={markerX}
+              y2={PAD.h - 0.2}
+              class="s-accent"
+              stroke-opacity="0.35"
+              stroke-width="0.3"
+              stroke-dasharray="1.2 1.4"
+            />
+          )
+        }
         <line
           data-travel
           x1={startCentre}
@@ -75,12 +83,16 @@ const turns = CM_PER_360.toFixed(1);
             stroke-linecap="round"></line>
         </g>
       </svg>
-      <span
-        class="pointer-events-none absolute bottom-0 font-mono text-[0.6875rem] whitespace-nowrap text-slate-500"
-        style={`left:${((markerX / PAD.w) * 100).toFixed(2)}%;transform:translateX(-50%)`}
-      >
-        one full turn
-      </span>
+      {
+        turnFits && (
+          <span
+            class="pointer-events-none absolute bottom-0 font-mono text-xs whitespace-nowrap text-slate-500"
+            style={`left:${((markerX / PAD.w) * 100).toFixed(2)}%;transform:translateX(-50%)`}
+          >
+            one full turn
+          </span>
+        )
+      }
     </div>
 
     <div class="flex items-center gap-3 sm:flex-col sm:gap-1.5">
@@ -92,7 +104,7 @@ const turns = CM_PER_360.toFixed(1);
         </g>
         <circle r="4" class="f-ink"></circle>
       </svg>
-      <span class="font-mono text-[0.6875rem] text-slate-500 sm:text-center">top-down<br class="hidden sm:inline" /> view</span>
+      <span class="font-mono text-xs text-slate-500 sm:text-center">top-down<br class="hidden sm:inline" /> view</span>
     </div>
   </div>
 
