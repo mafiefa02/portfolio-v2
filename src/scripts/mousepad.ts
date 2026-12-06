@@ -1,4 +1,4 @@
-import { CM_PER_360, HIT_CM, MAX_TRAVEL, MOUSE, PAD, START_CM } from '../data/off-the-clock';
+import { CM_PER_360, GRAB_SLACK, MAX_TRAVEL, MOUSE, PAD, START_CM } from '../data/off-the-clock';
 
 const pad = document.querySelector<SVGSVGElement>('[data-pad]');
 const mouse = document.querySelector<SVGGElement>('[data-mouse]');
@@ -17,6 +17,7 @@ if (pad && mouse && travelLine && dial && readout) {
   // The viewBox is the pad in centimetres, so one division is the whole
   // conversion from screen to the number the readout shows.
   const cm = (clientX: number) => ((clientX - rect.left) / rect.width) * PAD.w;
+  const cmY = (clientY: number) => ((clientY - rect.top) / rect.height) * PAD.h;
   const clamp = (v: number) => Math.min(MAX_TRAVEL, Math.max(0, v));
 
   const draw = () => {
@@ -30,9 +31,14 @@ if (pad && mouse && travelLine && dial && readout) {
     mouse.setAttribute('aria-valuetext', `${Math.round(travel)} centimetres, ${whole} degrees`);
   };
 
-  const onMouse = (clientX: number) => {
+  // Both axes, so a scroll that starts on bare pad above or below the mouse
+  // stays a scroll.
+  const onMouse = (clientX: number, clientY: number, slack: number) => {
     rect = pad.getBoundingClientRect();
-    return Math.abs(cm(clientX) - (startCentre + travel)) <= HIT_CM;
+    return (
+      Math.abs(cm(clientX) - (startCentre + travel)) <= MOUSE.w / 2 + slack &&
+      Math.abs(cmY(clientY) - PAD.h / 2) <= MOUSE.h / 2 + slack
+    );
   };
 
   // iOS ignores touch-action on SVG children, and blocking the whole pad would
@@ -41,14 +47,14 @@ if (pad && mouse && travelLine && dial && readout) {
     'touchstart',
     (e) => {
       const t = e.touches[0];
-      if (t && onMouse(t.clientX)) e.preventDefault();
+      if (t && onMouse(t.clientX, t.clientY, GRAB_SLACK.touch)) e.preventDefault();
     },
     { passive: false },
   );
   pad.addEventListener('touchmove', (e) => dragging && e.preventDefault(), { passive: false });
 
   pad.addEventListener('pointerdown', (e) => {
-    if (!onMouse(e.clientX)) return;
+    if (!onMouse(e.clientX, e.clientY, e.pointerType === 'mouse' ? GRAB_SLACK.mouse : GRAB_SLACK.touch)) return;
     // Without this a mouse press starts a text selection that follows the drag.
     e.preventDefault();
     getSelection()?.removeAllRanges();
@@ -58,7 +64,6 @@ if (pad && mouse && travelLine && dial && readout) {
     } catch {}
     grab = cm(e.clientX) - travel;
     dragging = true;
-    mouse.dataset.dragging = 'true';
     if (hint) hint.dataset.hidden = 'true';
   });
 
@@ -71,7 +76,6 @@ if (pad && mouse && travelLine && dial && readout) {
   const release = () => {
     if (!dragging) return;
     dragging = false;
-    mouse.dataset.dragging = 'false';
     delete document.documentElement.dataset.dragging;
   };
   pad.addEventListener('pointerup', release);

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { CM_PER_360, HIT_CM, MAX_TRAVEL, MOUSE, PAD, START_CM } from '../src/data/off-the-clock';
+import { CM_PER_360, GRAB_SLACK, MAX_TRAVEL, MOUSE, PAD, START_CM } from '../src/data/off-the-clock';
 
 const START_CENTRE = START_CM + MOUSE.w / 2;
 
@@ -110,11 +110,19 @@ test('a touch on the mouse is taken and a touch elsewhere on the pad is not', as
   await touch('touchEnd', 0, 0);
   expect(await travel(page)).toBeCloseTo(30, 0);
 
-  // Well past the grab radius, so this one has to stay a page scroll.
-  await touch('touchStart', at(START_CENTRE + 30 + HIT_CM * 3), p.midY);
+  // Well along the pad from the mouse, so this one has to stay a page scroll.
+  await touch('touchStart', at(START_CENTRE + 30 + (MOUSE.w / 2 + GRAB_SLACK.touch) * 3), p.midY);
   await touch('touchEnd', 0, 0);
 
-  expect(await page.evaluate(() => (window as unknown as { blocked: boolean[] }).blocked)).toEqual([true, false]);
+  // Above the mouse rather than beside it, which also has to stay a scroll.
+  await touch('touchStart', at(START_CENTRE + 30), p.y + 2);
+  await touch('touchEnd', 0, 0);
+
+  expect(await page.evaluate(() => (window as unknown as { blocked: boolean[] }).blocked)).toEqual([
+    true,
+    false,
+    false,
+  ]);
   await context.close();
 });
 

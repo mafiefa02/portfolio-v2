@@ -6,7 +6,6 @@ export const SENS = 0.3;
 export const DPI = 800;
 export const EDPI = SENS * DPI;
 
-/** How far the mouse travels for one full turn. */
 export const CM_PER_360 = ((360 / (DEG_PER_COUNT * SENS)) * CM_PER_INCH) / DPI;
 
 /** Centimetres. The pad size is a guess, and the figure says so. */
@@ -14,8 +13,9 @@ export const PAD = { w: 90, h: 40 };
 export const MOUSE = { w: 6.5, h: 11 };
 export const START_CM = 2;
 export const MAX_TRAVEL = PAD.w - MOUSE.w - START_CM * 2;
-/** Grab radius along the pad. A fingertip covers far more than a 6.5 cm mouse. */
-export const HIT_CM = 10;
+/** How far past the mouse's own outline a grab still counts, in pad
+    centimetres. A fingertip covers far more of the pad than a cursor does. */
+export const GRAB_SLACK = { mouse: 4, touch: 6 };
 
 /** Valorant's horizontal field of view, so the dial's wedge matches the game. */
 export const FOV_DEG = 103;
