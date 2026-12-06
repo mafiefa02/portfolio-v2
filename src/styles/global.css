@@ -18,8 +18,11 @@
 
 /* The hero needs a wider text measure than max-w-3xl allows, but its left edge
    must stay on main's, or the section-label column stops lining up. So the header is
-   left-anchored to where a centred max-w-3xl would start and grows only right. */
-@media (min-width: 48rem) {
+   left-anchored to where a centred max-w-3xl would start and grows only right.
+
+   The split waits for 70rem, not 48rem: the pendulum is 420px wide, and the h1
+   only gets back to two lines once the page is past 1108px (measured). */
+@media (min-width: 70rem) {
   .hero-wide {
     margin-inline-start: max(1.25rem, calc((100% - 48rem) / 2));
     margin-inline-end: 1.25rem;
@@ -32,12 +35,19 @@
 .hero-hang {
   --pendulum-scale: 1.1667;
 }
+/* Still stacked here, but on a tablet-width page the phone-sized drawing looks
+   lost, so it grows without yet hanging off the top edge. */
+@media (min-width: 48rem) {
+  .hero-hang {
+    --pendulum-scale: 1.5;
+  }
+}
 .hero-pendulum {
   width: calc(var(--svg-w) * var(--pendulum-scale));
   max-width: 100%;
   height: auto;
 }
-@media (min-width: 48rem) {
+@media (min-width: 70rem) {
   .hero-hang {
     --pendulum-scale: 1.75;
     /* +6px keeps the beam's round caps off the viewport edge. */
