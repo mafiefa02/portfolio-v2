@@ -5,6 +5,10 @@
 /dist/
 /.astro/
 
+# playwright
+/test-results/
+/playwright-report/
+
 # misc
 .DS_Store
 *.pem
@@ -25,3 +29,6 @@ npm-debug.log*
 
 # private list for scripts/check-content.ts
 scripts/banned-terms.local
+
+# Cloudflare CLI build output
+.cloudflare/

@@ -9,6 +9,7 @@
     "build": "astro build && node scripts/check-budget.ts && node scripts/check-content.ts && node scripts/check-seo.ts",
     "preview": "astro preview",
     "check": "astro check",
+    "test:e2e": "astro build && playwright test",
     "check:budget": "node scripts/check-budget.ts",
     "check:content": "node scripts/check-content.ts",
     "check:seo": "node scripts/check-seo.ts"
@@ -21,8 +22,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.11",
+    "cf": "1.0.0-rc.7",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
   },

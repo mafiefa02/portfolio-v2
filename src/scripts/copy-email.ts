@@ -1,0 +1,35 @@
+const RESET_MS = 1600;
+
+const button = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+const copyIcon = document.querySelector<SVGElement>('[data-copy-icon]');
+const checkIcon = document.querySelector<SVGElement>('[data-check-icon]');
+const statusEl = document.querySelector<HTMLElement>('[data-copy-status]');
+const email = button?.dataset.email;
+
+// The mailto link next to it already works without JS, so the button only
+// exists once there is a clipboard to write to.
+if (button && copyIcon && checkIcon && statusEl && email && navigator.clipboard) {
+  button.hidden = false;
+  let reset: ReturnType<typeof setTimeout> | undefined;
+
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      statusEl.textContent = '';
+      requestAnimationFrame(() => (statusEl.textContent = 'Couldn’t copy. Use the email link instead.'));
+      return;
+    }
+    copyIcon.dataset.hidden = 'true';
+    checkIcon.dataset.hidden = 'false';
+    // A live region only speaks when its text changes, so clear it before a repeat copy.
+    statusEl.textContent = '';
+    requestAnimationFrame(() => (statusEl.textContent = 'Email copied'));
+    clearTimeout(reset);
+    reset = setTimeout(() => {
+      copyIcon.dataset.hidden = 'false';
+      checkIcon.dataset.hidden = 'true';
+      statusEl.textContent = '';
+    }, RESET_MS);
+  });
+}
