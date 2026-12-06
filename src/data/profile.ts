@@ -38,6 +38,16 @@ export const profile = {
   ] satisfies Link[],
 };
 
+export const seo = {
+  canonical: 'https://www.afiefabd.com/',
+  title: 'Afief Abdurrahman, Full-Stack Engineer',
+  description:
+    'Afief Abdurrahman is a full-stack engineer in Indonesia who builds web and mobile software with a team of AI agents.',
+  ogImage: 'https://www.afiefabd.com/og.png',
+  ogImageAlt: 'Afief Abdurrahman, I build software with a team of AI agents.',
+  themeColor: '#1d4ed8',
+};
+
 export const jobs: Job[] = [
   {
     role: 'Software Engineer',
