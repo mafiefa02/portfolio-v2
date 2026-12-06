@@ -76,3 +76,53 @@
     transform: translate(2px, -2px);
   }
 }
+
+/* Icon and hint crossfades. */
+.swap {
+  transition:
+    opacity 180ms ease,
+    filter 180ms ease,
+    transform 180ms var(--ease-out-soft);
+}
+.swap[data-hidden='true'] {
+  opacity: 0;
+  filter: blur(2px);
+  transform: scale(0.95);
+}
+@media (prefers-reduced-motion: reduce) {
+  .swap {
+    transition: opacity 180ms ease;
+  }
+  .swap[data-hidden='true'] {
+    filter: none;
+    transform: none;
+  }
+}
+
+.pendulum-bob {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 140ms var(--ease-out-soft);
+}
+.pendulum-bob[data-dragging='true'] {
+  transform: scale(1.15);
+}
+g:has(> .pendulum-handle:focus-visible) > .pendulum-bob {
+  stroke: #93c5fd;
+  stroke-width: 4;
+  paint-order: stroke;
+}
+@media (hover: hover) and (pointer: fine) {
+  /* :where() drops the specificity so the grab scale still wins under a cursor. */
+  :where(g:has(> .pendulum-handle:hover)) > .pendulum-bob {
+    transform: scale(1.08);
+  }
+}
+
+/* Two rules so neither the display utility nor [hidden] has to win on order. */
+.copy-email {
+  display: grid;
+}
+.copy-email[hidden] {
+  display: none;
+}
