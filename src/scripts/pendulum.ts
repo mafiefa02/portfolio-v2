@@ -1,9 +1,5 @@
-const W = 240;
-const H = 196;
-const PIVOT = { x: 120, y: 18 };
-const G = 9.81;
-// 120px of string reads as one metre, so the resting period lands near 2 s.
-const PX_PER_M = 120;
+import { G, H, LENGTH_PX, PIVOT, PX_PER_M, W } from '../data/pendulum';
+
 const MIN_L = 60;
 const MAX_L = 150;
 // Past this swing the bob would cross into the headline.
@@ -31,11 +27,9 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Past a limit the drag keeps going, but only a fifth as fast.
 const rubberBand = (v: number, min: number, max: number) =>
   v > max ? max + (v - max) * 0.2 : v < min ? min - (min - v) * 0.2 : v;
 
-// Caps the energy so the swing never passes MAX_ANGLE, keeping the direction.
 function capSpeed(theta: number, omega: number, lengthPx: number) {
   const k = G / (lengthPx / PX_PER_M);
   const max = Math.sqrt(Math.max(0, 2 * k * (Math.cos(theta) - Math.cos(MAX_ANGLE))));
@@ -57,7 +51,7 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
   const s = {
     theta: reduced() ? 0 : 0.24,
     omega: 0,
-    length: 120,
+    length: LENGTH_PX,
     damping: IDLE_DAMPING,
     dragging: false,
     samples: [] as Sample[],
@@ -160,7 +154,8 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
   const atRest = () => !s.dragging && !s.back && amplitude() < REST_ANGLE;
 
   const step = (now: number) => {
-    const dt = Math.min((now - prev) / 1000, 1 / 30);
+    // The first rAF timestamp can predate the wake() that scheduled it.
+    const dt = clamp((now - prev) / 1000, 0, 1 / 30);
     prev = now;
     if (!s.dragging) integrate(dt);
     if (atRest()) {
@@ -181,7 +176,6 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
     requestAnimationFrame(step);
   };
 
-  // Stop the loop while the hero is scrolled away.
   new IntersectionObserver(([entry]) => {
     visible = entry?.isIntersecting ?? true;
     if (visible) wake();
@@ -259,6 +253,8 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
 
   handle.addEventListener('pointerup', release);
   handle.addEventListener('pointercancel', release);
+  // If capture failed or was taken away, the pointerup lands elsewhere.
+  handle.addEventListener('lostpointercapture', release);
 
   handle.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -272,12 +268,20 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
       e.preventDefault();
       touch();
       s.length = clamp(s.length + (e.key === 'ArrowDown' ? 10 : -10), MIN_L, MAX_L);
+      // A longer string turns the same speed into a higher swing.
+      s.omega = capSpeed(s.theta, s.omega, s.length);
       syncLabel();
       wake();
     }
   });
 
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', syncLabel);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
+    syncLabel();
+    if (!reduced() || s.dragging) return;
+    s.omega = 0;
+    s.back = { theta: 0, length: s.length };
+    wake();
+  });
 
   syncLabel();
   if (hintEl) hintEl.dataset.hidden = 'false';

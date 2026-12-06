@@ -5,13 +5,7 @@ import Rows from '../components/Rows.astro';
 import { awards, earlier, earlierRoles, education, jobs, profile, projects } from '../data/profile';
 import type { Row } from '../data/profile';
 
-const W = 240;
-const H = 196;
-const PIVOT = { x: 120, y: 18 };
-const G = 9.81;
-// 120px of string reads as one metre, so the resting period lands near 2 s.
-const PX_PER_M = 120;
-const LENGTH_PX = 120;
+import { G, H, LENGTH_PX, PIVOT, PX_PER_M, W } from '../data/pendulum';
 
 const metres = LENGTH_PX / PX_PER_M;
 const period = 2 * Math.PI * Math.sqrt(metres / G);

@@ -12,11 +12,19 @@ if (button && copyIcon && checkIcon && statusEl && email && navigator.clipboard)
   button.hidden = false;
   let reset: ReturnType<typeof setTimeout> | undefined;
 
-  button.addEventListener('click', () => {
-    void navigator.clipboard.writeText(email);
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      statusEl.textContent = '';
+      requestAnimationFrame(() => (statusEl.textContent = 'Couldn’t copy. Use the email link instead.'));
+      return;
+    }
     copyIcon.dataset.hidden = 'true';
     checkIcon.dataset.hidden = 'false';
-    statusEl.textContent = 'Email copied';
+    // A live region only speaks when its text changes, so clear it before a repeat copy.
+    statusEl.textContent = '';
+    requestAnimationFrame(() => (statusEl.textContent = 'Email copied'));
     clearTimeout(reset);
     reset = setTimeout(() => {
       copyIcon.dataset.hidden = 'false';

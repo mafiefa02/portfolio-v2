@@ -357,3 +357,40 @@ test('the running page does not overflow a 320px screen', async ({ page }) => {
   }));
   expect(overflow.scroll).toBeLessThanOrEqual(overflow.client);
 });
+
+test('lengthening the string mid-swing never lifts the swing past the cap', async ({ page }) => {
+  await open(page);
+  const handle = page.locator('[data-handle]');
+  await handle.focus();
+  for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowUp');
+  for (let i = 0; i < 6; i++) await page.keyboard.press('Enter');
+
+  const peak = await page.evaluate(async () => {
+    let max = 0;
+    const handleEl = document.querySelector('[data-handle]')!;
+    const end = performance.now() + 4000;
+    while (performance.now() < end) {
+      await window.pd.frame();
+      const theta = window.pd.theta();
+      if (Math.abs(theta) < 5) {
+        for (let k = 0; k < 9; k++) {
+          handleEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        }
+      }
+      max = Math.max(max, Math.abs(theta));
+    }
+    return max;
+  });
+  expect(peak).toBeLessThanOrEqual(55.5);
+});
+
+test('a failed copy does not claim success', async ({ page }) => {
+  await install(page);
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('denied'));
+  });
+  await page.goto('/');
+  await page.locator('[data-copy-email]').click();
+  await expect(page.locator('[data-copy-status]')).toHaveText(/Couldn’t copy/);
+  await expect(page.locator('[data-check-icon]')).toHaveAttribute('data-hidden', 'true');
+});
