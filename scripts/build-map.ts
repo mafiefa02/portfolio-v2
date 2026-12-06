@@ -30,17 +30,42 @@ for (const f of feature(topology, topology.objects.land).features) {
   for (const poly of polygons) for (const ring of poly) rings.push(ring as Ring);
 }
 
-// A generous margin keeps a coastline that only clips the frame from vanishing.
-const inView = (ring: Ring) => {
-  const lons = ring.map((p) => p[0]);
-  const lats = ring.map((p) => p[1]);
-  return (
-    Math.max(...lons) > MAP.lon0 - 2 &&
-    Math.min(...lons) < MAP.lon1 + 2 &&
-    Math.max(...lats) > MAP.lat1 - 2 &&
-    Math.min(...lats) < MAP.lat0 + 2
-  );
+/** The clip box, a little outside the frame so its own edge is never drawn:
+    the SVG viewport hides anything past 0..w and 0..h anyway. */
+const M = 4;
+const BOX = { x0: -M, y0: -M, x1: MAP.w + M, y1: MAP.h + M };
+
+type Pt = [number, number];
+
+/** Sutherland-Hodgman against one half-plane, in projected pixels. Australia
+    and mainland Asia reach into the data but not into the frame, and carrying
+    their whole outlines made up most of the file. */
+const clipEdge = (pts: Pt[], inside: (p: Pt) => boolean, cut: (a: Pt, b: Pt) => Pt): Pt[] => {
+  const out: Pt[] = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[(i + pts.length - 1) % pts.length]!;
+    const b = pts[i]!;
+    const aIn = inside(a);
+    const bIn = inside(b);
+    if (bIn) {
+      if (!aIn) out.push(cut(a, b));
+      out.push(b);
+    } else if (aIn) out.push(cut(a, b));
+  }
+  return out;
 };
+
+const lerpX = (a: Pt, b: Pt, x: number): Pt => [x, a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0])];
+const lerpY = (a: Pt, b: Pt, y: number): Pt => [a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]), y];
+
+function clipToBox(pts: Pt[]): Pt[] {
+  let p = pts;
+  p = clipEdge(p, (q) => q[0] >= BOX.x0, (a, b) => lerpX(a, b, BOX.x0));
+  p = clipEdge(p, (q) => q[0] <= BOX.x1, (a, b) => lerpX(a, b, BOX.x1));
+  p = clipEdge(p, (q) => q[1] >= BOX.y0, (a, b) => lerpY(a, b, BOX.y0));
+  p = clipEdge(p, (q) => q[1] <= BOX.y1, (a, b) => lerpY(a, b, BOX.y1));
+  return p;
+}
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
@@ -78,9 +103,11 @@ function simplify(pts: [number, number][], tol: number): [number, number][] {
 }
 
 function toPath(ring: Ring): string | null {
+  const clipped = clipToBox(ring.map(([lon, lat]): Pt => [px(lon), py(lat)]));
+  if (clipped.length < 3) return null;
   let pts: [number, number][] = [];
-  for (const [lon, lat] of ring) {
-    const p: [number, number] = [round(px(lon)), round(py(lat))];
+  for (const [x, y] of clipped) {
+    const p: [number, number] = [round(x), round(y)];
     const last = pts[pts.length - 1];
     if (last && last[0] === p[0] && last[1] === p[1]) continue;
     pts.push(p);
@@ -101,7 +128,7 @@ function toPath(ring: Ring): string | null {
   return `M${pts.map((p) => `${p[0]} ${p[1]}`).join('L')}Z`;
 }
 
-const paths = rings.filter(inView).map(toPath).filter((d): d is string => d !== null);
+const paths = rings.map(toPath).filter((d): d is string => d !== null);
 
 // Two files, one per mode. Inlining the art would push the page past the
 // 30 KB gzipped HTML budget, and a file per mode stays cacheable.
