@@ -256,3 +256,42 @@ test('Home, End and the page keys move the mouse without scrolling the page', as
 
   expect(await scrolled()).toBe(before);
 });
+
+for (const width of [320, 1280]) {
+  test(`a keyboard focus puts a visible ring around the mouse at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    const ring = page.locator('[data-mouse] .pad-focus');
+    expect(await ring.evaluate((el) => getComputedStyle(el).stroke)).toBe('none');
+
+    // A keypress first, so the focus that follows counts as a keyboard one.
+    await page.keyboard.press('Tab');
+    const mouse = page.locator('[data-mouse]');
+    await mouse.focus();
+    await expect(mouse).toBeFocused();
+    expect(await mouse.evaluate((el) => el.matches(':focus-visible'))).toBe(true);
+
+    const ppc = (await pad(page)).ppc;
+    const shown = await ring.evaluate(
+      (el, perCm) => {
+        const cs = getComputedStyle(el);
+        const body = document.querySelector('[data-mouse] rect')!;
+        const width = parseFloat(cs.strokeWidth);
+        // Both rects are measured path to path, so each stroke's outer half
+        // eats into what a person actually sees between them.
+        const bare =
+          body.getBoundingClientRect().left -
+          el.getBoundingClientRect().left -
+          width / 2 -
+          (parseFloat(getComputedStyle(body).strokeWidth) / 2) * perCm;
+        return { stroke: cs.stroke, width, bare, ink: getComputedStyle(document.querySelector('h1')!).color };
+      },
+      ppc,
+    );
+
+    // Ink, so the contrast table's row for this ring measures the real colour.
+    expect(shown.stroke).toBe(shown.ink);
+    expect(shown.width).toBeGreaterThanOrEqual(2);
+    expect(shown.bare).toBeGreaterThanOrEqual(1.5);
+  });
+}

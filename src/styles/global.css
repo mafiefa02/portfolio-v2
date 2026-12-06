@@ -300,9 +300,16 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
   }
 }
 
-.pad-mouse:focus-visible > rect {
+/* A ring outside the mouse, not a thicker outline on it: the pad's viewBox is
+   centimetres, so a stroke width there renders under a pixel. The ring sits on
+   the pad's own surface, which the ink contrasts with in every theme. */
+.pad-focus {
+  stroke: none;
+  vector-effect: non-scaling-stroke;
+}
+.pad-mouse:focus-visible > .pad-focus {
   stroke: var(--ink);
-  stroke-width: 0.5;
+  stroke-width: 2;
 }
 
 /* Two rules so neither the display utility nor [hidden] has to win on order. */

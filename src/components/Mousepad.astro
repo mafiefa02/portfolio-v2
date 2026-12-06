@@ -10,6 +10,10 @@ const edge = (side: number) => {
 const wedge = `M0 0L${edge(-1)}A${DIAL_R} ${DIAL_R} 0 0 1 ${edge(1)}Z`;
 
 const mouseY = (PAD.h - MOUSE.h) / 2;
+// Pad centimetres between the mouse and its focus ring. Measured at 320px,
+// the narrowest the pad renders, this leaves 2px of bare pad between the two
+// strokes, so the ring never reads as part of the mouse.
+const FOCUS_GAP = 1.2;
 const startCentre = START_CM + MOUSE.w / 2;
 const markerX = startCentre + CM_PER_360;
 // A slower sens needs more pad than there is. Drawing the marker anyway puts
@@ -85,6 +89,14 @@ const turns = CM_PER_360.toFixed(1);
             class="s-accent"
             stroke-width="0.5"
             stroke-linecap="round"></line>
+          <rect
+            x={START_CM - FOCUS_GAP}
+            y={mouseY - FOCUS_GAP}
+            width={MOUSE.w + FOCUS_GAP * 2}
+            height={MOUSE.h + FOCUS_GAP * 2}
+            rx={2.6 + FOCUS_GAP}
+            class="pad-focus"
+            fill="none"></rect>
         </g>
       </svg>
       {
