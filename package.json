@@ -6,10 +6,11 @@
   "packageManager": "pnpm@12.14.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build && node scripts/check-budget.ts && node scripts/check-content.ts && node scripts/check-seo.ts",
+    "build": "node scripts/build-theme.ts --check && astro check && astro build && node scripts/check-budget.ts && node scripts/check-content.ts && node scripts/check-seo.ts",
     "preview": "astro preview",
     "check": "astro check",
     "test:e2e": "astro build && playwright test",
+    "check:theme": "node scripts/build-theme.ts --check",
     "check:budget": "node scripts/check-budget.ts",
     "check:content": "node scripts/check-content.ts",
     "check:seo": "node scripts/check-seo.ts"

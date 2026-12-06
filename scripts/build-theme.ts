@@ -4,10 +4,12 @@
  *
  *   node --experimental-strip-types scripts/build-theme.ts
  *
+ * With --check it writes nothing and fails if the committed file is stale.
+ *
  * Light and Ink sit on a plain `:root`, so a browser that never runs the
  * no-flash script still gets a finished page.
  */
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { GRID_ALPHA, modes, themes } from '../src/data/palette.ts';
@@ -63,5 +65,18 @@ const blocks = [
 ];
 
 const out = fileURLToPath(new URL('../src/styles/theme.css', import.meta.url));
-await writeFile(out, blocks.join('\n\n') + '\n');
-console.log(`wrote src/styles/theme.css (${modeNames.length} modes x ${themeNames.length} themes)`);
+const css = blocks.join('\n\n') + '\n';
+
+if (process.argv.includes('--check')) {
+  const committed = await readFile(out, 'utf8').catch(() => '');
+  if (committed !== css) {
+    console.error(
+      'src/styles/theme.css is stale. Run: node --experimental-strip-types scripts/build-theme.ts',
+    );
+    process.exit(1);
+  }
+  console.log('theme.css OK.');
+} else {
+  await writeFile(out, css);
+  console.log(`wrote src/styles/theme.css (${modeNames.length} modes x ${themeNames.length} themes)`);
+}
