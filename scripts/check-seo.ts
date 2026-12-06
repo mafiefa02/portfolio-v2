@@ -1,14 +1,21 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SITE } from '../src/data/site.ts';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
-const CANONICAL = 'https://www.afiefabd.com/';
+const CANONICAL = `${SITE}/`;
 
 const failures: string[] = [];
 const fail = (message: string) => failures.push(message);
 
 const html = await readFile(join(DIST, 'index.html'), 'utf8');
+
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'" };
+const decode = (value: string) => value.replace(/&(amp|lt|gt|quot|#39|apos);/g, (_, name: string) => ENTITIES[name]!);
+
+// A quoted attribute value may itself contain `>`, so the tag pattern skips over quotes.
+const TAG = (name: string) => new RegExp(`<${name}\\b(?:[^>"']|"[^"]*"|'[^']*')*>`, 'gi');
 
 // Attributes come in any order, so read each tag into a map instead of
 // matching a fixed pattern per tag.
@@ -17,13 +24,13 @@ function attrs(tag: string): Record<string, string> {
   for (const [, name, double, single, bare] of tag.matchAll(
     /([a-zA-Z-:]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s">]+)))?/g,
   )) {
-    map[name!.toLowerCase()] = double ?? single ?? bare ?? '';
+    map[name!.toLowerCase()] = decode(double ?? single ?? bare ?? '');
   }
   return map;
 }
 
-const metas = [...html.matchAll(/<meta\b[^>]*>/gi)].map((m) => attrs(m[0]));
-const links = [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => attrs(m[0]));
+const metas = [...html.matchAll(TAG('meta'))].map((m) => attrs(m[0]));
+const links = [...html.matchAll(TAG('link'))].map((m) => attrs(m[0]));
 
 const meta = (key: string) =>
   metas.find((m) => m.name?.toLowerCase() === key || m.property?.toLowerCase() === key)?.content;
@@ -52,14 +59,20 @@ if (!ogImage?.startsWith('https://')) fail(`og:image is ${ogImage ?? 'missing'},
 const ldScript = /<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/i.exec(html)?.[1];
 if (!ldScript) fail('no JSON-LD script');
 else {
+  let data: Record<string, unknown> | undefined;
   try {
-    const data = JSON.parse(ldScript);
-    const nodes: Record<string, unknown>[] = data['@graph'] ?? [data];
-    const person = nodes.find((node) => node['@type'] === 'Person');
-    if (!person) fail('JSON-LD has no Person node');
-    else if (!person.name) fail('JSON-LD Person has no name');
+    data = JSON.parse(ldScript);
   } catch (error) {
     fail(`JSON-LD is not valid JSON: ${(error as Error).message}`);
+  }
+  if (data) {
+    const graph = data['@graph'] ?? [data];
+    if (!Array.isArray(graph)) fail('JSON-LD @graph is not an array');
+    else {
+      const person = (graph as Record<string, unknown>[]).find((node) => node['@type'] === 'Person');
+      if (!person) fail('JSON-LD has no Person node');
+      else if (!person.name) fail('JSON-LD Person has no name');
+    }
   }
 }
 

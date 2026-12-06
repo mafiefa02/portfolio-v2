@@ -8,7 +8,6 @@ const person = {
   jobTitle: 'Full-Stack Engineer',
   description: seo.description,
   url: seo.canonical,
-  image: seo.ogImage,
   email: `mailto:${profile.email}`,
   sameAs: profile.links.map((link) => link.href),
   alumniOf: {

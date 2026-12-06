@@ -1,3 +1,5 @@
+import { SITE } from './site';
+
 export type Link = { label: string; href: string };
 
 export type Highlight = { text: string; metric?: string };
@@ -39,11 +41,11 @@ export const profile = {
 };
 
 export const seo = {
-  canonical: 'https://www.afiefabd.com/',
+  canonical: `${SITE}/`,
   title: 'Afief Abdurrahman, Full-Stack Engineer',
   description:
     'Afief Abdurrahman is a full-stack engineer in Indonesia who builds web and mobile software with a team of AI agents.',
-  ogImage: 'https://www.afiefabd.com/og.png',
+  ogImage: `${SITE}/og.png`,
   ogImageAlt: 'Afief Abdurrahman, I build software with a team of AI agents.',
   themeColor: '#1d4ed8',
 };

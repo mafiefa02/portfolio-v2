@@ -1,8 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
-
-const SITE = 'https://www.afiefabd.com';
+import { SITE } from './src/data/site.ts';
 
 export default defineConfig({
   site: SITE,
