@@ -309,3 +309,43 @@ for (const name of themeNames) {
     });
   }
 }
+
+test('a stored pick the switch no longer offers paints as the default, before the first paint', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  await page.evaluate(() => {
+    localStorage.setItem('mode', 'auto');
+    localStorage.setItem('theme', 'retired');
+  });
+
+  // Only the head script runs before body exists, so each attribute's first
+  // write tells us whether the no-flash script or switch.ts made the decision.
+  await page.addInitScript(() => {
+    const probe: Record<string, { value: string | null; inHead: boolean }> = {};
+    (window as unknown as { probe: typeof probe }).probe = probe;
+    new MutationObserver((records) => {
+      for (const record of records) {
+        const name = record.attributeName;
+        if (record.target !== document.documentElement) continue;
+        if (name !== 'data-mode' && name !== 'data-theme') continue;
+        probe[name] ??= {
+          value: document.documentElement.getAttribute(name),
+          inHead: document.body === null,
+        };
+      }
+    }).observe(document, { attributes: true, subtree: true });
+  });
+  await page.reload();
+
+  const probe = await page.evaluate(() => (window as unknown as { probe: unknown }).probe);
+  expect(probe).toEqual({
+    'data-mode': { value: 'dark', inHead: true },
+    'data-theme': { value: 'ink', inHead: true },
+  });
+
+  // switch.ts reaches the same answer, so nothing moves once it runs.
+  expect(await mode(page)).toBe('dark');
+  expect(await theme(page)).toBe('ink');
+  expect(await page.locator('input[value="system"]').isChecked()).toBe(true);
+  expect(await page.locator('input[value="ink"]').isChecked()).toBe(true);
+});
