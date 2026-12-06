@@ -95,11 +95,33 @@ if (pad && mouse && travelLine && dial && readout) {
   addEventListener('pointercancel', release);
   pad.addEventListener('lostpointercapture', release);
 
+  const target = (e: KeyboardEvent) => {
+    const big = e.shiftKey ? 10 : 1;
+    switch (e.key) {
+      case 'ArrowRight':
+      case 'ArrowUp':
+        return travel + big;
+      case 'ArrowLeft':
+      case 'ArrowDown':
+        return travel - big;
+      case 'PageUp':
+        return travel + 10;
+      case 'PageDown':
+        return travel - 10;
+      case 'Home':
+        return 0;
+      case 'End':
+        return MAX_TRAVEL;
+      default:
+        return null;
+    }
+  };
+
   mouse.addEventListener('keydown', (e) => {
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
-    if (!step) return;
+    const next = target(e);
+    if (next === null) return;
     e.preventDefault();
-    travel = clamp(travel + step * (e.shiftKey ? 10 : 1));
+    travel = clamp(next);
     if (hint) hint.dataset.hidden = 'true';
     draw();
   });

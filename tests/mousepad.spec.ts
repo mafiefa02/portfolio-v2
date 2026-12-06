@@ -232,3 +232,27 @@ test('a release that lands off the pad still ends the drag', async ({ page }) =>
   await dragBy(page, 10);
   expect(await travel(page)).toBeCloseTo(10, 1);
 });
+
+test('Home, End and the page keys move the mouse without scrolling the page', async ({ page }) => {
+  await open(page);
+  const mouse = page.locator('[data-mouse]');
+  await mouse.focus();
+  const scrolled = () => page.evaluate(() => window.scrollY);
+  const before = await scrolled();
+
+  await page.keyboard.press('End');
+  expect(await travel(page)).toBeCloseTo(MAX_TRAVEL, 5);
+  await expect(mouse).toHaveAttribute('aria-valuenow', MAX_TRAVEL.toFixed(1));
+
+  await page.keyboard.press('PageDown');
+  expect(await travel(page)).toBeCloseTo(MAX_TRAVEL - 10, 5);
+
+  await page.keyboard.press('PageUp');
+  expect(await travel(page)).toBeCloseTo(MAX_TRAVEL, 5);
+
+  await page.keyboard.press('Home');
+  expect(await travel(page)).toBe(0);
+  expect(await degrees(page)).toBe(0);
+
+  expect(await scrolled()).toBe(before);
+});
