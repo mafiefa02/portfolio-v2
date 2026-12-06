@@ -187,3 +187,48 @@ test('a second finger cannot hijack or end a drag', async ({ browser }) => {
   expect(await page.evaluate(() => document.documentElement.dataset.dragging)).toBeUndefined();
   await context.close();
 });
+
+test('a right-click on the mouse does not start a drag', async ({ page }) => {
+  await open(page);
+  const p = await pad(page);
+  const from = p.x + START_CENTRE * p.ppc;
+
+  await page.mouse.move(from, p.midY);
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.move(from + 20 * p.ppc, p.midY, { steps: 5 });
+
+  expect(await page.evaluate(() => document.documentElement.dataset.dragging)).toBeUndefined();
+  expect(await travel(page)).toBe(0);
+  await page.mouse.up({ button: 'right' });
+});
+
+test('a release that lands off the pad still ends the drag', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    addEventListener('pointerdown', (e) => ((window as unknown as { id: number }).id = e.pointerId));
+    // Pointer capture is what normally keeps the release on the pad.
+    Element.prototype.setPointerCapture = () => {
+      throw new Error('capture refused');
+    };
+  });
+
+  const p = await pad(page);
+  const from = p.x + START_CENTRE * p.ppc;
+  await page.mouse.move(from, p.midY);
+  await page.mouse.down();
+  expect(await page.evaluate(() => document.documentElement.dataset.dragging)).toBe('true');
+
+  // A browser dispatches the release to the pad even when the cursor has left
+  // it, so a lost release only shows up as one that lands nowhere near it.
+  const after = await page.evaluate(() => {
+    const id = (window as unknown as { id: number }).id;
+    dispatchEvent(new PointerEvent('pointerup', { pointerId: id, pointerType: 'mouse', isPrimary: true }));
+    return document.documentElement.dataset.dragging;
+  });
+  expect(after).toBeUndefined();
+  await page.mouse.up();
+
+  // The pad takes a fresh drag, so nothing stayed held.
+  await dragBy(page, 10);
+  expect(await travel(page)).toBeCloseTo(10, 1);
+});

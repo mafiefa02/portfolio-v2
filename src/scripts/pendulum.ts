@@ -232,7 +232,10 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
   );
 
   svg.addEventListener('pointerdown', (e) => {
-    if (activeId !== null) return;
+    // The same pointer pressing twice means its release never arrived, so it
+    // takes the drag back. A second finger has another id and is still ignored.
+    if (activeId !== null && e.pointerId !== activeId) return;
+    if (e.button !== 0) return;
     if (!nearBob(e.clientX, e.clientY, grabRadius(e.pointerType))) return;
     activeId = e.pointerId;
     // Without this a mouse press starts a text selection that follows the drag.
@@ -299,9 +302,10 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
     wake();
   };
 
-  svg.addEventListener('pointerup', release);
-  svg.addEventListener('pointercancel', release);
-  // If capture failed or was taken away, the pointerup lands elsewhere.
+  // On the window, not the SVG: if capture failed or was taken away, the
+  // release lands somewhere else on the page and the swing would stay held.
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
   svg.addEventListener('lostpointercapture', release);
 
   handle.addEventListener('keydown', (e) => {

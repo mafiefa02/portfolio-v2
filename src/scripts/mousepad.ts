@@ -58,10 +58,13 @@ if (pad && mouse && travelLine && dial && readout) {
   pad.addEventListener('touchmove', (e) => dragging && e.preventDefault(), { passive: false });
 
   pad.addEventListener('pointerdown', (e) => {
-    if (activeId !== null) return;
+    // The same pointer pressing twice means its release never arrived, so it
+    // takes the drag back. A second finger has another id and is still ignored.
+    if (activeId !== null && e.pointerId !== activeId) return;
+    if (e.button !== 0) return;
     if (!onMouse(e.clientX, e.clientY, e.pointerType === 'mouse' ? GRAB_SLACK.mouse : GRAB_SLACK.touch)) return;
-    // Without this a mouse press starts a text selection that follows the drag.
     activeId = e.pointerId;
+    // Without this a mouse press starts a text selection that follows the drag.
     e.preventDefault();
     getSelection()?.removeAllRanges();
     document.documentElement.dataset.dragging = 'true';
@@ -86,9 +89,10 @@ if (pad && mouse && travelLine && dial && readout) {
     dragging = false;
     delete document.documentElement.dataset.dragging;
   };
-  pad.addEventListener('pointerup', release);
-  pad.addEventListener('pointercancel', release);
-  // If capture failed or was taken away, the pointerup lands elsewhere.
+  // On the window, not the pad: if capture failed or was taken away, the
+  // release lands somewhere else on the page and the drag would never end.
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
   pad.addEventListener('lostpointercapture', release);
 
   mouse.addEventListener('keydown', (e) => {

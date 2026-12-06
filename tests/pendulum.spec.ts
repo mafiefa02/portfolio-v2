@@ -498,3 +498,63 @@ test('a second finger cannot hijack or end a bob drag', async ({ browser }) => {
   expect(await page.evaluate(() => document.documentElement.dataset.dragging)).toBeUndefined();
   await context.close();
 });
+
+test('a right-click on the bob does not start a drag', async ({ page }) => {
+  await open(page);
+  await settled(page);
+
+  const held = await page.evaluate(() => {
+    const p = window.pd.at(0, 120);
+    document.querySelector('[data-handle]')!.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        clientX: p.x,
+        clientY: p.y,
+        bubbles: true,
+        pointerId: 1,
+        pointerType: 'mouse',
+        isPrimary: true,
+        button: 2,
+        buttons: 2,
+      }),
+    );
+    return {
+      root: document.documentElement.dataset.dragging,
+      bob: document.querySelector<SVGCircleElement>('[data-bob]')!.dataset.dragging,
+    };
+  });
+
+  expect(held.root).toBeUndefined();
+  expect(held.bob).not.toBe('true');
+});
+
+test('a release dispatched away from the bob still ends the drag', async ({ page }) => {
+  await open(page, true);
+  await settled(page);
+
+  const seen = await page.evaluate(async () => {
+    const p = window.pd.at(0, 120);
+    window.pd.send('pointerdown', p.x, p.y);
+    window.pd.send('pointermove', p.x + 60, p.y);
+    await window.pd.frame();
+    const during = document.documentElement.dataset.dragging;
+
+    // Nowhere near the SVG, which is what a lost capture leaves behind.
+    dispatchEvent(
+      new PointerEvent('pointerup', { clientX: 0, clientY: 0, pointerId: 1, pointerType: 'mouse', isPrimary: true }),
+    );
+    return { during, after: document.documentElement.dataset.dragging };
+  });
+
+  expect(seen.during).toBe('true');
+  expect(seen.after).toBeUndefined();
+
+  await settled(page);
+  const again = await page.evaluate(async () => {
+    const p = window.pd.at(0, 120);
+    window.pd.send('pointerdown', p.x, p.y);
+    const held = document.documentElement.dataset.dragging;
+    window.pd.send('pointerup', p.x, p.y);
+    return held;
+  });
+  expect(again).toBe('true');
+});
