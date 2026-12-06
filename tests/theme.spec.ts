@@ -205,21 +205,46 @@ function ratio(a: string, b: string) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-/** Flatten a translucent foreground onto its background, as the browser does. */
-function flatten(fg: string, alpha: number, bg: string) {
-  const [f, b] = [parse(fg), parse(bg)];
-  return `rgb(${f.map((v, i) => Math.round(v * alpha + b[i]! * (1 - alpha))).join(', ')})`;
-}
-
 type Pair = [name: string, need: number, fg: string, bg: string];
 
-async function sample(page: Page): Promise<Pair[]> {
+/** The land fill lives inside the external art, where no computed style reaches. */
+async function landFill(scheme: 'light' | 'dark') {
+  const file = fileURLToPath(
+    new URL(`../dist/indonesia${scheme === 'dark' ? '-dark' : ''}.svg`, import.meta.url),
+  );
+  const found = /fill="(#[0-9a-f]{6})"/.exec(await readFile(file, 'utf8'));
+  return found![1]!;
+}
+
+async function sample(page: Page, scheme: 'light' | 'dark'): Promise<Pair[]> {
+  const land = rgb(await landFill(scheme));
   const read = await page.evaluate(() => {
     const cs = (selector: string, prop: string) =>
       getComputedStyle(document.querySelector(selector)!)[prop as 'color'];
     const svg = (selector: string, prop: 'fill' | 'stroke') =>
       getComputedStyle(document.querySelector(selector)!)[prop];
+    // A mix lands as oklab(), which no hand-rolled lerp resolves. The canvas
+    // composites it the way the page does.
+    const flatten = (fg: string, bg: string) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1, 1);
+      ctx.fillStyle = fg;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+      return `rgb(${r}, ${g}, ${b})`;
+    };
+    const page = getComputedStyle(document.body).backgroundColor;
+    const pill = cs('.seg:has(input[name=mode]:checked)', 'backgroundColor');
     return {
+      swatches: [...document.querySelectorAll<HTMLElement>('[data-swatch]')].map(
+        (el) => [el.dataset.swatch!, getComputedStyle(el).backgroundColor] as const,
+      ),
+      modePill: flatten(pill, page),
+      modeLabel: cs('.seg:has(input[name=mode]:checked)', 'color'),
+      inkAt90: flatten(`color-mix(in srgb, ${cs('h1', 'color')} 90%, transparent)`, page),
       bg: cs('body', 'backgroundColor'),
       surface: svg('[data-pad] rect', 'fill'),
       ink: cs('h1', 'color'),
@@ -232,15 +257,12 @@ async function sample(page: Page): Promise<Pair[]> {
       draw: svg('[data-pad] rect', 'stroke'),
       homeLabel: cs('[data-city]:has(span)', 'color'),
       homeSuffix: cs('[data-city] span', 'color'),
-      cityLabel: cs('[data-city]', 'color'),
+      cityLabel: cs('[data-city]:not(:has(span))', 'color'),
     };
   });
-  // The land fill lives inside the external SVG, so no computed style can see
-  // it. The map art is generated from the same palette the page is.
-  const land = rgb(modes[(await page.getAttribute('html', 'data-mode')) === 'dark' ? 'dark' : 'light'].land);
   return [
     ['body ink on page', 4.5, read.ink, read.bg],
-    ['body at opacity-90', 4.5, flatten(read.ink, 0.9, read.bg), read.bg],
+    ['body at opacity-90', 4.5, read.inkAt90, read.bg],
     ['mid text on page', 4.5, read.mid, read.bg],
     ['muted text on page', 4.5, read.muted, read.bg],
     ['muted text on surface', 4.5, read.muted, read.surface],
@@ -255,6 +277,10 @@ async function sample(page: Page): Promise<Pair[]> {
     ['dial needle on surface', 3, read.strong, read.surface],
     ['focus halo on bob', 3, read.bg, read.strong],
     ['focus ring on page', 3, read.ink, read.bg],
+    ['selected mode label on its pill', 4.5, read.modeLabel, read.modePill],
+    ...read.swatches.map(
+      ([name, fill]) => [`${name} swatch on page`, 3, fill, read.bg] satisfies Pair,
+    ),
     // Afief's pick: the drawn pad and dial keep the original slate-300 edge.
     // It is an illustration's outline, not a control's, and the figure reads
     // from its caption, its fill and the mouse inside it.
@@ -269,7 +295,9 @@ for (const name of themeNames) {
       await pick(page, scheme);
       await pick(page, name);
       await page.locator('[data-map]').scrollIntoViewIfNeeded();
-      const rows = await sample(page);
+      // The art ships as a file, so the table is wrong if build-map went stale.
+      expect(await landFill(scheme)).toBe(modes[scheme].land);
+      const rows = await sample(page, scheme);
       const lines = rows.map(
         ([label, need, fg, bg]) =>
           `${need && ratio(fg, bg) < need ? 'FAIL' : 'ok  '} ${themes[name].label.padEnd(6)} ${scheme.padEnd(5)} ${label.padEnd(30)} ${ratio(fg, bg).toFixed(2)}:1 (need ${need || '-'})`,
