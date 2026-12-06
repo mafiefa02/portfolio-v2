@@ -42,6 +42,44 @@ body {
   }
 }
 
+/* The switch. Selected state is colour and a ring only: a weight change would
+   widen the label and shove the row around on every click. */
+/* The radio covers its whole segment, so the hit target is the control, not a
+   label that happens to sit over it. */
+.seg-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  cursor: pointer;
+}
+.seg:has(input:checked) {
+  color: var(--ink);
+}
+.seg:has(input[name='mode']:checked) {
+  background-color: color-mix(in oklab, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.seg:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.seg .swatch {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 12%, transparent);
+}
+.seg:has(input[name='theme']:checked) .swatch {
+  box-shadow:
+    0 0 0 1.5px var(--bg),
+    0 0 0 3px var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .seg:hover {
+    color: var(--ink);
+  }
+}
+
 /* Colours for drawn parts, so no SVG carries a hex. */
 .f-ink {
   fill: var(--ink);

@@ -48,6 +48,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="twitter:image:alt" content={seo.ogImageAlt} />
 
     <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+
+    {/* is:inline keeps this out of the bundle, so it runs before the first paint. */}
+    <script is:inline>
+      try {
+        const d = document.documentElement;
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        const mode = localStorage.getItem('mode') || 'system';
+        if (mode === 'dark' || (mode === 'system' && dark)) d.dataset.mode = 'dark';
+        d.dataset.theme = localStorage.getItem('theme') || 'ink';
+      } catch {
+        // Storage can be blocked outright. Light and Ink are already on :root.
+      }
+    </script>
   </head>
   <body class="min-h-dvh font-sans text-slate-900 antialiased">
     <slot />

@@ -3,6 +3,7 @@ import katex from 'katex';
 import Base from '../layouts/Base.astro';
 import Rows from '../components/Rows.astro';
 import OffTheClock from '../components/OffTheClock.astro';
+import ThemeSwitch from '../components/ThemeSwitch.astro';
 import { now } from '../data/off-the-clock';
 import { awards, earlier, earlierRoles, education, jobs, profile, projects } from '../data/profile';
 import type { Row } from '../data/profile';
@@ -39,6 +40,9 @@ const rowSections = (
         class="hero-wide mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 px-5 pt-10 pb-2 min-[70rem]:grid-cols-[minmax(0,1fr)_auto] min-[70rem]:items-start min-[70rem]:px-0 min-[70rem]:pt-0"
       >
         <div class="flex flex-col gap-4 min-[70rem]:pt-20">
+          <div class="rise -ms-1.5 -mt-1" style="--i: 0">
+            <ThemeSwitch />
+          </div>
           <p class="rise text-sm text-pretty text-slate-500" style="--i: 0">
             <span class="font-medium text-slate-900">{profile.name}</span> · {profile.subline}
           </p>
@@ -285,3 +289,4 @@ const rowSections = (
 <script src="../scripts/pendulum.ts"></script>
 <script src="../scripts/copy-email.ts"></script>
 <script src="../scripts/mousepad.ts"></script>
+<script src="../scripts/switch.ts"></script>
