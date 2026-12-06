@@ -3,6 +3,7 @@ import katex from 'katex';
 import Base from '../layouts/Base.astro';
 import Rows from '../components/Rows.astro';
 import { awards, earlier, earlierRoles, education, jobs, profile, projects } from '../data/profile';
+import type { Row } from '../data/profile';
 
 const W = 240;
 const H = 196;
@@ -20,22 +21,29 @@ const formula = katex.renderToString(
 );
 
 const bobY = PIVOT.y + LENGTH_PX;
-const sectionGrid = 'mt-20 grid gap-6 md:grid-cols-[9rem_minmax(0,1fr)]';
+const sectionGrid = 'mt-20 grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[9rem_minmax(0,1fr)]';
 const sectionLabel =
   'flex items-baseline gap-2 text-sm font-medium text-slate-500 md:sticky md:top-16 md:self-start';
 const sectionIndex = 'font-mono text-xs tabular-nums text-blue-700';
+const rowSections = (
+  [
+    ['Earlier', earlier],
+    ['Awards', awards],
+    ['Education', education],
+  ] satisfies [string, Row[]][]
+).filter(([, rows]) => rows.length > 0);
 ---
 
 <Base title="Afief Abdurrahman">
   <div style="--link-rest: rgb(29 78 216 / 0.35)">
     <div class="graph-paper border-b border-slate-100 pb-12">
       <header
-        class="mx-auto grid max-w-3xl gap-x-16 gap-y-8 px-5 pt-16 pb-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:pt-24"
+        class="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-8 px-5 pt-16 pb-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:pt-24"
       >
         <div class="flex flex-col gap-4">
           <p class="rise text-sm text-slate-500" style="--i: 0">{profile.name}</p>
           <h1
-            class="rise text-4xl leading-[1.1] font-semibold tracking-[-0.02em] text-balance md:text-5xl"
+            class="rise text-4xl leading-[1.1] font-semibold tracking-[-0.02em] hyphens-auto [overflow-wrap:anywhere] text-balance md:text-5xl"
             style="--i: 1"
           >
             {profile.tagline}
@@ -44,7 +52,7 @@ const sectionIndex = 'font-mono text-xs tabular-nums text-blue-700';
           <p class="rise max-w-[60ch] leading-relaxed text-pretty opacity-90" style="--i: 3">
             {profile.intro}
           </p>
-          <div class="rise mt-2 flex flex-wrap items-center gap-x-1 gap-y-2" style="--i: 4">
+          <div class="rise mt-2 flex flex-wrap items-center gap-x-1 gap-y-3" style="--i: 4">
             <a
               href="#contact"
               class="press me-3 inline-flex h-10 items-center rounded-full bg-blue-700 px-5 text-sm font-medium text-white hover:bg-blue-800"
@@ -53,7 +61,7 @@ const sectionIndex = 'font-mono text-xs tabular-nums text-blue-700';
             </a>
             {
               profile.links.map((link) => (
-                <a href={link.href} class="ink-link px-2 py-2 text-sm">
+                <a href={link.href} class="ink-link px-2 py-2 text-sm [overflow-wrap:anywhere]">
                   {link.label}
                 </a>
               ))
@@ -88,7 +96,7 @@ const sectionIndex = 'font-mono text-xs tabular-nums text-blue-700';
             <circle cx={PIVOT.x} cy={bobY} r="14" fill="#1d4ed8"></circle>
           </svg>
           <figcaption class="flex flex-col items-center gap-1 text-slate-700">
-            <span class="text-[0.9375rem]" set:html={formula} />
+            <span class="inline-block max-w-full overflow-x-auto py-1 text-[0.9375rem]" set:html={formula} />
             <span class="font-mono text-xs tabular-nums text-slate-500">
               L = {metres.toFixed(2)} m · θ = <span class="inline-block min-w-[6ch] text-end"
                 >0.0°</span
@@ -99,25 +107,25 @@ const sectionIndex = 'font-mono text-xs tabular-nums text-blue-700';
       </header>
     </div>
 
-    <main class="mx-auto max-w-3xl px-5 pb-16">
+    <main class="mx-auto max-w-3xl px-5 pb-16 [overflow-wrap:anywhere]">
       <section class={sectionGrid}>
         <h2 class={sectionLabel}><span class={sectionIndex}>§1</span>Work</h2>
         <div class="flex flex-col gap-12">
           {
             jobs.map((job) => (
               <article class="flex flex-col gap-3">
-                <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                <div class="flex flex-col gap-0.5 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-4">
                   <h3 class="font-semibold">
                     {job.role} <span class="font-normal text-slate-500">· {job.org}</span>
                   </h3>
-                  <p class="text-sm tabular-nums text-slate-500">{job.time}</p>
+                  <p class="text-sm tabular-nums text-slate-500 sm:whitespace-nowrap">{job.time}</p>
                 </div>
                 <p class="text-pretty opacity-90">{job.summary}</p>
                 <ul class="flex flex-col gap-2 opacity-90">
                   {job.highlights.map((highlight) => (
                     <li class="text-pretty">
                       {highlight.metric && (
-                        <span class="me-2 font-semibold whitespace-nowrap tabular-nums text-blue-700">
+                        <span class="me-2 font-semibold tabular-nums text-blue-700">
                           {highlight.metric}
                         </span>
                       )}
@@ -125,11 +133,11 @@ const sectionIndex = 'font-mono text-xs tabular-nums text-blue-700';
                     </li>
                   ))}
                 </ul>
-                <p class="text-sm text-slate-500">{job.stack.join(' · ')}</p>
+                {job.stack.length > 0 && <p class="text-sm text-slate-500">{job.stack.join(' · ')}</p>}
               </article>
             ))
           }
-          <Rows rows={earlierRoles} />
+          {earlierRoles.length > 0 && <Rows rows={earlierRoles} />}
         </div>
       </section>
 
@@ -139,10 +147,10 @@ const sectionIndex = 'font-mono text-xs tabular-nums text-blue-700';
           {
             projects.map((project) => (
               <article class="nudge-row flex flex-col gap-2">
-                <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                <div class="flex flex-col gap-0.5 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-4">
                   <h3 class="font-semibold">
                     {project.link ? (
-                      <a href={project.link.href} class="ink-link">
+                      <a href={project.link} class="ink-link">
                         {project.name}
                       </a>
                     ) : (
@@ -155,39 +163,39 @@ const sectionIndex = 'font-mono text-xs tabular-nums text-blue-700';
                     )}{' '}
                     <span class="font-normal text-slate-500">· {project.kind}</span>
                   </h3>
-                  <p class="text-sm text-slate-500">
+                  <p class="text-sm text-slate-500 sm:whitespace-nowrap">
                     {project.status === 'past' ? 'Retired' : project.time}
                   </p>
                 </div>
                 <p class="text-pretty opacity-90">{project.text}</p>
-                <p class="text-sm text-slate-500">
-                  {project.metric && <span class="font-medium text-blue-700">{project.metric} · </span>}
-                  {project.stack.join(' · ')}
-                </p>
+                {(project.metric || project.stack.length > 0) && (
+                  <p class="text-sm text-slate-500">
+                    {project.metric && <span class="font-medium text-blue-700">{project.metric}</span>}
+                    {project.metric && project.stack.length > 0 && ' · '}
+                    {project.stack.join(' · ')}
+                  </p>
+                )}
               </article>
             ))
           }
         </div>
       </section>
 
-      <section class={sectionGrid}>
-        <h2 class={sectionLabel}><span class={sectionIndex}>§3</span>Earlier</h2>
-        <Rows rows={earlier} />
-      </section>
-
-      <section class={sectionGrid}>
-        <h2 class={sectionLabel}><span class={sectionIndex}>§4</span>Awards</h2>
-        <Rows rows={awards} />
-      </section>
-
-      <section class={sectionGrid}>
-        <h2 class={sectionLabel}><span class={sectionIndex}>§5</span>Education</h2>
-        <Rows rows={education} />
-      </section>
+      {
+        rowSections.map(([title, rows], i) => (
+          <section class={sectionGrid}>
+            <h2 class={sectionLabel}>
+              <span class={sectionIndex}>§{i + 3}</span>
+              {title}
+            </h2>
+            <Rows rows={rows} />
+          </section>
+        ))
+      }
 
       <footer id="contact" class="mt-24 flex flex-col gap-3 border-t border-slate-100 pt-8">
         <p class="text-lg font-semibold">Building something? Let’s talk.</p>
-        <a href={`mailto:${profile.email}`} class="ink-link w-fit text-blue-700">
+        <a href={`mailto:${profile.email}`} class="ink-link max-w-full self-start text-blue-700 [overflow-wrap:anywhere]">
           {profile.email}
         </a>
       </footer>

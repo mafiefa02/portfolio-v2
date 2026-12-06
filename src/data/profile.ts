@@ -20,7 +20,7 @@ export type Project = {
   text: string;
   metric?: string;
   stack: string[];
-  link?: Link;
+  link?: string;
   status: 'live' | 'past';
 };
 
@@ -105,7 +105,7 @@ export const projects: Project[] = [
     text: 'Sites for three schools, a CMS, and online admissions where families register, upload documents and pay.',
     metric: '127 merged PRs',
     stack: ['Next.js', 'Strapi', 'Better Auth', 'Drizzle', 'Docker'],
-    link: { label: 'github.com/mbs-samarinda/mbs', href: 'https://github.com/mbs-samarinda/mbs' },
+    link: 'https://github.com/mbs-samarinda/mbs',
     status: 'live',
   },
   {
@@ -115,7 +115,7 @@ export const projects: Project[] = [
     text: 'A daily word game in English, Indonesian, Sundanese and Javanese.',
     metric: '4 languages',
     stack: ['TanStack Start', 'Fastify', 'Supabase'],
-    link: { label: 'wordlex.afiefabd.com', href: 'https://wordlex.afiefabd.com' },
+    link: 'https://wordlex.afiefabd.com',
     status: 'live',
   },
   {
@@ -133,7 +133,7 @@ export const projects: Project[] = [
     time: '2025 – now',
     text: 'A desktop app that rings school bells on schedule, with presets, custom audio and auto-updates.',
     stack: ['Tauri', 'Rust', 'SQLite'],
-    link: { label: 'github.com/mafiefa02/genta', href: 'https://github.com/mafiefa02/genta' },
+    link: 'https://github.com/mafiefa02/genta',
     status: 'live',
   },
   {
@@ -143,7 +143,7 @@ export const projects: Project[] = [
     text: 'Public site and internal dashboard for registration, verification, announcements and scoring. I led three developers.',
     metric: '10,000+ visitors',
     stack: ['Next.js', 'Postgres', 'Drizzle'],
-    link: { label: 'eurekaitb.com', href: 'https://eurekaitb.com' },
+    link: 'https://eurekaitb.com',
     status: 'live',
   },
   {
@@ -152,7 +152,7 @@ export const projects: Project[] = [
     time: '2025',
     text: 'Builds clash-free weekly timetables for Indonesian schools.',
     stack: ['TanStack Start', 'Drizzle'],
-    link: { label: 'Source on GitHub', href: 'https://github.com/mafiefa02/atur-kelas' },
+    link: 'https://github.com/mafiefa02/atur-kelas',
     status: 'past',
   },
 ];

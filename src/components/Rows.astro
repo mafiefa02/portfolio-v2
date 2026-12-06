@@ -7,13 +7,13 @@ const { rows } = Astro.props as { rows: Row[] };
 <ul class="flex flex-col">
   {
     rows.map((row) => (
-      <li class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-slate-100 py-3 last:border-0">
-        {/* The date keeps its own line only once the label is squeezed under 16rem. */}
-        <span class="min-w-[16rem] flex-1">
+      <li class="flex flex-col gap-0.5 border-b border-slate-100 py-3 last:border-0 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-4">
+        {/* From sm up, the date keeps its own line only once the label is squeezed under 16rem. */}
+        <span class="sm:min-w-[16rem] sm:flex-1">
           <span class="font-medium">{row.name}</span>
           <span class="text-slate-500"> · {row.text}</span>
         </span>
-        <span class="text-sm whitespace-nowrap tabular-nums text-slate-500">{row.time}</span>
+        <span class="text-sm tabular-nums text-slate-500 sm:whitespace-nowrap">{row.time}</span>
       </li>
     ))
   }
