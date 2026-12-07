@@ -4,6 +4,8 @@ export const SUN = { x: 120, y: 102 };
 export const SUN_R = 9;
 export const ORBIT_MAX = 78;
 export const AGENT_R = 5;
+export const MIN_R = SUN_R + AGENT_R + 6;
+export const EDGE = ORBIT_MAX - AGENT_R;
 // GM in px³/s². A circle of 60px then takes 4 s, slow enough to follow by eye.
 export const GM = (4 * Math.PI ** 2 * 60 ** 3) / 16;
 

@@ -1,8 +1,10 @@
-import { BALL_R, BEAM_Y, CRADLE_L, CRADLE_L_M, STAGES, restX } from '../data/cradle';
+import { BALL_R, BEAM_Y, CRADLE_L, CRADLE_L_M, MAX_ANGLE, STAGES, restX } from '../data/cradle';
+
+// For the agent tools, which import this script rather than the data file so
+// the build keeps each experiment in one download.
+export { BEAM_Y, CRADLE_L, CRADLE_L_M, MAX_ANGLE, STAGES, restX };
 
 const N = STAGES.length;
-// Past this an outer ball's edge leaves the drawing.
-const MAX_ANGLE = (32 * Math.PI) / 180;
 // Steel balls lose a little on every hit, so after a few seconds the whole
 // row swings together, the way a real cradle ends.
 const RESTITUTION = 0.96;

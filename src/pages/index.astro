@@ -213,6 +213,9 @@ const rowSections = (
 <script>
   import '../scripts/pendulum';
   import '../scripts/bench';
+
+  // Behind a check so the first-load budget only pays for this one line.
+  if ('modelContext' in document) import('../scripts/webmcp');
 </script>
 <script src="../scripts/copy-email.ts"></script>
 <script src="../scripts/mousepad.ts"></script>

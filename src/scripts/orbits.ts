@@ -1,8 +1,11 @@
-import { AGENT_R, GM, ORBIT_MAX, SEEDS, SUN, SUN_R, orbitPeriod } from '../data/orbits';
+import { AGENT_R, EDGE, GM, MIN_R, ORBIT_MAX, SEEDS, SUN, SUN_R, orbitPeriod } from '../data/orbits';
+
+// For the agent tools, which import this script rather than the data file so
+// the build keeps each experiment in one download.
+export { EDGE, MIN_R, SUN, orbitPeriod };
 
 const NS = 'http://www.w3.org/2000/svg';
 const MAX_AGENTS = 5;
-const MIN_R = SUN_R + AGENT_R + 6;
 const SUBSTEPS = 8;
 // Keeps the pull finite if an agent's path grazes the sun's centre.
 const SOFTEN = 3;
@@ -267,7 +270,6 @@ if (root && svg && layer && sun && pulse && predict && periodEl && countEl && me
     const to = radius(r);
     return { x: SUN.x + (dx / r) * to, y: SUN.y + (dy / r) * to };
   };
-  const EDGE = ORBIT_MAX - AGENT_R;
   // A hard stop at the edge would feel like the agent snagged. Resistance says
   // "no further" while the hand keeps moving, and letting go snaps it back in.
   const place = (x: number, y: number) =>

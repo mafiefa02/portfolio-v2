@@ -1,9 +1,5 @@
-import { G, H, LENGTH_PX, PIVOT, PX_PER_M, W } from '../data/pendulum';
+import { G, H, LENGTH_PX, MAX_ANGLE, MAX_L, MIN_L, PIVOT, PX_PER_M, W } from '../data/pendulum';
 
-const MIN_L = 60;
-const MAX_L = 150;
-// Past this swing the bob would cross into the headline.
-const MAX_ANGLE = (55 * Math.PI) / 180;
 // Every other frame still draws a smooth arc: at the bob's top speed the
 // chord sags an eighth of a pixel, and it halves the polyline repaints.
 const TRAIL_POINTS = 12;
