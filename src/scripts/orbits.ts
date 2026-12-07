@@ -153,15 +153,15 @@ if (root && svg && layer && sun && pulse && predict && periodEl && countEl && me
     agent.g.remove();
     if (focus === agent) focus = agents.at(-1) ?? null;
     merged += 1;
-    if (!reduced()) {
-      pulse.animate(
-        [
-          { transform: 'scale(1)', opacity: 0.7 },
-          { transform: 'scale(3)', opacity: 0 },
-        ],
-        { duration: 600, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
-      );
-    }
+    // Reduced motion keeps the fade, so a landing still registers.
+    const still = reduced();
+    pulse.animate(
+      [
+        { transform: 'scale(1)', opacity: 0.7 },
+        { transform: still ? 'scale(1)' : 'scale(3)', opacity: 0 },
+      ],
+      { duration: still ? 200 : 600, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    );
   };
 
   const move = (agent: Agent, h: number) => {
