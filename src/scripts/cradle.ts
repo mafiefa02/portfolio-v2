@@ -135,6 +135,12 @@ if (root && svg && balls.length === N && labels.length === N && speedEl && stage
     const dt = clamp((now - prev) / 1000, 0, 1 / 30);
     prev = now;
     if (!reduced()) integrate(dt);
+    // Turned on mid-swing, reduced motion would otherwise freeze the balls in
+    // the air and keep this loop running.
+    else if (held === null) {
+      theta.fill(0);
+      omega.fill(0);
+    }
     if (atRest()) {
       theta.fill(0);
       omega.fill(0);
@@ -245,7 +251,8 @@ if (root && svg && balls.length === N && labels.length === N && speedEl && stage
       theta.fill(0);
       omega.fill(0);
     } else {
-      theta[i] = clamp(theta[i]!, -MAX_ANGLE, MAX_ANGLE);
+      // The hand can carry its neighbours past the limit too.
+      for (let j = 0; j < N; j++) theta[j] = clamp(theta[j]!, -MAX_ANGLE, MAX_ANGLE);
       const max = Math.sqrt(Math.max(0, 2 * k * (Math.cos(theta[i]!) - Math.cos(MAX_ANGLE))));
       omega[i] = clamp(handSpeed(performance.now()), -max, max);
     }

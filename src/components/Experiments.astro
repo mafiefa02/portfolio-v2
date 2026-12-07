@@ -55,6 +55,8 @@ const hint = 'swap font-mono text-xs text-blue-700';
           fill="transparent"></circle>
       </g>
     </svg>
+    {/* The live number sits outside KaTeX, in a span the script rewrites. The
+        empty group keeps the spacing KaTeX gives a relation with a right side. */}
     <figcaption class="bench-caption">
       <span class={formula}
         ><span set:html={tex(String.raw`T = 2\pi\sqrt{\tfrac{L}{g}} \approx{}`)} /><span class="katex"

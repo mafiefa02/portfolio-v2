@@ -36,7 +36,6 @@ type Orbit = { a: number; e: number; cx: number; cy: number; b: number; deg: num
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Kepler from a position and a velocity: the ellipse the agent will trace.
 function orbitOf(x: number, y: number, vx: number, vy: number): Orbit | null {
   const rx = x - SUN.x;
   const ry = y - SUN.y;
@@ -80,6 +79,7 @@ if (root && svg && layer && sun && pulse && predict && periodEl && countEl && me
   let held: Agent | null = null;
   let activeId: number | null = null;
   let samples: { x: number; y: number; t: number }[] = [];
+  let grab = { dx: 0, dy: 0 };
   let running = false;
   let visible = true;
   let prev = 0;
@@ -260,14 +260,27 @@ if (root && svg && layer && sun && pulse && predict && periodEl && countEl && me
     return null;
   };
 
-  // Out past the frame the hand meets resistance, not a wall.
-  const place = (x: number, y: number) => {
+  const atRadius = (x: number, y: number, radius: (r: number) => number) => {
     const dx = x - SUN.x;
     const dy = y - SUN.y;
     const r = Math.hypot(dx, dy) || 1;
-    const max = ORBIT_MAX - AGENT_R;
-    const pulled = r > max ? max + (r - max) * 0.2 : Math.max(r, MIN_R);
-    return { x: SUN.x + (dx / r) * pulled, y: SUN.y + (dy / r) * pulled };
+    const to = radius(r);
+    return { x: SUN.x + (dx / r) * to, y: SUN.y + (dy / r) * to };
+  };
+  const EDGE = ORBIT_MAX - AGENT_R;
+  // A hard stop at the edge would feel like the agent snagged. Resistance says
+  // "no further" while the hand keeps moving, and letting go snaps it back in.
+  const place = (x: number, y: number) =>
+    atRadius(x, y, (r) => (r > EDGE ? EDGE + (r - EDGE) * 0.2 : Math.max(r, MIN_R)));
+  const inside = (x: number, y: number) => atRadius(x, y, (r) => clamp(r, MIN_R, EDGE));
+
+  // Agents still landing count too: holding Enter could otherwise fill the
+  // drawing faster than they come down.
+  const makeRoom = () => {
+    if (agents.length >= MAX_AGENTS * 2) return false;
+    const working = agents.filter((a) => a.mode === 'orbit');
+    if (working.length >= MAX_AGENTS) land(working[0]!);
+    return true;
   };
 
   const handSpeed = (now: number) => {
@@ -340,7 +353,7 @@ if (root && svg && layer && sun && pulse && predict && periodEl && countEl && me
     if (activeId !== null && e.pointerId !== activeId) return;
     if (e.button !== 0) return;
     const target = targetAt(e.clientX, e.clientY, e.pointerType);
-    if (!target) return;
+    if (!target || (target.kind === 'sun' && !makeRoom())) return;
     activeId = e.pointerId;
     e.preventDefault();
     getSelection()?.removeAllRanges();
@@ -348,20 +361,20 @@ if (root && svg && layer && sun && pulse && predict && periodEl && countEl && me
     try {
       svg.setPointerCapture(e.pointerId);
     } catch {}
-    const p = place(toSvg(e.clientX, e.clientY).x, toSvg(e.clientX, e.clientY).y);
+    const hand = toSvg(e.clientX, e.clientY);
     let agent: Agent;
-    if (target.kind === 'agent') agent = target.agent;
-    else {
-      if (agents.length >= MAX_AGENTS) {
-        const oldest = agents.find((a) => a.mode === 'orbit');
-        if (oldest) land(oldest);
-      }
+    if (target.kind === 'agent') {
+      agent = target.agent;
+      // Held where it was grabbed, so it doesn't jump to sit under the finger.
+      grab = { dx: hand.x - agent.x, dy: hand.y - agent.y };
+    } else {
+      const p = place(hand.x, hand.y);
       agent = make(p.x, p.y, 0, 0, 2);
       agents.push(agent);
+      grab = { dx: hand.x - p.x, dy: hand.y - p.y };
     }
+    const p = { x: agent.x, y: agent.y };
     agent.mode = 'held';
-    agent.x = p.x;
-    agent.y = p.y;
     agent.turned = 0;
     agent.trail = [];
     agent.trailEl.setAttribute('points', '');
@@ -378,8 +391,8 @@ if (root && svg && layer && sun && pulse && predict && periodEl && countEl && me
 
   svg.addEventListener('pointermove', (e) => {
     if (!held || e.pointerId !== activeId) return;
-    const raw = toSvg(e.clientX, e.clientY);
-    const p = place(raw.x, raw.y);
+    const hand = toSvg(e.clientX, e.clientY);
+    const p = place(hand.x - grab.dx, hand.y - grab.dy);
     const now = performance.now();
     samples.push({ x: p.x, y: p.y, t: now });
     while (samples.length > 1 && now - samples[0]!.t > VELOCITY_WINDOW_MS * 2) samples.shift();
@@ -400,6 +413,7 @@ if (root && svg && layer && sun && pulse && predict && periodEl && countEl && me
     delete document.documentElement.dataset.dragging;
     delete agent.g.dataset.held;
     showPredict(null);
+    ({ x: agent.x, y: agent.y } = inside(agent.x, agent.y));
     const v = launch(agent.x, agent.y, handSpeed(performance.now()));
     agent.vx = v.vx;
     agent.vy = v.vy;
@@ -422,6 +436,7 @@ if (root && svg && layer && sun && pulse && predict && periodEl && countEl && me
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
     touch();
+    if (e.repeat || !makeRoom()) return;
     const r = 36 + Math.random() * 36;
     const phase = Math.random() * 2 * Math.PI;
     const x = SUN.x + r * Math.cos(phase);

@@ -66,6 +66,9 @@ async function install(page: Page) {
   }, SUN);
 }
 
+// The drawing updates on the next frame after a release, not during it.
+const nextFrames = (page: Page) =>
+  page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const open = (page: Page, name: string) => page.getByRole('radio', { name }).check();
 const loopStopped = (page: Page) =>
   expect.poll(() => page.evaluate(() => performance.now() - window.bench.lastRaf), { timeout: 20_000 }).toBeGreaterThan(500);
@@ -152,6 +155,28 @@ test.describe('orbits', () => {
     expect(Math.max(...radii) - Math.min(...radii)).toBeLessThan(2);
   });
 
+  test('an agent let go past the edge still orbits inside the frame', async ({ page }) => {
+    const out: [number, number][] = [[SUN.x, SUN.y]];
+    for (let i = 1; i <= 20; i++) out.push([SUN.x, SUN.y + i * 12]);
+    await page.evaluate((p) => window.bench.drag('orbits', p, 200), out);
+    await nextFrames(page);
+    const radii: number[] = [];
+    for (let i = 0; i < 20; i++) {
+      radii.push(...(await page.evaluate(() => window.bench.agents())).map((a) => a.r));
+      await page.waitForTimeout(100);
+    }
+    expect(Math.max(...radii)).toBeLessThanOrEqual(ORBIT_MAX);
+  });
+
+  test('holding Enter on the sun does not flood the drawing', async ({ page }) => {
+    await page.locator('[data-sun-handle]').focus();
+    await page.keyboard.down('Enter');
+    for (let i = 0; i < 30; i++) await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    for (let i = 0; i < 30; i++) await page.keyboard.press('Enter');
+    expect(Number(await page.locator('[data-agents-count]').textContent())).toBeLessThanOrEqual(10);
+  });
+
   test('Enter on the sun sends an agent', async ({ page }) => {
     await page.locator('[data-sun-handle]').focus();
     await page.keyboard.press('Enter');
@@ -210,6 +235,23 @@ test.describe('cradle', () => {
     expect(Math.max(...seen)).toBeLessThan((40 * Math.PI) / 180);
   });
 
+  test('balls carried past the limit come back inside it on release', async ({ page }) => {
+    await page.goto('/');
+    await open(page, 'Cradle');
+    await loopStopped(page);
+    const y = BEAM_Y + CRADLE_L;
+    const path: [number, number][] = [[restX(1), y]];
+    for (let i = 1; i <= 40; i++) path.push([restX(1) - i * 3, y]);
+    await page.evaluate((p) => window.bench.drag('cradle', p, 300), path);
+    await nextFrames(page);
+    const seen: number[] = [];
+    for (let i = 0; i < 20; i++) {
+      seen.push(...(await page.evaluate(() => window.bench.balls())).map(Math.abs));
+      await page.waitForTimeout(25);
+    }
+    expect(Math.max(...seen)).toBeLessThanOrEqual((32 * Math.PI) / 180 + 1e-3);
+  });
+
   test('grabbing works on the ball, not beside it', async ({ page }) => {
     await page.goto('/');
     await open(page, 'Cradle');
@@ -221,6 +263,16 @@ test.describe('cradle', () => {
     ] as [number, number][]);
     expect((await page.evaluate(() => window.bench.balls())).every((t) => t === 0)).toBe(true);
   });
+});
+
+test('turning on reduced motion mid-swing settles the cradle and stops its loop', async ({ page }) => {
+  await install(page);
+  await page.goto('/');
+  await open(page, 'Cradle');
+  await page.waitForTimeout(300);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await loopStopped(page);
+  expect((await page.evaluate(() => window.bench.balls())).every((t) => t === 0)).toBe(true);
 });
 
 test.describe('reduced motion', () => {

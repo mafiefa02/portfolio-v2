@@ -16,7 +16,7 @@ const MAX_HTML_GZIP = 30 * 1024;
 const INLINE_SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
 const SCRIPT_SRC = /<script\b[^>]*\bsrc=["']([^"']+)["']/gi;
 // Static imports only: `import(` is a lazy load and stays out of the first visit.
-const STATIC_IMPORT = /\b(?:import|export)\s*(?:[\w*{}\s,$]*?\bfrom\s*)?["'](\.{1,2}\/[^"']+)["']/g;
+const STATIC_IMPORT = /\b(?:import|export)\s*(?:[\w*{}\s,$]*?\bfrom\s*)?["']((?:\.{1,2})?\/[^"']+)["']/g;
 const isJson = (attrs: string) => /type\s*=\s*["']?application\/(ld\+)?json/i.test(attrs);
 
 async function walk(dir: string): Promise<string[]> {
@@ -38,15 +38,22 @@ const failures: string[] = [];
 const jsFiles = files.filter((f) => f.endsWith('.js'));
 const jsSize = new Map(await Promise.all(jsFiles.map(async (f) => [f, gzipped(await readFile(f, 'utf8'))] as const)));
 
-// Everything a page's <script src> pulls in before it runs.
-async function firstLoad(entry: string, seen: Set<string>) {
-  if (seen.has(entry) || !jsSize.has(entry)) return;
-  seen.add(entry);
-  const code = await readFile(entry, 'utf8');
-  for (const [, spec] of code.matchAll(STATIC_IMPORT)) await firstLoad(resolve(dirname(entry), spec!), seen);
+const eager = new Set<string>();
+const at = (from: string, spec: string) => (spec.startsWith('/') ? join(DIST, spec) : resolve(from, spec));
+
+async function followImports(code: string, from: string) {
+  for (const [, spec] of code.matchAll(STATIC_IMPORT)) await firstLoad(at(from, spec!));
 }
 
-const eager = new Set<string>();
+async function firstLoad(file: string) {
+  if (eager.has(file)) return;
+  // A file the page asks for but the build never wrote would otherwise just
+  // drop out of the count, and the budget would pass for the wrong reason.
+  if (!jsSize.has(file)) return failures.push(`${relative(DIST, file)} is loaded by the page but missing`);
+  eager.add(file);
+  await followImports(await readFile(file, 'utf8'), dirname(file));
+}
+
 let inlineTotal = 0;
 
 for (const file of files.filter((f) => f.endsWith('.html'))) {
@@ -61,9 +68,10 @@ for (const file of files.filter((f) => f.endsWith('.html'))) {
     const inline = gzipped(body!);
     inlineTotal += inline;
     console.log(`  inline ${name}  ${kb(inline)}`);
+    await followImports(body!, dirname(file));
   }
   for (const [, src] of html.matchAll(SCRIPT_SRC)) {
-    if (src!.startsWith('/')) await firstLoad(join(DIST, src!), eager);
+    if (!/^https?:/.test(src!)) await firstLoad(at(dirname(file), src!));
   }
 }
 

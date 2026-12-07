@@ -19,8 +19,8 @@ if (bench) {
     const load = loaders[name];
     if (!load || loaded.has(name)) return;
     loaded.add(name);
-    // Offline, the drawing stays a still picture. Opening it again retries.
-    load().catch(() => loaded.delete(name));
+    // Offline, the drawing stays a still picture until the page is reloaded.
+    load().catch(() => {});
   });
 
   // Without this script the tabs would switch nothing, so they show only now.
