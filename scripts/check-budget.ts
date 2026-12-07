@@ -1,14 +1,22 @@
 import { gzipSync } from 'node:zlib';
 import { readdir, readFile } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
-const MAX_JS_GZIP = 5 * 1024;
+// What a visitor downloads before touching anything. It was 5 KB until the
+// experiments bench: Vite wraps every lazy import() in a ~0.9 KB loader that
+// no setting turns off, and the tabs need their own few hundred bytes.
+const MAX_FIRST_JS_GZIP = 6 * 1024;
+// Each experiment that downloads when its tab is first opened.
+const MAX_LAZY_JS_GZIP = 4 * 1024;
 const MAX_HTML_GZIP = 30 * 1024;
 
 // JSON-LD sits in a <script> tag but is data, not code the browser runs.
 const INLINE_SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+const SCRIPT_SRC = /<script\b[^>]*\bsrc=["']([^"']+)["']/gi;
+// Static imports only: `import(` is a lazy load and stays out of the first visit.
+const STATIC_IMPORT = /\b(?:import|export)\s*(?:[\w*{}\s,$]*?\bfrom\s*)?["'](\.{1,2}\/[^"']+)["']/g;
 const isJson = (attrs: string) => /type\s*=\s*["']?application\/(ld\+)?json/i.test(attrs);
 
 async function walk(dir: string): Promise<string[]> {
@@ -27,13 +35,19 @@ const kb = (bytes: number) => `${(bytes / 1024).toFixed(2)} KB`;
 
 const files = await walk(DIST);
 const failures: string[] = [];
-let jsTotal = 0;
+const jsFiles = files.filter((f) => f.endsWith('.js'));
+const jsSize = new Map(await Promise.all(jsFiles.map(async (f) => [f, gzipped(await readFile(f, 'utf8'))] as const)));
 
-for (const file of files.filter((f) => f.endsWith('.js'))) {
-  const size = gzipped(await readFile(file, 'utf8'));
-  jsTotal += size;
-  console.log(`  js     ${relative(DIST, file)}  ${kb(size)}`);
+// Everything a page's <script src> pulls in before it runs.
+async function firstLoad(entry: string, seen: Set<string>) {
+  if (seen.has(entry) || !jsSize.has(entry)) return;
+  seen.add(entry);
+  const code = await readFile(entry, 'utf8');
+  for (const [, spec] of code.matchAll(STATIC_IMPORT)) await firstLoad(resolve(dirname(entry), spec!), seen);
 }
+
+const eager = new Set<string>();
+let inlineTotal = 0;
 
 for (const file of files.filter((f) => f.endsWith('.html'))) {
   const html = await readFile(file, 'utf8');
@@ -45,13 +59,29 @@ for (const file of files.filter((f) => f.endsWith('.html'))) {
   for (const [, attrs, body] of html.matchAll(INLINE_SCRIPT)) {
     if (isJson(attrs!) || !body!.trim()) continue;
     const inline = gzipped(body!);
-    jsTotal += inline;
+    inlineTotal += inline;
     console.log(`  inline ${name}  ${kb(inline)}`);
+  }
+  for (const [, src] of html.matchAll(SCRIPT_SRC)) {
+    if (src!.startsWith('/')) await firstLoad(join(DIST, src!), eager);
   }
 }
 
-console.log(`\nTotal JS: ${kb(jsTotal)} gzipped (budget ${kb(MAX_JS_GZIP)})`);
-if (jsTotal > MAX_JS_GZIP) failures.push(`total JS is ${kb(jsTotal)} gzipped, over ${kb(MAX_JS_GZIP)}`);
+let firstTotal = inlineTotal;
+for (const file of eager) {
+  firstTotal += jsSize.get(file)!;
+  console.log(`  first  ${relative(DIST, file)}  ${kb(jsSize.get(file)!)}`);
+}
+for (const [file, size] of jsSize) {
+  if (eager.has(file)) continue;
+  console.log(`  lazy   ${relative(DIST, file)}  ${kb(size)}`);
+  if (size > MAX_LAZY_JS_GZIP) failures.push(`${relative(DIST, file)} is ${kb(size)} gzipped, over ${kb(MAX_LAZY_JS_GZIP)}`);
+}
+
+console.log(`\nFirst-load JS: ${kb(firstTotal)} gzipped (budget ${kb(MAX_FIRST_JS_GZIP)})`);
+if (firstTotal > MAX_FIRST_JS_GZIP) {
+  failures.push(`first-load JS is ${kb(firstTotal)} gzipped, over ${kb(MAX_FIRST_JS_GZIP)}`);
+}
 
 if (failures.length) {
   console.error(`\nBudget failed:\n${failures.map((f) => `  - ${f}`).join('\n')}`);
