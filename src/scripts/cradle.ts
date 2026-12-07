@@ -10,8 +10,11 @@ const DAMPING = 0.5;
 const SUBSTEPS = 16;
 const VELOCITY_WINDOW_MS = 80;
 const REST = 0.002;
-// Above this a ball reads as "working": its label lights up.
-const LIT_SPEED = 0.12;
+// Swing size, in radians, at which a ball's label lights and goes dark again.
+// Two thresholds, so a ball hovering near one does not blink.
+const LIT_ON = 0.05;
+const LIT_OFF = 0.03;
+const KICK_ANGLE = (26 * Math.PI) / 180;
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -116,19 +119,33 @@ if (root && svg && balls.length === N && labels.length === N && speedEl && stage
     if (el.textContent !== value) el.textContent = value;
   };
 
+  // Speed alone drops to zero at the top of every swing, so labels lit by it
+  // blinked twice a swing. Swing size stays steady through a whole swing.
+  const swing = (i: number) => Math.hypot(theta[i]!, omega[i]! / Math.sqrt(k));
+  const lit = new Uint8Array(N);
+
   const draw = () => {
-    let fastest = 0;
+    let biggest = 0;
     for (let i = 0; i < N; i++) {
       const deg = (-theta[i]! * 180) / Math.PI;
       balls[i]!.setAttribute('transform', `rotate(${deg.toFixed(3)} ${restX(i)} ${BEAM_Y})`);
-      const speed = Math.abs(omega[i]!);
-      const lit = String(speed > LIT_SPEED || i === held);
-      if (labels[i]!.dataset.lit !== lit) labels[i]!.dataset.lit = lit;
-      if (speed > Math.abs(omega[fastest]!)) fastest = i;
+      const size = swing(i);
+      lit[i] = i === held || size > LIT_ON || (lit[i]! && size > LIT_OFF) ? 1 : 0;
+      const on = String(!!lit[i]);
+      if (labels[i]!.dataset.lit !== on) labels[i]!.dataset.lit = on;
+      if (size > swing(biggest)) biggest = i;
     }
-    const v = Math.abs(omega[fastest]!) * CRADLE_L_M;
-    setText(speedEl, v.toFixed(2));
-    setText(stageEl, v < 0.01 ? '—' : STAGES[fastest]!);
+    setText(speedEl, (Math.abs(omega[biggest]!) * CRADLE_L_M).toFixed(2));
+    setText(stageEl, lit[biggest] ? STAGES[biggest]! : '—');
+  };
+
+  // Sets ball 0 moving from rest rather than placing it up in the air: the page
+  // first paints it hanging still, and a ball that starts raised would jump
+  // there in one frame. Damping takes a little off the way up, so the kick
+  // covers that too.
+  const kick = () => {
+    const quarter = Math.PI / (2 * Math.sqrt(k));
+    omega[0] = -Math.sqrt(2 * k * (1 - Math.cos(KICK_ANGLE))) * Math.exp((DAMPING / 2) * quarter);
   };
 
   const step = (now: number) => {
@@ -274,13 +291,12 @@ if (root && svg && balls.length === N && labels.length === N && speedEl && stage
     e.preventDefault();
     touch();
     if (reduced()) return;
-    theta[0] = -(26 * Math.PI) / 180;
-    omega[0] = 0;
+    kick();
     wake();
   });
 
   if (hintEl) hintEl.dataset.hidden = 'false';
   // The first look shows the hand-off once, from spec to ship.
-  if (!reduced()) theta[0] = -(26 * Math.PI) / 180;
+  if (!reduced()) kick();
   wake();
 }

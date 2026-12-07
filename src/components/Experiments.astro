@@ -98,8 +98,17 @@ const hint = 'swap font-mono text-xs text-blue-700';
           ))
         }
       </g>
-      <circle data-pulse class="orbit-pulse s-accent" fill="none" stroke-width="1.5" cx={SUN.x} cy={SUN.y} r={SUN_R} opacity="0"></circle>
-      <circle class="f-ink" cx={SUN.x} cy={SUN.y} r={SUN_R}></circle>
+      <circle
+        data-pulse
+        class="orbit-pulse s-accent"
+        fill="none"
+        stroke-width="1.5"
+        vector-effect="non-scaling-stroke"
+        cx={SUN.x}
+        cy={SUN.y}
+        r={SUN_R}
+        opacity="0"></circle>
+      <circle class="orbit-sun f-ink" cx={SUN.x} cy={SUN.y} r={SUN_R}></circle>
       <circle
         data-sun-handle
         class="sun-handle cursor-grab outline-none active:cursor-grabbing"

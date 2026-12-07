@@ -69,6 +69,26 @@ async function install(page: Page) {
 // The drawing updates on the next frame after a release, not during it.
 const nextFrames = (page: Page) =>
   page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+// Angles per frame, in degrees, read from the drawn transform for a while.
+const traceAngles = (page: Page, selector: string, ms: number) =>
+  page.evaluate(
+    ({ selector, ms }) =>
+      new Promise<number[]>((done) => {
+        const el = document.querySelector(selector)!;
+        const out: number[] = [];
+        const t0 = performance.now();
+        const tick = () => {
+          const m = /rotate\(([-\d.]+)/.exec(el.getAttribute('transform') ?? '');
+          out.push(m ? Number(m[1]) : 0);
+          if (performance.now() - t0 < ms) requestAnimationFrame(tick);
+          else done(out);
+        };
+        tick();
+      }),
+    { selector, ms },
+  );
+const biggestStep = (angles: number[]) => Math.max(...angles.slice(1).map((a, i) => Math.abs(a - angles[i]!)));
+
 const open = (page: Page, name: string) => page.getByRole('radio', { name }).check();
 const loopStopped = (page: Page) =>
   expect.poll(() => page.evaluate(() => performance.now() - window.bench.lastRaf), { timeout: 20_000 }).toBeGreaterThan(500);
@@ -191,11 +211,13 @@ test.describe('cradle', () => {
 
   test('opening it hands the swing from spec to ship', async ({ page }) => {
     await page.goto('/');
-    await open(page, 'Cradle');
-    await expect.poll(() => page.evaluate(() => window.bench.balls()[4]!), { timeout: 3_000 }).toBeGreaterThan(0.15);
-    const balls = await page.evaluate(() => window.bench.balls());
-    expect(Math.abs(balls[1]!)).toBeLessThan(0.05);
-    expect(Math.abs(balls[2]!)).toBeLessThan(0.05);
+    const [ship, middle] = await Promise.all([
+      traceAngles(page, '[data-ball]:nth-of-type(5)', 2500),
+      traceAngles(page, '[data-ball]:nth-of-type(3)', 2500),
+      open(page, 'Cradle'),
+    ]);
+    expect(Math.min(...ship)).toBeLessThan(-10);
+    expect(Math.max(...middle.map(Math.abs))).toBeLessThan(3);
     await loopStopped(page);
   });
 
@@ -265,6 +287,44 @@ test.describe('cradle', () => {
   });
 });
 
+test('the cradle starts its opening swing from rest, without a jump', async ({ page }) => {
+  await page.goto('/');
+  const [angles] = await Promise.all([traceAngles(page, '[data-ball]', 1200), open(page, 'Cradle')]);
+  expect(Math.max(...angles.map(Math.abs))).toBeGreaterThan(15);
+  expect(biggestStep(angles)).toBeLessThan(4);
+});
+
+test('a swinging ball keeps its label lit through the top of each swing', async ({ page }) => {
+  await page.goto('/');
+  await open(page, 'Cradle');
+  // A blink is the label going dark for under 150ms: the top of a swing, not
+  // the ball handing its swing on.
+  const blinks = await page.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        const labels = [...document.querySelectorAll<SVGTextElement>('[data-stage]')];
+        const offSince = labels.map(() => -1);
+        let count = 0;
+        const t0 = performance.now();
+        const tick = () => {
+          const now = performance.now();
+          labels.forEach((label, i) => {
+            const on = label.dataset.lit === 'true';
+            if (!on && offSince[i] === -1) offSince[i] = now;
+            if (on && offSince[i] !== -1) {
+              if (now - offSince[i]! < 150) count++;
+              offSince[i] = -1;
+            }
+          });
+          if (now - t0 < 4000) requestAnimationFrame(tick);
+          else done(count);
+        };
+        tick();
+      }),
+  );
+  expect(blinks).toBe(0);
+});
+
 test('turning on reduced motion mid-swing settles the cradle and stops its loop', async ({ page }) => {
   await install(page);
   await page.goto('/');
@@ -277,6 +337,20 @@ test('turning on reduced motion mid-swing settles the cradle and stops its loop'
 
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
+
+  test('a landing still shows, as a fade', async ({ page }) => {
+    await page.goto('/');
+    await open(page, 'Orbits');
+    await page.locator('[data-sun-handle]').focus();
+    await page.keyboard.press('Enter');
+    const frames = await page.evaluate(() =>
+      document
+        .querySelector('[data-pulse]')!
+        .getAnimations()
+        .map((a) => (a.effect as KeyframeEffect).getKeyframes().map((k) => k.transform)),
+    );
+    expect(frames).toEqual([['scale(1)', 'scale(1)']]);
+  });
 
   test('orbits and the cradle hold still', async ({ page }) => {
     await install(page);
