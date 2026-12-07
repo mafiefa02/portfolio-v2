@@ -38,16 +38,18 @@ function capSpeed(theta: number, omega: number, lengthPx: number) {
   return clamp(omega, -max, max);
 }
 
-const svg = document.querySelector<SVGSVGElement>('[data-pendulum]');
-const arm = document.querySelector<SVGGElement>('[data-arm]');
-const string = document.querySelector<SVGLineElement>('[data-string]');
-const bob = document.querySelector<SVGCircleElement>('[data-bob]');
-const handle = document.querySelector<SVGCircleElement>('[data-handle]');
-const trailEl = document.querySelector<SVGPolylineElement>('[data-trail]');
-const thetaEl = document.querySelector<HTMLElement>('[data-theta]');
-const lengthEl = document.querySelector<HTMLElement>('[data-length]');
-const periodEl = document.querySelector<HTMLElement>('[data-period]');
-const hintEl = document.querySelector<HTMLElement>('[data-hint]');
+// Scoped, because the other experiments on the bench use the same hooks.
+const root = document.querySelector<HTMLElement>('[data-exp="pendulum"]') ?? document;
+const svg = root.querySelector<SVGSVGElement>('[data-pendulum]');
+const arm = root.querySelector<SVGGElement>('[data-arm]');
+const string = root.querySelector<SVGLineElement>('[data-string]');
+const bob = root.querySelector<SVGCircleElement>('[data-bob]');
+const handle = root.querySelector<SVGCircleElement>('[data-handle]');
+const trailEl = root.querySelector<SVGPolylineElement>('[data-trail]');
+const thetaEl = root.querySelector<HTMLElement>('[data-theta]');
+const lengthEl = root.querySelector<HTMLElement>('[data-length]');
+const periodEl = root.querySelector<HTMLElement>('[data-period]');
+const hintEl = root.querySelector<HTMLElement>('[data-hint]');
 
 if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && periodEl) {
   const s = {

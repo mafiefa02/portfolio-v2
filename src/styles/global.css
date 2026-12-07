@@ -324,3 +324,68 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
   cursor: grabbing;
   user-select: none;
 }
+
+/* The experiments bench. Every caption gets the height of the tallest, so the
+   tabs under it stay put when a visitor switches. */
+.bench-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 5.125rem;
+  color: var(--mid);
+}
+[data-bench]:not([data-ready]) .bench-tabs {
+  visibility: hidden;
+}
+.orbit-path {
+  stroke-opacity: 0.16;
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  transition: opacity 300ms ease;
+}
+[data-landing] .orbit-path {
+  opacity: 0;
+}
+.orbit-predict {
+  stroke-opacity: 0.6;
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+}
+.orbit-pulse,
+.agent-dot,
+.cradle-ball {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.agent-dot,
+.cradle-ball {
+  transition: transform 140ms var(--ease-out-soft);
+}
+[data-held] .agent-dot {
+  transform: scale(1.3);
+}
+[data-ball][data-dragging='true'] .cradle-ball {
+  transform: scale(1.1);
+}
+.sun-handle:focus-visible {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+g:has(> .ball-handle:focus-visible) > .cradle-ball {
+  stroke: var(--bg);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+.ball-handle:focus-visible {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.cradle-label {
+  font: 500 9px/1 var(--font-mono, ui-monospace, monospace);
+  fill: var(--muted);
+  transition: fill 160ms ease;
+}
+.cradle-label[data-lit='true'] {
+  fill: var(--accent-strong);
+}
