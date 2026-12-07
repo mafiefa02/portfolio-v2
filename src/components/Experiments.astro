@@ -21,7 +21,9 @@ const experiments = [
 const seeds = SEEDS.map((s) => ({ ...s, x: SUN.x + s.r * Math.cos(s.phase), y: SUN.y + s.r * Math.sin(s.phase) }));
 const outer = SEEDS.at(-1)!;
 const svgClass = 'hero-pendulum overflow-visible select-none';
-const formula = 'inline-block max-w-full overflow-x-auto py-1 text-[0.9375rem]';
+// px-0.5: KaTeX's italic subscripts hang 2px past their box, which would
+// otherwise turn the formula into a scroll area with a scrollbar.
+const formula = 'inline-block max-w-full overflow-x-auto px-0.5 py-1 text-[0.9375rem]';
 const mono = 'font-mono text-xs tabular-nums text-slate-500';
 const hint = 'swap font-mono text-xs text-blue-700';
 ---
@@ -164,7 +166,7 @@ const hint = 'swap font-mono text-xs text-blue-700';
     </figcaption>
   </div>
 
-  <fieldset class="bench-tabs mt-1 flex items-center text-xs">
+  <fieldset class="bench-tabs mt-1 flex flex-wrap items-center justify-center text-xs">
     <legend class="sr-only">Experiment</legend>
     {
       experiments.map((x, i) => (
