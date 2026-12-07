@@ -1,0 +1,176 @@
+---
+import katex from 'katex';
+import { G, H, LENGTH_PX, PIVOT, PX_PER_M, W } from '../data/pendulum';
+import { BALL_R, BEAM_Y, CRADLE_L, STAGES, restX } from '../data/cradle';
+import { AGENT_R, SEEDS, SUN, SUN_R, orbitPeriod } from '../data/orbits';
+
+const tex = (s: string) => katex.renderToString(s, { throwOnError: false });
+const seconds = tex(String.raw`\,\mathrm{s}`);
+
+const metres = LENGTH_PX / PX_PER_M;
+const period = 2 * Math.PI * Math.sqrt(metres / G);
+const bobY = PIVOT.y + LENGTH_PX;
+const ballY = BEAM_Y + CRADLE_L;
+
+const experiments = [
+  { id: 'pendulum', name: 'Pendulum' },
+  { id: 'orbits', name: 'Orbits' },
+  { id: 'cradle', name: 'Cradle' },
+] as const;
+
+const seeds = SEEDS.map((s) => ({ ...s, x: SUN.x + s.r * Math.cos(s.phase), y: SUN.y + s.r * Math.sin(s.phase) }));
+const outer = SEEDS.at(-1)!;
+const svgClass = 'hero-pendulum overflow-visible select-none';
+const formula = 'inline-block max-w-full overflow-x-auto py-1 text-[0.9375rem]';
+const mono = 'font-mono text-xs tabular-nums text-slate-500';
+const hint = 'swap font-mono text-xs text-blue-700';
+---
+
+<figure
+  data-bench
+  class="rise hero-hang flex flex-col items-center gap-1 justify-self-center min-[70rem]:justify-self-auto"
+  style={`--i: 2; --svg-w: ${W}px; --pivot-y: ${PIVOT.y}px`}
+>
+  <div data-exp="pendulum" class="flex flex-col items-center gap-1">
+    <svg
+      data-pendulum
+      width={W}
+      height={H}
+      viewBox={`0 0 ${W} ${H}`}
+      class={svgClass}
+      role="img"
+      aria-label="A pendulum hanging at rest from a beam"
+    >
+      <line x1={PIVOT.x - 56} y1={PIVOT.y} x2={PIVOT.x + 56} y2={PIVOT.y} class="s-ink" stroke-width="2" stroke-linecap="round"></line>
+      <polyline data-trail class="s-accent" fill="none" stroke-opacity="0.25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      <g data-arm>
+        <line data-string class="s-ink" x1={PIVOT.x} y1={PIVOT.y} x2={PIVOT.x} y2={bobY} stroke-width="1.5"></line>
+        <circle data-bob class="pendulum-bob f-accent" cx={PIVOT.x} cy={bobY} r="14"></circle>
+        <circle
+          data-handle
+          class="pendulum-handle cursor-grab outline-none active:cursor-grabbing"
+          cx={PIVOT.x}
+          cy={bobY}
+          r="26"
+          fill="transparent"></circle>
+      </g>
+    </svg>
+    <figcaption class="bench-caption">
+      <span class={formula}
+        ><span set:html={tex(String.raw`T = 2\pi\sqrt{\tfrac{L}{g}} \approx{}`)} /><span class="katex"
+          ><span data-period>{period.toFixed(2)}</span></span
+        ><span set:html={seconds} /></span
+      >
+      <span class={mono}>
+        L = <span data-length>{metres.toFixed(2)}</span> m · θ = <span
+          data-theta
+          class="inline-block min-w-[6ch] text-end">0.0°</span
+        >
+      </span>
+      <span data-hint aria-hidden="true" data-hidden="true" class={hint}>drag the bob ↑</span>
+    </figcaption>
+  </div>
+
+  <div data-exp="orbits" data-orbits hidden class="flex flex-col items-center gap-1">
+    <svg
+      width={W}
+      height={H}
+      viewBox={`0 0 ${W} ${H}`}
+      class={svgClass}
+      role="img"
+      aria-label="Three agents orbiting a sun"
+    >
+      <line x1={PIVOT.x - 56} y1={PIVOT.y} x2={PIVOT.x + 56} y2={PIVOT.y} class="s-ink" stroke-width="2" stroke-linecap="round"></line>
+      <line x1={SUN.x} y1={PIVOT.y} x2={SUN.x} y2={SUN.y - SUN_R} class="s-ink" stroke-width="1.5" stroke-opacity="0.35"></line>
+      <ellipse data-predict class="orbit-predict s-accent" fill="none" rx="0"></ellipse>
+      <g data-agents>
+        {
+          seeds.map((s) => (
+            <g data-agent>
+              <ellipse class="orbit-path s-ink" fill="none" cx={SUN.x} cy={SUN.y} rx={s.r} ry={s.r} />
+              <polyline class="s-accent" fill="none" stroke-opacity="0.3" stroke-width="2" stroke-linecap="round" />
+              <circle class="agent-dot f-accent" cx={s.x.toFixed(2)} cy={s.y.toFixed(2)} r={AGENT_R} />
+            </g>
+          ))
+        }
+      </g>
+      <circle data-pulse class="orbit-pulse s-accent" fill="none" stroke-width="1.5" cx={SUN.x} cy={SUN.y} r={SUN_R} opacity="0"></circle>
+      <circle class="f-ink" cx={SUN.x} cy={SUN.y} r={SUN_R}></circle>
+      <circle
+        data-sun-handle
+        class="sun-handle cursor-grab outline-none active:cursor-grabbing"
+        cx={SUN.x}
+        cy={SUN.y}
+        r="20"
+        fill="transparent"></circle>
+    </svg>
+    <figcaption class="bench-caption">
+      <span class={formula}
+        ><span set:html={tex(String.raw`T^2 = \tfrac{4\pi^2}{GM}\,a^3,\;\; T \approx{}`)} /><span class="katex"
+          ><span data-orbit-period>{orbitPeriod(outer.r).toFixed(1)}</span></span
+        ><span set:html={seconds} /></span
+      >
+      <span class={mono}>agents <span data-agents-count>{SEEDS.length}</span> · merged <span data-merged>0</span></span>
+      <span data-hint aria-hidden="true" data-hidden="true" class={hint}>drag out from the sun ↗</span>
+    </figcaption>
+  </div>
+
+  <div data-exp="cradle" data-cradle hidden class="flex flex-col items-center gap-1">
+    <svg
+      width={W}
+      height={H}
+      viewBox={`0 0 ${W} ${H}`}
+      class={svgClass}
+      role="img"
+      aria-label="A Newton's cradle of five balls: spec, plan, code, review and ship"
+    >
+      <line
+        x1={restX(0) - 20}
+        y1={BEAM_Y}
+        x2={restX(STAGES.length - 1) + 20}
+        y2={BEAM_Y}
+        class="s-ink"
+        stroke-width="2"
+        stroke-linecap="round"></line>
+      {
+        STAGES.map((stage, i) => (
+          <Fragment>
+            {/* Two rows: the balls touch, and "review" is wider than one ball. */}
+            <text data-stage class="cradle-label" x={restX(i)} y={ballY + BALL_R + (i % 2 ? 28 : 15)} text-anchor="middle">
+              {stage}
+            </text>
+            <g data-ball>
+              <line class="s-ink" x1={restX(i)} y1={BEAM_Y} x2={restX(i)} y2={ballY} stroke-width="1.25" />
+              <circle class="cradle-ball f-accent" cx={restX(i)} cy={ballY} r={BALL_R} />
+              <circle
+                data-ball-handle
+                class="ball-handle cursor-grab outline-none active:cursor-grabbing"
+                cx={restX(i)}
+                cy={ballY}
+                r={BALL_R + 4}
+                fill="transparent"
+              />
+            </g>
+          </Fragment>
+        ))
+      }
+    </svg>
+    <figcaption class="bench-caption">
+      <span class={formula} set:html={tex(String.raw`m\,v_{\text{spec}} = m\,v_{\text{ship}}`)} />
+      <span class={mono}><span data-moving>—</span> · v = <span data-speed>0.00</span> m/s</span>
+      <span data-hint aria-hidden="true" data-hidden="true" class={hint}>pull a ball, let go ←</span>
+    </figcaption>
+  </div>
+
+  <fieldset class="bench-tabs mt-1 flex items-center text-xs">
+    <legend class="sr-only">Experiment</legend>
+    {
+      experiments.map((x, i) => (
+        <label class="seg press relative flex min-h-9 cursor-pointer items-center rounded-full px-2.5 text-slate-500">
+          <input type="radio" name="experiment" value={x.id} checked={i === 0} class="seg-input" autocomplete="off" />
+          <span class="seg-name">{x.name}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+</figure>

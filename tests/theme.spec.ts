@@ -148,7 +148,7 @@ for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
     const rows = await page.evaluate(() => {
-      const boxes = [...document.querySelectorAll('.seg')].map((el) => el.getBoundingClientRect());
+      const boxes = [...document.querySelectorAll('.switch .seg')].map((el) => el.getBoundingClientRect());
       return {
         tops: new Set(boxes.map((box) => Math.round(box.top))).size,
         smallest: Math.min(...boxes.map((box) => Math.min(box.width, box.height))),

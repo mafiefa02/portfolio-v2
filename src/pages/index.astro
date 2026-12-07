@@ -1,26 +1,13 @@
 ---
-import katex from 'katex';
 import Base from '../layouts/Base.astro';
 import Rows from '../components/Rows.astro';
 import OffTheClock from '../components/OffTheClock.astro';
 import ThemeSwitch from '../components/ThemeSwitch.astro';
+import Experiments from '../components/Experiments.astro';
 import { now } from '../data/off-the-clock';
 import { awards, earlier, earlierRoles, education, jobs, profile, projects } from '../data/profile';
 import type { Row } from '../data/profile';
 
-import { G, H, LENGTH_PX, PIVOT, PX_PER_M, W } from '../data/pendulum';
-
-const metres = LENGTH_PX / PX_PER_M;
-const period = 2 * Math.PI * Math.sqrt(metres / G);
-// The period changes as the string is dragged, so the number lives outside
-// KaTeX in a span the script can write to. The empty group keeps the spacing
-// KaTeX gives a relation that has a right-hand side.
-const formulaHead = katex.renderToString(String.raw`T = 2\pi\sqrt{\tfrac{L}{g}} \approx{}`, {
-  throwOnError: false,
-});
-const formulaTail = katex.renderToString(String.raw`\,\mathrm{s}`, { throwOnError: false });
-
-const bobY = PIVOT.y + LENGTH_PX;
 const sectionGrid = 'mt-20 grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[9rem_minmax(0,1fr)]';
 const sectionLabel =
   'text-lg leading-snug font-semibold tracking-[-0.01em] md:sticky md:top-16 md:self-start';
@@ -72,70 +59,7 @@ const rowSections = (
           </div>
         </div>
 
-        <figure
-          class="rise hero-hang flex flex-col items-center gap-1 justify-self-center min-[70rem]:justify-self-auto"
-          style={`--i: 2; --svg-w: ${W}px; --pivot-y: ${PIVOT.y}px`}
-        >
-          <svg
-            data-pendulum
-            width={W}
-            height={H}
-            viewBox={`0 0 ${W} ${H}`}
-            class="hero-pendulum overflow-visible select-none"
-            role="img"
-            aria-label="A pendulum hanging at rest from a beam"
-          >
-            <line
-              x1={PIVOT.x - 56}
-              y1={PIVOT.y}
-              x2={PIVOT.x + 56}
-              y2={PIVOT.y}
-              class="s-ink"
-              stroke-width="2"
-              stroke-linecap="round"></line>
-            <polyline
-              data-trail
-              class="s-accent"
-              fill="none"
-              stroke-opacity="0.25"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"></polyline>
-            <g data-arm>
-              <line
-                data-string
-                class="s-ink"
-                x1={PIVOT.x}
-                y1={PIVOT.y}
-                x2={PIVOT.x}
-                y2={bobY}
-                stroke-width="1.5"></line>
-              <circle data-bob class="pendulum-bob f-accent" cx={PIVOT.x} cy={bobY} r="14"></circle>
-              <circle
-                data-handle
-                class="pendulum-handle cursor-grab outline-none active:cursor-grabbing"
-                cx={PIVOT.x}
-                cy={bobY}
-                r="26"
-                fill="transparent"></circle>
-            </g>
-          </svg>
-          <figcaption class="flex flex-col items-center gap-1 text-slate-700">
-            <span class="inline-block max-w-full overflow-x-auto py-1 text-[0.9375rem]"
-              ><span set:html={formulaHead} /><span class="katex"><span data-period>{period.toFixed(2)}</span></span
-              ><span set:html={formulaTail} /></span
-            >
-            <span class="font-mono text-xs tabular-nums text-slate-500">
-              L = <span data-length>{metres.toFixed(2)}</span> m · θ = <span
-                data-theta
-                class="inline-block min-w-[6ch] text-end">0.0°</span
-              >
-            </span>
-            <span data-hint aria-hidden="true" data-hidden="true" class="swap font-mono text-xs text-blue-700"
-              >drag the bob ↑</span
-            >
-          </figcaption>
-        </figure>
+        <Experiments />
       </header>
     </div>
 
@@ -286,7 +210,10 @@ const rowSections = (
   </div>
 </Base>
 
-<script src="../scripts/pendulum.ts"></script>
+<script>
+  import '../scripts/pendulum';
+  import '../scripts/bench';
+</script>
 <script src="../scripts/copy-email.ts"></script>
 <script src="../scripts/mousepad.ts"></script>
 <script src="../scripts/switch.ts"></script>
