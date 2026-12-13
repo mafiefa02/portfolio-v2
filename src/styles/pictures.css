@@ -3,13 +3,13 @@
    Remake with: uvx --from 'fonttools[woff]' pyftsubset <latin-wght.woff2>
    --text=Aa --flavor=woff2 --layout-features='*' */
 @font-face {
-  font-family: 'Bricolage Aa';
+  font-family: 'Bricolage Aa'; /* design-ok: a sample of another preset's font, drawn as a picture */
   src: url('./fonts/bricolage-grotesque-Aa.woff2') format('woff2');
   font-weight: 200 800;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Manrope Aa';
+  font-family: 'Manrope Aa'; /* design-ok: a sample of another preset's font, drawn as a picture */
   src: url('./fonts/manrope-Aa.woff2') format('woff2');
   font-weight: 200 800;
   font-display: swap;
