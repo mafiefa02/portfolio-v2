@@ -6,28 +6,28 @@ import { order } from '../data/off-the-clock';
 ---
 
 <div class="flex max-w-[26rem] flex-col gap-3 font-mono text-sm">
-  <div class="flex items-baseline justify-between gap-4 text-xs text-slate-500">
+  <div class="flex items-baseline justify-between gap-4 text-xs text-muted-foreground">
     <span>[warung name?]</span>
     <span class="tabular-nums">[any given evening]</span>
   </div>
-  <div class="border-t border-dashed border-slate-300"></div>
+  <div class="border-t border-dashed border-input"></div>
   <ul class="flex flex-col gap-2">
     {
       order.map((item) => (
         <li class="flex items-baseline gap-3">
-          <span class="min-w-10 shrink-0 whitespace-nowrap tabular-nums text-slate-900">{item.qty}</span>
-          <span class="text-slate-900">{item.name}</span>
-          {item.note && <span class="text-slate-500">· {item.note}</span>}
+          <span class="min-w-10 shrink-0 whitespace-nowrap tabular-nums text-foreground">{item.qty}</span>
+          <span class="text-foreground">{item.name}</span>
+          {item.note && <span class="text-muted-foreground">· {item.note}</span>}
         </li>
       ))
     }
   </ul>
-  <div class="border-t border-dashed border-slate-300"></div>
+  <div class="border-t border-dashed border-input"></div>
   <div class="flex items-baseline justify-between gap-4">
-    <span class="text-slate-500">spice level</span>
-    <span class="text-end text-slate-900">as high as they will go</span>
+    <span class="text-muted-foreground">spice level</span>
+    <span class="text-end text-foreground">as high as they will go</span>
   </div>
-  <div class="flex items-baseline justify-between gap-4 text-xs text-slate-500">
+  <div class="flex items-baseline justify-between gap-4 text-xs text-muted-foreground">
     <span>total</span>
     <span class="tabular-nums">[?]</span>
   </div>

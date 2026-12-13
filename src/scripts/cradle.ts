@@ -225,7 +225,7 @@ if (root && svg && balls.length === N && labels.length === N && speedEl && stage
     { passive: false },
   );
 
-  svg.addEventListener('pointerdown', (e) => {
+  svg.addEventListener('pointerdown', (e) => { // design-ok: touchstart cancels the grab touch, as iOS ignores touch-action on SVG parts
     if (activeId !== null && e.pointerId !== activeId) return;
     if (e.button !== 0) return;
     const i = ballAt(e.clientX, e.clientY, grabRadius(e.pointerType));
@@ -235,7 +235,7 @@ if (root && svg && balls.length === N && labels.length === N && speedEl && stage
     getSelection()?.removeAllRanges();
     document.documentElement.dataset.dragging = 'true';
     try {
-      svg.setPointerCapture(e.pointerId);
+      svg.setPointerCapture(e.pointerId); // design-ok: touchstart cancels the grab touch, as iOS ignores touch-action on SVG parts
     } catch {}
     held = i;
     grabDx = toSvg(e.clientX, e.clientY).x - x(i);
@@ -246,7 +246,7 @@ if (root && svg && balls.length === N && labels.length === N && speedEl && stage
     wake();
   });
 
-  svg.addEventListener('pointermove', (e) => {
+  svg.addEventListener('pointermove', (e) => { // design-ok: touchstart cancels the grab touch, as iOS ignores touch-action on SVG parts
     if (held === null || e.pointerId !== activeId) return;
     const p = toSvg(e.clientX, e.clientY);
     const target = thetaAt(held, p.x - grabDx);

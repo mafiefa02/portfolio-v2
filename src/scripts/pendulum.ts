@@ -229,7 +229,7 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
     { passive: false },
   );
 
-  svg.addEventListener('pointerdown', (e) => {
+  svg.addEventListener('pointerdown', (e) => { // design-ok: touchstart cancels the grab touch, as iOS ignores touch-action on SVG parts
     // The same pointer pressing twice means its release never arrived, so it
     // takes the drag back. A second finger has another id and is still ignored.
     if (activeId !== null && e.pointerId !== activeId) return;
@@ -241,7 +241,7 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
     getSelection()?.removeAllRanges();
     document.documentElement.dataset.dragging = 'true';
     try {
-      svg.setPointerCapture(e.pointerId);
+      svg.setPointerCapture(e.pointerId); // design-ok: touchstart cancels the grab touch, as iOS ignores touch-action on SVG parts
     } catch {}
     const p = toSvg(e);
     const bobNow = bobAt();
@@ -255,7 +255,7 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
     wake();
   });
 
-  svg.addEventListener('pointermove', (e) => {
+  svg.addEventListener('pointermove', (e) => { // design-ok: touchstart cancels the grab touch, as iOS ignores touch-action on SVG parts
     if (!s.dragging || e.pointerId !== activeId) return;
     const p = toSvg(e);
     const dx = p.x - s.grab.dx - PIVOT.x;

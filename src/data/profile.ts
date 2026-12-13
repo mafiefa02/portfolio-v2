@@ -1,4 +1,4 @@
-import { themes } from './palette';
+import tokens from '@afiefabd/design/tokens.json';
 import { SITE } from './site';
 
 export type Link = { label: string; href: string };
@@ -48,7 +48,7 @@ export const seo = {
     'Afief Abdurrahman is a full-stack engineer in Indonesia who builds web and mobile software with a team of AI agents.',
   ogImage: `${SITE}/og.png`,
   ogImageAlt: 'Afief Abdurrahman, I build software with a team of AI agents.',
-  themeColor: themes.ink.light.fill,
+  themeColor: tokens.accentPresets.ink.light.primary.hex,
 };
 
 export const jobs: Job[] = [
@@ -111,6 +111,16 @@ export const earlierRoles: Row[] = [
 ];
 
 export const projects: Project[] = [
+  {
+    name: 'Design system',
+    kind: 'Open source · this site uses it',
+    time: '2026',
+    text: 'My taste written down once, so every app and every AI agent builds the same way: tokens, rules with reasons, and a lint that catches drift.',
+    metric: '48 rules',
+    stack: ['Web, SwiftUI, Compose', 'npm @afiefabd/design'],
+    link: 'https://design.afiefabd.com',
+    status: 'live',
+  },
   {
     name: 'MBS Samarinda',
     kind: 'Client · school group',

@@ -1,5 +1,4 @@
 ---
-import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
@@ -55,31 +54,28 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
     <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
 
-    {/* is:inline keeps this out of the bundle, so it runs before the first paint. */}
+    {/* is:inline keeps this out of the bundle, so it runs before the first paint.
+        Its comments live out here because an inline script ships unminified.
+        The block keeps its names out of the page's own scripts. Only the
+        storage read is guarded, since a locked-down browser throws on it; past
+        it the OS preference still decides. Anything but a value the switch
+        still offers means the default, the same call switch.ts makes once it
+        runs: disagreeing here is a flash. Ink is the design system's default,
+        so it sets no attribute. */}
     <script is:inline define:vars={{ known: themeNames }}>
-      // A block, so these names never reach the page's own scripts.
       {
-        let mode = null;
-        let theme = null;
-        // Storage can be blocked outright, so only the read is guarded. Past it
-        // the OS preference still decides, and Light and Ink are already on :root.
+        let mode, theme;
         try {
           mode = localStorage.getItem('mode');
           theme = localStorage.getItem('theme');
         } catch {}
-        // Anything but a value the switch still offers means the default, the
-        // same call switch.ts makes once it runs. Disagreeing here is a flash.
-        if (mode !== 'dark' && mode !== 'light') mode = 'system';
-        if (!known.includes(theme)) theme = 'ink';
-
         const d = document.documentElement;
-        if (mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches))
-          d.dataset.mode = 'dark';
-        d.dataset.theme = theme;
+        d.classList.toggle('dark', mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
+        if (theme !== 'ink' && known.includes(theme)) d.dataset.accent = theme;
       }
     </script>
   </head>
-  <body class="min-h-dvh font-sans text-slate-900 antialiased">
+  <body class="min-h-dvh">
     <slot />
   </body>
 </html>

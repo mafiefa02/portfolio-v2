@@ -1,57 +1,25 @@
 @import 'tailwindcss';
-@import './theme.css';
+@import '@afiefabd/design/tailwind.css';
+@import '@afiefabd/design/base.css';
+@import './fonts.css';
+@import './pictures.css';
 
-@theme {
-  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  /* Matches the design system's Jakarta preset (@afiefabd/design): its semibold is 650. */
-  --font-weight-semibold: 650;
-  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-/* The shades the page already writes are pointed at theme tokens, so every
-   `text-slate-500` follows the mode without touching the markup. */
 :root {
-  --color-slate-100: var(--line);
-  --color-slate-300: var(--line-strong);
-  --color-slate-500: var(--muted);
-  --color-slate-700: var(--mid);
-  --color-slate-900: var(--ink);
-  --color-blue-700: var(--accent);
-
-  /* Hover mixes toward ink, so it darkens in light and lightens in dark. Both
-     directions move the label's contrast up, never down. */
-  --accent-fill-hover: color-mix(in oklab, var(--accent-fill), var(--ink) 18%);
-  --link-rest: color-mix(in oklab, var(--accent) 45%, transparent);
+  --grid-alpha: 6%;
+  --link-rest: color-mix(in oklab, var(--accent-text) 45%, transparent);
 }
-
-body {
-  background-color: var(--bg);
-  /* Jakarta sets tight; the design system opens small text up a touch. Headings set their own. */
-  letter-spacing: 0.012em;
+.dark {
+  --grid-alpha: 10%;
 }
 
 ::selection {
-  background-color: color-mix(in oklab, var(--accent) 25%, transparent);
-}
-
-/* The accent as a fill needs its own label colour, which no other element
-   should inherit. */
-.cta {
-  background-color: var(--accent-fill);
-  color: var(--on-accent);
-}
-@media (hover: hover) and (pointer: fine) {
-  .cta:hover {
-    background-color: var(--accent-fill-hover);
-  }
+  background-color: color-mix(in oklab, var(--primary) 25%, transparent);
 }
 
 :root[data-swapping] * {
   transition: none !important;
 }
 
-/* The switch. Selected state is colour and a ring only: a weight change would
-   widen the label and shove the row around on every click. */
 /* The radio covers its whole segment, so the hit target is the control, not a
    label that happens to sit over it. */
 .seg-input {
@@ -63,117 +31,69 @@ body {
   opacity: 0;
   cursor: pointer;
 }
+/* Selected is colour only, never a pill or a weight change: a bolder label
+   would widen and shove the row around on every click. */
 .seg:has(input:checked) {
-  color: var(--ink);
-}
-.seg:has(input[name='mode']:checked) {
-  background-color: color-mix(in oklab, var(--accent) 12%, transparent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .seg:has(input:focus-visible) {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
 .seg .swatch {
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 12%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent);
 }
-.seg:has(input[name='theme']:checked) .swatch {
+.seg:has(input:checked) .swatch {
   box-shadow:
-    0 0 0 1.5px var(--bg),
-    0 0 0 3px var(--ink);
-}
-@media (hover: hover) and (pointer: fine) {
-  .seg:hover {
-    color: var(--ink);
-  }
+    0 0 0 1.5px var(--background),
+    0 0 0 3px var(--accent-text);
 }
 
-/* Colours for drawn parts, so no SVG carries a hex. */
+/* Colours for drawn parts, so no SVG carries a colour of its own. */
 .f-ink {
-  fill: var(--ink);
+  fill: var(--foreground);
 }
 .s-ink {
-  stroke: var(--ink);
+  stroke: var(--foreground);
 }
 .f-accent {
-  fill: var(--accent-strong);
+  fill: var(--primary);
 }
 .s-accent {
-  stroke: var(--accent-strong);
+  stroke: var(--primary);
 }
 .f-surface {
-  fill: var(--surface);
+  fill: var(--sidebar);
 }
 .f-bg {
-  fill: var(--bg);
+  fill: var(--background);
 }
 .s-draw {
-  stroke: var(--draw);
+  stroke: var(--input);
 }
 .map-dot {
-  background-color: var(--accent-strong);
+  background-color: var(--primary);
 }
 .map-dot-home {
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent-strong) 20%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 20%, transparent);
 }
 
-/* The hero needs a wider text measure than max-w-3xl allows, but its left edge
-   must stay on main's, or the section-label column stops lining up. So the header is
-   left-anchored to where a centred max-w-3xl would start and grows only right.
-
-   The split waits for 70rem, not 48rem: the pendulum is 420px wide, and the h1
-   only gets back to two lines once the page is past 1108px (measured). */
-@media (min-width: 70rem) {
-  .hero-wide {
-    margin-inline-start: max(1.25rem, calc((100% - 48rem) / 2));
-    margin-inline-end: 1.25rem;
-    max-width: 60rem;
-  }
-}
-
-/* One scale drives both the drawing's width and how far it hangs, so the beam
-   can sit on the page's top edge without the two drifting apart. */
-.hero-hang {
-  --pendulum-scale: 1.1667;
-}
-/* Still stacked here, but on a tablet-width page the phone-sized drawing looks
-   lost, so it grows without yet hanging off the top edge. */
-@media (min-width: 48rem) {
-  .hero-hang {
-    --pendulum-scale: 1.5;
-  }
-}
 .hero-pendulum {
-  width: calc(var(--svg-w) * var(--pendulum-scale));
+  width: calc(var(--svg-w) * 1.5);
   max-width: 100%;
   height: auto;
-}
-@media (min-width: 70rem) {
-  .hero-hang {
-    --pendulum-scale: 1.75;
-    /* +6px keeps the beam's round caps off the viewport edge. */
-    margin-block-start: calc(6px - var(--pivot-y) * var(--pendulum-scale));
-  }
 }
 
 .graph-paper {
   background-image:
-    linear-gradient(
-      to right,
-      color-mix(in oklab, var(--accent-strong) var(--grid-alpha), transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in oklab, var(--accent-strong) var(--grid-alpha), transparent) 1px,
-      transparent 1px
-    );
+    linear-gradient(to right, color-mix(in oklab, var(--primary) var(--grid-alpha), transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--primary) var(--grid-alpha), transparent) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
 /* Hero entrance: plays once on load, so it can afford a stagger. */
 .rise {
-  animation: rise 420ms var(--ease-out-soft) both;
+  animation: rise 420ms var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 60ms);
 }
 @keyframes rise {
@@ -193,13 +113,6 @@ body {
   }
 }
 
-.press {
-  transition: transform 140ms var(--ease-out-soft);
-}
-.press:active {
-  transform: scale(0.97);
-}
-
 .ink-link {
   text-decoration-line: underline;
   text-underline-offset: 4px;
@@ -217,7 +130,7 @@ body {
 
 .nudge-row .nudge {
   display: inline-block;
-  transition: transform 200ms var(--ease-out-soft);
+  transition: transform 200ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .nudge-row:hover .nudge {
@@ -229,7 +142,7 @@ body {
   transition:
     opacity 180ms ease,
     filter 180ms ease,
-    transform 180ms var(--ease-out-soft);
+    transform 180ms var(--ease-out);
 }
 .swap[data-hidden='true'] {
   opacity: 0;
@@ -249,7 +162,7 @@ body {
 .pendulum-bob {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 140ms var(--ease-out-soft);
+  transition: transform 140ms var(--ease-out);
 }
 .pendulum-bob[data-dragging='true'] {
   transform: scale(1.15);
@@ -257,12 +170,12 @@ body {
 /* Two circles: a page-coloured halo on the bob, an ink ring outside it. Each
    edge then contrasts with what it touches, in every theme. */
 g:has(> .pendulum-handle:focus-visible) > .pendulum-bob {
-  stroke: var(--bg);
+  stroke: var(--background);
   stroke-width: 4;
   paint-order: stroke;
 }
 g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
-  stroke: var(--ink);
+  stroke: var(--foreground);
   stroke-width: 2;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -273,10 +186,10 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
 }
 
 .map-art-dark,
-:root[data-mode='dark'] .map-art-light {
+.dark .map-art-light {
   display: none;
 }
-:root[data-mode='dark'] .map-art-dark {
+.dark .map-art-dark {
   display: block;
 }
 
@@ -312,7 +225,7 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
   vector-effect: non-scaling-stroke;
 }
 .pad-mouse:focus-visible > .pad-focus {
-  stroke: var(--ink);
+  stroke: var(--foreground);
   stroke-width: 2;
 }
 
@@ -337,7 +250,7 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
   align-items: center;
   gap: 0.25rem;
   min-height: 5.125rem;
-  color: var(--mid);
+  color: var(--muted-foreground);
 }
 [data-bench]:not([data-ready]) .bench-tabs {
   visibility: hidden;
@@ -346,7 +259,7 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
   stroke-opacity: 0.16;
   stroke-width: 1;
   stroke-dasharray: 2 3;
-  transition: opacity 200ms var(--ease-out-soft);
+  transition: opacity 200ms var(--ease-out);
 }
 [data-landing] .orbit-path {
   opacity: 0;
@@ -365,13 +278,13 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
 }
 .orbit-sun,
 .cradle-ball {
-  transition: transform 140ms var(--ease-out-soft);
+  transition: transform 140ms var(--ease-out);
 }
 /* A new agent grows out of nothing visible rather than popping in whole. */
 .agent-dot {
   transition:
-    transform 160ms var(--ease-out-soft),
-    opacity 160ms var(--ease-out-soft);
+    transform 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
   @starting-style {
     opacity: 0;
     transform: scale(0.6);
@@ -397,23 +310,23 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
   transform: scale(1.1);
 }
 .sun-handle:focus-visible {
-  stroke: var(--ink);
+  stroke: var(--foreground);
   stroke-width: 2;
 }
 g:has(> .ball-handle:focus-visible) > .cradle-ball {
-  stroke: var(--bg);
+  stroke: var(--background);
   stroke-width: 4;
   paint-order: stroke;
 }
 .ball-handle:focus-visible {
-  stroke: var(--ink);
+  stroke: var(--foreground);
   stroke-width: 2;
 }
 .cradle-label {
-  font: 500 9px/1 var(--font-mono, ui-monospace, monospace);
-  fill: var(--muted);
+  font: 500 9px/1 var(--font-mono);
+  fill: var(--muted-foreground);
   transition: fill 160ms ease;
 }
 .cradle-label[data-lit='true'] {
-  fill: var(--accent-strong);
+  fill: var(--primary);
 }

@@ -1,0 +1,44 @@
+---
+const lanes = [
+  { repo: 'design', task: 'font presets', s: 4.2, at: -1.1, heavy: true },
+  { repo: 'portfolio', task: 'mock v2', s: 6.6, at: -4.4, heavy: false },
+  { repo: 'wordlex', task: 'daily seed', s: 3.4, at: -0.3, heavy: false },
+  { repo: 'genta', task: 'bell audio', s: 8, at: -6.9, heavy: true },
+];
+// Each lane's start offset keeps the four loops out of step from the first frame.
+const still = [0.34, 0.72, 1, 0.55];
+const entrance = [0, 80, 140, 190];
+---
+
+<figure class="pic pic-agents rounded-lg border border-border bg-sidebar p-4 sm:p-5">
+  <div class="flex items-center justify-between gap-3">
+    <p class="font-mono text-xs tabular-nums text-muted-foreground">
+      <span class="pa-live me-1.5 inline-block size-1.5 rounded-full bg-primary align-middle"></span>4 agents · 2 heavy slots
+    </p>
+    <label class="seg press hit relative -me-2 flex h-control cursor-pointer items-center gap-1.5 rounded-md px-2 text-control text-muted-foreground">
+      <input type="checkbox" class="seg-input pa-pause" />
+      <svg class="pa-icon-pause size-3.5" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="9.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg>
+      <svg class="pa-icon-play size-3.5" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.9v10.2a.8.8 0 0 0 1.2.7l8.2-5.1a.8.8 0 0 0 0-1.4L5.7 2.2a.8.8 0 0 0-1.2.7Z" fill="currentColor"/></svg>
+      <span class="pa-pause-label">Pause</span><span class="pa-play-label">Play</span>
+    </label>
+  </div>
+  <ul class="mt-3 flex flex-col">
+    {
+      lanes.map((l, i) => (
+        <li class="pa-lane grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_1rem] items-center gap-3 border-t border-border py-2.5 first:border-t-0" style={`--e:${entrance[i]}ms`}>
+          <span class="min-w-0 truncate text-sm">
+            <span class="font-medium">{l.repo}</span>
+            {l.heavy && <span class="ms-1.5 font-mono text-xs text-muted-foreground">heavy</span>}
+            <span class="block truncate text-xs text-muted-foreground">{l.task}</span>
+          </span>
+          <span class="h-1.5 overflow-clip rounded-full bg-muted">
+            <span class="pa-bar block h-full origin-left rounded-full bg-primary" style={`--s:${l.s}s;--at:${l.at}s;--still:${still[i]}`} />
+          </span>
+          <span class="pa-done grid place-items-center text-accent-text" style={`--s:${l.s}s;--at:${l.at}s`} data-still={still[i] === 1 ? 'done' : undefined}>
+            <svg class="size-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</figure>

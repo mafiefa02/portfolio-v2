@@ -351,7 +351,7 @@ if (root && svg && layer && sun && pulse && predict && periodEl && countEl && me
     { passive: false },
   );
 
-  svg.addEventListener('pointerdown', (e) => {
+  svg.addEventListener('pointerdown', (e) => { // design-ok: touchstart cancels the grab touch, as iOS ignores touch-action on SVG parts
     if (activeId !== null && e.pointerId !== activeId) return;
     if (e.button !== 0) return;
     const target = targetAt(e.clientX, e.clientY, e.pointerType);
@@ -361,7 +361,7 @@ if (root && svg && layer && sun && pulse && predict && periodEl && countEl && me
     getSelection()?.removeAllRanges();
     document.documentElement.dataset.dragging = 'true';
     try {
-      svg.setPointerCapture(e.pointerId);
+      svg.setPointerCapture(e.pointerId); // design-ok: touchstart cancels the grab touch, as iOS ignores touch-action on SVG parts
     } catch {}
     const hand = toSvg(e.clientX, e.clientY);
     let agent: Agent;
@@ -391,7 +391,7 @@ if (root && svg && layer && sun && pulse && predict && periodEl && countEl && me
     wake();
   });
 
-  svg.addEventListener('pointermove', (e) => {
+  svg.addEventListener('pointermove', (e) => { // design-ok: touchstart cancels the grab touch, as iOS ignores touch-action on SVG parts
     if (!held || e.pointerId !== activeId) return;
     const hand = toSvg(e.clientX, e.clientY);
     const p = place(hand.x - grab.dx, hand.y - grab.dy);

@@ -1,0 +1,269 @@
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/manrope/wght.css';
+
+/* Pictures play once when they scroll into view. A scroll timeline flips
+   --seen, and a style query starts ordinary timed animations from it: scrubbing
+   a tile flip with the scroll wheel would feel like dragging a video. Browsers
+   without either feature skip straight to the finished picture. */
+@property --seen {
+  syntax: '<integer>';
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes seen {
+  to {
+    --seen: 1;
+  }
+}
+.pic {
+  --pic-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --pic-move: cubic-bezier(0.77, 0, 0.175, 1);
+  container-name: pic;
+  /* Longhands, not the shorthand: the build's minifier folds a timeline into
+     `animation`, which Chrome then rejects, and the pictures never play. */
+  animation-name: seen;
+  animation-fill-mode: both;
+  animation-timeline: view();
+  animation-range: entry 30% entry 31%;
+}
+@supports not (animation-timeline: view()) {
+  .pic {
+    animation: none;
+    --seen: 1;
+  }
+}
+
+@keyframes pic-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 8px));
+  }
+}
+@keyframes pic-grow {
+  from {
+    opacity: 0;
+    transform: scaleY(0.4);
+  }
+}
+@keyframes pic-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* Design system */
+.pd-face {
+  transition:
+    opacity 200ms ease,
+    filter 200ms ease,
+    transform 200ms var(--pic-ease);
+}
+.pic-design:not(:has([value='jakarta']:checked)) [data-font='jakarta'],
+.pic-design:not(:has([value='bricolage']:checked)) [data-font='bricolage'],
+.pic-design:not(:has([value='manrope']:checked)) [data-font='manrope'] {
+  opacity: 0;
+  filter: blur(3px);
+  transform: scale(0.97);
+}
+.pd-swatch {
+  transform-origin: bottom;
+  transition: background-color 200ms ease;
+}
+.pd-bad,
+.pd-good,
+.pd-fix-label,
+.pd-undo-label {
+  transition:
+    opacity 180ms ease,
+    filter 180ms ease,
+    transform 180ms var(--pic-ease);
+}
+.pd-good,
+.pd-undo-label,
+.pic-design:has(.pd-fix:checked) :is(.pd-bad, .pd-fix-label) {
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateY(-4px);
+}
+.pic-design:has(.pd-fix:checked) :is(.pd-good, .pd-undo-label) {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+.pd-x {
+  display: inline-block;
+}
+
+@container style(--seen: 0) {
+  .pic-design :is(.pd-lead, .pd-swatch, .pd-buttons, .pd-lint, .pd-x),
+  .pic-wordle .pw-tile,
+  .pic-agents .pa-lane {
+    opacity: 0;
+  }
+}
+@container style(--seen: 1) {
+  .pd-lead {
+    --rise: 12px;
+    animation: pic-rise 600ms var(--pic-ease) both;
+  }
+  .pd-swatch {
+    animation: pic-grow 420ms var(--pic-ease) var(--d) both;
+  }
+  .pd-buttons {
+    --rise: 6px;
+    animation: pic-rise 400ms var(--pic-ease) 380ms both;
+  }
+  .pd-lint {
+    --rise: 4px;
+    animation: pic-rise 400ms var(--pic-ease) 520ms both;
+  }
+  /* The lint catches the mistake a beat after the line lands. */
+  .pd-x {
+    animation: pic-pop 320ms var(--pic-ease) 860ms both;
+  }
+}
+
+/* WordleX. Showing a board restarts its animations, so switching language
+   replays the flip with no script. */
+.pw-board {
+  display: none;
+}
+.pic-wordle:has([value='en']:checked) [data-lang='en'],
+.pic-wordle:has([value='id']:checked) [data-lang='id'],
+.pic-wordle:has([value='su']:checked) [data-lang='su'],
+.pic-wordle:has([value='jv']:checked) [data-lang='jv'] {
+  display: flex;
+}
+.pw-tile {
+  transform-style: preserve-3d;
+}
+@keyframes pw-flip {
+  50% {
+    transform: rotateX(90deg);
+  }
+}
+@keyframes pw-reveal {
+  0%,
+  49.9% {
+    opacity: 0;
+  }
+}
+@keyframes pw-hop {
+  40% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes pw-fade {
+  from {
+    opacity: 0;
+  }
+}
+@container style(--seen: 1) {
+  .pw-past {
+    animation: pw-fade 160ms ease both;
+  }
+  /* The hop starts as the last tile settles, so the win lands as one beat. */
+  .pw-tile {
+    animation:
+      pw-flip 460ms var(--pic-move) calc(var(--d) + 120ms) both,
+      pw-hop 280ms var(--pic-ease) calc(940ms + var(--i) * 50ms);
+  }
+  .pw-done {
+    animation: pw-reveal 460ms linear calc(var(--d) + 120ms) both;
+  }
+}
+
+/* Agent workbench: an ambient loop, because the real page is live. */
+.pa-bar {
+  transform: scaleX(var(--still));
+}
+.pa-done {
+  opacity: 0;
+}
+.pa-done[data-still] {
+  opacity: 1;
+}
+@keyframes pa-fill {
+  from {
+    transform: scaleX(0.02);
+  }
+  78%,
+  92% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes pa-check {
+  0%,
+  76% {
+    opacity: 0;
+    transform: scale(0.6);
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  82%,
+  92% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes pa-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+@container style(--seen: 1) {
+  .pa-lane {
+    --rise: 6px;
+    animation: pic-rise 420ms var(--pic-ease) var(--e) both;
+  }
+  .pa-bar {
+    animation: pa-fill var(--s) linear var(--at) infinite;
+  }
+  .pa-done {
+    animation: pa-check var(--s) linear var(--at) infinite;
+  }
+  .pa-live {
+    animation: pa-breathe 2.4s ease-in-out infinite;
+  }
+}
+.pic-agents:has(.pa-pause:checked) :is(.pa-bar, .pa-done, .pa-live) {
+  animation-play-state: paused;
+}
+.pa-icon-play,
+.pa-play-label,
+.pic-agents:has(.pa-pause:checked) :is(.pa-icon-pause, .pa-pause-label) {
+  display: none;
+}
+.pic-agents:has(.pa-pause:checked) :is(.pa-icon-play, .pa-play-label) {
+  display: inline;
+}
+
+/* Reduced motion: the finished frame. Swaps the visitor asks for keep a short fade. */
+@media (prefers-reduced-motion: reduce) {
+  .pic {
+    animation: none;
+    --seen: 2;
+  }
+  .pd-face,
+  .pd-bad,
+  .pd-good,
+  .pd-fix-label,
+  .pd-undo-label {
+    transition: opacity 180ms ease;
+    filter: none !important;
+    transform: none !important;
+  }
+}

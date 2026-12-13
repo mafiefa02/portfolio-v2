@@ -1,0 +1,58 @@
+---
+type State = 'c' | 'p' | 'a';
+const boards = [
+  { id: 'en', label: 'EN', name: 'English', guess: 'SLATE', marks: 'apapa', answer: 'LIGHT' },
+  { id: 'id', label: 'ID', name: 'Indonesian', guess: 'MINUM', marks: 'aapaa', answer: 'MAKAN' },
+  { id: 'su', label: 'SU', name: 'Sundanese', guess: 'HUJAN', marks: 'caaca', answer: 'HAYAM' },
+  { id: 'jv', label: 'JV', name: 'Javanese', guess: 'SEGER', marks: 'aapaa', answer: 'LUNGA' },
+] as const;
+const tone: Record<State, string> = {
+  c: 'bg-primary text-primary-foreground border-transparent',
+  p: 'bg-(--accent-4) text-accent-text border-(--accent-7)',
+  a: 'bg-muted text-muted-foreground border-transparent',
+};
+// Tiles take a fifth of the row, capped at 44px, so a zoomed-in phone shrinks them instead of scrolling sideways.
+const tile = 'grid aspect-square place-items-center rounded-md border text-xl font-semibold';
+// Gaps shrink so the five flips read as one sweep.
+const delays = [0, 100, 190, 270, 340];
+const chip =
+  'seg press hit relative flex h-control cursor-pointer items-center rounded-md px-2.5 text-muted-foreground';
+---
+
+<figure class="pic pic-wordle rounded-lg border border-border bg-sidebar p-4 sm:p-5">
+  <div class="flex flex-col items-center gap-4">
+    {
+      boards.map((b) => (
+        <div class="pw-board w-full max-w-[15.25rem] flex-col gap-1.5" data-lang={b.id} role="img" aria-label={`${b.name} board: ${b.guess}, then ${b.answer} solved`}>
+          <div class="pw-past grid grid-cols-5 gap-1.5">
+            {[...b.guess].map((ch, i) => (
+              <span class={`${tile} ${tone[b.marks[i] as State]}`} data-tone={b.marks[i]}>{ch}</span>
+            ))}
+          </div>
+          <div class="grid grid-cols-5 gap-1.5 [perspective:600px]">
+            {[...b.answer].map((ch, i) => (
+              <span class="pw-tile relative aspect-square" style={`--d:${delays[i]}ms;--i:${i}`}>
+                <span class={`absolute inset-0 ${tile} border-input bg-background`}>{ch}</span>
+                <span class={`pw-done absolute inset-0 ${tile} ${tone.c}`} data-tone="c">{ch}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+    <div class="flex w-full items-center justify-between gap-3">
+      <fieldset class="-ms-2 flex items-center text-control">
+        <legend class="sr-only">Language</legend>
+        {
+          boards.map((b, i) => (
+            <label class={chip}>
+              <input type="radio" name="pw-lang" value={b.id} checked={i === 0} class="seg-input" aria-label={b.name} />
+              {b.label}
+            </label>
+          ))
+        }
+      </fieldset>
+      <span class="font-mono text-xs tabular-nums text-muted-foreground">2/6</span>
+    </div>
+  </div>
+</figure>

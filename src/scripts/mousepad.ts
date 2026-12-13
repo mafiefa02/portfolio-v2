@@ -57,7 +57,7 @@ if (pad && mouse && travelLine && dial && readout) {
   );
   pad.addEventListener('touchmove', (e) => dragging && e.preventDefault(), { passive: false });
 
-  pad.addEventListener('pointerdown', (e) => {
+  pad.addEventListener('pointerdown', (e) => { // design-ok: touchstart cancels the grab touch, as iOS ignores touch-action on SVG parts
     // The same pointer pressing twice means its release never arrived, so it
     // takes the drag back. A second finger has another id and is still ignored.
     if (activeId !== null && e.pointerId !== activeId) return;
@@ -69,14 +69,14 @@ if (pad && mouse && travelLine && dial && readout) {
     getSelection()?.removeAllRanges();
     document.documentElement.dataset.dragging = 'true';
     try {
-      pad.setPointerCapture(e.pointerId);
+      pad.setPointerCapture(e.pointerId); // design-ok: touchstart cancels the grab touch, as iOS ignores touch-action on SVG parts
     } catch {}
     grab = cm(e.clientX) - travel;
     dragging = true;
     if (hint) hint.dataset.hidden = 'true';
   });
 
-  pad.addEventListener('pointermove', (e) => {
+  pad.addEventListener('pointermove', (e) => { // design-ok: touchstart cancels the grab touch, as iOS ignores touch-action on SVG parts
     if (!dragging || e.pointerId !== activeId) return;
     travel = clamp(cm(e.clientX) - grab);
     draw();

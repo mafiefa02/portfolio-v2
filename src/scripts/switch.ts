@@ -38,10 +38,11 @@ function paint(swapping = false) {
 
   const mode = chosen('mode', 'system');
   const theme = chosen('theme', 'ink');
-  if (mode === 'dark' || (mode === 'system' && media.matches)) root.dataset.mode = 'dark';
-  else delete root.dataset.mode;
-  root.dataset.theme = theme;
-  themeColor?.setAttribute('content', getComputedStyle(root).getPropertyValue('--accent-fill').trim());
+  root.classList.toggle('dark', mode === 'dark' || (mode === 'system' && media.matches));
+  // Ink is the design system's default, so it is the absence of the attribute.
+  if (theme === 'ink') delete root.dataset.accent;
+  else root.dataset.accent = theme;
+  themeColor?.setAttribute('content', getComputedStyle(root).getPropertyValue('--primary').trim());
 
   for (const input of inputs) {
     input.checked = input.value === (input.name === 'mode' ? mode : theme);

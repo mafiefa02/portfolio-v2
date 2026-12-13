@@ -71,10 +71,10 @@ async function drag(svg: SVGSVGElement, from: Point, to: Point, signal?: AbortSi
       }),
     );
   };
-  send('pointerdown', from);
+  send('pointerdown', from); // design-ok: a synthetic drag for agents, not a finger
   for (let i = 1; i <= 12; i++) {
     const t = i / 12;
-    send('pointermove', [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t]);
+    send('pointermove', [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t]); // design-ok: a synthetic drag for agents, not a finger
     await wait(16);
   }
   // Held still past the experiments' 80 ms speed window, so it is let go, not thrown.

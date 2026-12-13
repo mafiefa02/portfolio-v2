@@ -13,11 +13,11 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
   <article class="flex flex-col gap-4">
     <div class={head}>
       <h3 class="font-semibold">
-        Valorant <span class="font-normal text-slate-500">· {valorant.rank}</span>
+        Valorant <span class="font-normal text-muted-foreground">· {valorant.rank}</span>
       </h3>
-      <p class="text-sm text-slate-500">{valorant.map}</p>
+      <p class="text-sm text-muted-foreground">{valorant.map}</p>
     </div>
-    <p class="text-pretty opacity-90">{valorant.agents}</p>
+    <p class="text-pretty text-foreground/90">{valorant.agents}</p>
     <Mousepad />
   </article>
 
@@ -27,11 +27,11 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
         <div class={head}>
           <h3 class="font-semibold">
             Travel{' '}
-            <span class="font-normal text-slate-500">
+            <span class="font-normal text-muted-foreground">
               · {count(cities.length, 'city', 'cities')}, {count(islands.length, 'island', 'islands')}
             </span>
           </h3>
-          <p class="text-sm text-slate-500">{islands.join(' · ')}</p>
+          <p class="text-sm text-muted-foreground">{islands.join(' · ')}</p>
         </div>
         <TravelMap />
       </article>
@@ -43,7 +43,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
       <article class="flex flex-col gap-4">
         <div class={head}>
           <h3 class="font-semibold">
-            Food <span class="font-normal text-slate-500">· spicy, always</span>
+            Food <span class="font-normal text-muted-foreground">· spicy, always</span>
           </h3>
         </div>
         <OrderSlip />
