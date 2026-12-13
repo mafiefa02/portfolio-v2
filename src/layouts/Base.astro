@@ -1,8 +1,8 @@
 ---
-import '@fontsource-variable/dm-sans/wght.css';
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
-import dmSansLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
+import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import { jsonLd } from '../data/person-jsonld';
 import { themeNames } from '../data/palette';
 import { seo } from '../data/profile';
@@ -23,7 +23,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href={dmSansLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={jakartaLatin} as="font" type="font/woff2" crossorigin />
 
     <title>{title}</title>
     <meta name="description" content={description} />

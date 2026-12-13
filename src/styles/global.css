@@ -2,7 +2,9 @@
 @import './theme.css';
 
 @theme {
-  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Matches the design system's Jakarta preset (@afiefabd/design): its semibold is 650. */
+  --font-weight-semibold: 650;
   --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -24,6 +26,8 @@
 
 body {
   background-color: var(--bg);
+  /* Jakarta sets tight; the design system opens small text up a touch. Headings set their own. */
+  letter-spacing: 0.012em;
 }
 
 ::selection {
