@@ -48,7 +48,8 @@ export const seo = {
     'Afief Abdurrahman is a full-stack engineer in Indonesia who builds web and mobile software with a team of AI agents.',
   ogImage: `${SITE}/og.png`,
   ogImageAlt: 'Afief Abdurrahman, I build software with a team of AI agents.',
-  themeColor: tokens.accentPresets.ink.light.primary.hex,
+  // The token hex is #rrggbbaa; the colour is opaque, so the alpha byte goes.
+  themeColor: tokens.accentPresets.ink.light.primary.hex.slice(0, 7),
 };
 
 export const jobs: Job[] = [

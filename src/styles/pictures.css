@@ -15,10 +15,12 @@
   font-display: swap;
 }
 
-/* Pictures play once when they scroll into view. A scroll timeline flips
+/* Pictures play when they scroll in from below. A scroll timeline flips
    --seen, and a style query starts ordinary timed animations from it: scrubbing
    a tile flip with the scroll wheel would feel like dragging a video. Browsers
-   without either feature skip straight to the finished picture. */
+   without either feature skip straight to the finished picture. With no
+   script, nothing remembers a play, so scrolling back above a picture and down
+   again replays it. */
 @property --seen {
   syntax: '<integer>';
   inherits: true;
@@ -70,7 +72,9 @@
 
 /* Design system */
 .pd-face {
+  /* Visibility too, so a screen reader hears only the face on show. */
   transition:
+    visibility 200ms,
     opacity 200ms var(--ease-out),
     filter 200ms var(--ease-out),
     transform 200ms var(--ease-out);
@@ -78,6 +82,7 @@
 .pic-design:not(:has([value='jakarta']:checked)) [data-font='jakarta'],
 .pic-design:not(:has([value='bricolage']:checked)) [data-font='bricolage'],
 .pic-design:not(:has([value='manrope']:checked)) [data-font='manrope'] {
+  visibility: hidden;
   opacity: 0;
   filter: blur(3px);
   transform: scale(0.97);
@@ -278,7 +283,9 @@
   .pd-good,
   .pd-fix-label,
   .pd-undo-label {
-    transition: opacity 180ms var(--ease-out);
+    transition:
+      visibility 180ms,
+      opacity 180ms var(--ease-out);
     filter: none !important;
     transform: none !important;
   }

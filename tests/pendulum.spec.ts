@@ -91,8 +91,6 @@ async function open(page: Page, reduced = false) {
   await install(page);
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await page.goto('/');
-  // The hero entrance moves the figure up to 8px; geometry is only stable after.
-  await page.waitForTimeout(700);
 }
 
 const settled = (page: Page) => page.evaluate(() => window.pd.settle(9000));
@@ -228,7 +226,7 @@ test('the opening swing comes to rest and stops the frame loop', async ({ page }
   expect(quiet).toBe(true);
 });
 
-test('scrolling the hero away pauses the swing and scrolling back resumes it', async ({ page }) => {
+test('scrolling the pendulum away pauses the swing and scrolling back resumes it', async ({ page }) => {
   await open(page);
 
   const paused = await page.evaluate(async () => {
@@ -423,7 +421,6 @@ test('on a touch screen the bob takes the gesture and the rest of the page still
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await page.locator('[data-pendulum]').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(700);
 
   await page.evaluate(() => {
     (window as unknown as { blocked: boolean[] }).blocked = [];
@@ -463,7 +460,6 @@ test('a second finger cannot hijack or end a bob drag', async ({ browser }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await page.locator('[data-pendulum]').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(700);
 
   const cdp = await context.newCDPSession(page);
   const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: { id: number; x: number; y: number }[]) =>

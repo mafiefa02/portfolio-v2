@@ -42,13 +42,14 @@ const chip =
       <div class="flex gap-1" aria-label="Accent ramp, 12 steps" role="img">
         {steps.map((d, i) => <span class="pd-swatch h-8 flex-1 rounded-sm" style={`background:var(--accent-${i + 1});--d:${d}ms`} />)}
       </div>
-      <div class="pd-buttons flex items-center gap-2">
-        <button type="button" class="press hit inline-flex h-control items-center rounded-md bg-primary px-control-pad text-control font-medium text-primary-foreground hover:bg-primary-hover">
+      {/* Drawings of the button tokens, not controls, so nothing here takes focus. */}
+      <div class="pd-buttons flex items-center gap-2" aria-hidden="true">
+        <span class="inline-flex h-control items-center rounded-md bg-primary px-control-pad text-control font-medium text-primary-foreground">
           Save
-        </button>
-        <button type="button" class="press hit inline-flex h-control items-center rounded-md border border-border bg-background px-control-pad text-control font-medium hover:bg-accent">
+        </span>
+        <span class="inline-flex h-control items-center rounded-md border border-border bg-background px-control-pad text-control font-medium">
           Cancel
-        </button>
+        </span>
       </div>
       <div class="pd-lint flex items-center justify-between gap-3 rounded-md border border-border bg-background py-1 ps-3 pe-1">
         <div class="grid min-w-0 font-mono text-xs">

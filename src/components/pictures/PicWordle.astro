@@ -11,7 +11,6 @@ const tone: Record<State, string> = {
   p: 'bg-(--accent-4) text-accent-text border-(--accent-7)',
   a: 'bg-muted text-muted-foreground border-transparent',
 };
-// Tiles take a fifth of the row, capped at 44px, so a zoomed-in phone shrinks them instead of scrolling sideways.
 const tile = 'grid aspect-square place-items-center rounded-md border text-xl font-semibold';
 // Gaps shrink so the five flips read as one sweep.
 const delays = [0, 100, 190, 270, 340];
@@ -22,6 +21,8 @@ const chip =
 <figure class="pic pic-wordle rounded-lg border border-border bg-sidebar p-4 sm:p-5">
   <div class="flex flex-col items-center gap-4">
     {
+      // Tiles take a fifth of the board, which caps at 44px tiles, so a zoomed-in
+      // phone shrinks them instead of scrolling sideways.
       boards.map((b) => (
         <div class="pw-board w-full max-w-[15.25rem] flex-col gap-1.5" data-lang={b.id} role="img" aria-label={`${b.name} board: ${b.guess}, then ${b.answer} solved`}>
           <div class="pw-past grid grid-cols-5 gap-1.5">
