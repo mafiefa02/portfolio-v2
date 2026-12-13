@@ -30,8 +30,6 @@
   }
 }
 .pic {
-  --pic-ease: cubic-bezier(0.23, 1, 0.32, 1);
-  --pic-move: cubic-bezier(0.77, 0, 0.175, 1);
   container-name: pic;
   /* Longhands, not the shorthand: the build's minifier folds a timeline into
      `animation`, which Chrome then rejects, and the pictures never play. */
@@ -73,9 +71,9 @@
 /* Design system */
 .pd-face {
   transition:
-    opacity 200ms ease,
-    filter 200ms ease,
-    transform 200ms var(--pic-ease);
+    opacity 200ms var(--ease-out),
+    filter 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
 }
 .pic-design:not(:has([value='jakarta']:checked)) [data-font='jakarta'],
 .pic-design:not(:has([value='bricolage']:checked)) [data-font='bricolage'],
@@ -86,16 +84,15 @@
 }
 .pd-swatch {
   transform-origin: bottom;
-  transition: background-color 200ms ease;
 }
 .pd-bad,
 .pd-good,
 .pd-fix-label,
 .pd-undo-label {
   transition:
-    opacity 180ms ease,
-    filter 180ms ease,
-    transform 180ms var(--pic-ease);
+    opacity 180ms var(--ease-out),
+    filter 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
 }
 .pd-good,
 .pd-undo-label,
@@ -123,22 +120,22 @@
 @container style(--seen: 1) {
   .pd-lead {
     --rise: 12px;
-    animation: pic-rise 600ms var(--pic-ease) both;
+    animation: pic-rise 600ms var(--ease-out) both;
   }
   .pd-swatch {
-    animation: pic-grow 420ms var(--pic-ease) var(--d) both;
+    animation: pic-grow 420ms var(--ease-out) var(--d) both;
   }
   .pd-buttons {
     --rise: 6px;
-    animation: pic-rise 400ms var(--pic-ease) 380ms both;
+    animation: pic-rise 400ms var(--ease-out) 380ms both;
   }
   .pd-lint {
     --rise: 4px;
-    animation: pic-rise 400ms var(--pic-ease) 520ms both;
+    animation: pic-rise 400ms var(--ease-out) 520ms both;
   }
   /* The lint catches the mistake a beat after the line lands. */
   .pd-x {
-    animation: pic-pop 320ms var(--pic-ease) 860ms both;
+    animation: pic-pop 320ms var(--ease-out) 860ms both;
   }
 }
 
@@ -179,13 +176,13 @@
 }
 @container style(--seen: 1) {
   .pw-past {
-    animation: pw-fade 160ms ease both;
+    animation: pw-fade 160ms var(--ease-out) both;
   }
   /* The hop starts as the last tile settles, so the win lands as one beat. */
   .pw-tile {
     animation:
-      pw-flip 460ms var(--pic-move) calc(var(--d) + 120ms) both,
-      pw-hop 280ms var(--pic-ease) calc(940ms + var(--i) * 50ms);
+      pw-flip 460ms var(--ease-in-out) calc(var(--d) + 120ms) both,
+      pw-hop 280ms var(--ease-out) calc(940ms + var(--i) * 50ms);
   }
   .pw-done {
     animation: pw-reveal 460ms linear calc(var(--d) + 120ms) both;
@@ -221,7 +218,7 @@
   76% {
     opacity: 0;
     transform: scale(0.6);
-    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+    animation-timing-function: var(--ease-out);
   }
   82%,
   92% {
@@ -241,7 +238,7 @@
 @container style(--seen: 1) {
   .pa-lane {
     --rise: 6px;
-    animation: pic-rise 420ms var(--pic-ease) var(--e) both;
+    animation: pic-rise 420ms var(--ease-out) var(--e) both;
   }
   .pa-bar {
     animation: pa-fill var(--s) linear var(--at) infinite;
@@ -281,7 +278,7 @@
   .pd-good,
   .pd-fix-label,
   .pd-undo-label {
-    transition: opacity 180ms ease;
+    transition: opacity 180ms var(--ease-out);
     filter: none !important;
     transform: none !important;
   }
