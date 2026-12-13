@@ -51,8 +51,8 @@ test('set_theme switches the page like the switch does', async ({ page }) => {
   const theme = await page.locator('.switch input[name="theme"]').nth(1).getAttribute('value');
   const result = await call(page, 'set_theme', { mode: 'dark', theme });
   expect(result).toEqual({ mode: 'dark', theme });
-  await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', theme!);
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+  await expect(page.locator('html')).toHaveAttribute('data-accent', theme!);
   expect(await page.evaluate(() => localStorage.getItem('mode'))).toBe('dark');
 });
 

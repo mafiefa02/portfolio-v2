@@ -24,14 +24,14 @@ const svgClass = 'hero-pendulum overflow-visible select-none';
 // px-0.5: KaTeX's italic subscripts hang 2px past their box, which would
 // otherwise turn the formula into a scroll area with a scrollbar.
 const formula = 'inline-block max-w-full overflow-x-auto px-0.5 py-1 text-[0.9375rem]';
-const mono = 'font-mono text-xs tabular-nums text-slate-500';
-const hint = 'swap font-mono text-xs text-blue-700';
+const mono = 'font-mono text-xs tabular-nums text-muted-foreground';
+const hint = 'swap font-mono text-xs text-accent-text';
 ---
 
 <figure
   data-bench
-  class="rise hero-hang flex flex-col items-center gap-1 justify-self-center min-[70rem]:justify-self-auto"
-  style={`--i: 2; --svg-w: ${W}px; --pivot-y: ${PIVOT.y}px`}
+  class="flex flex-col items-center gap-1"
+  style={`--svg-w: ${W}px`}
 >
   <div data-exp="pendulum" class="flex flex-col items-center gap-1">
     <svg
@@ -175,11 +175,11 @@ const hint = 'swap font-mono text-xs text-blue-700';
     </figcaption>
   </div>
 
-  <fieldset class="bench-tabs mt-1 flex flex-wrap items-center justify-center text-xs">
+  <fieldset class="bench-tabs mt-2 flex flex-wrap items-center justify-center gap-2 text-control">
     <legend class="sr-only">Experiment</legend>
     {
       experiments.map((x, i) => (
-        <label class="seg press relative flex min-h-9 cursor-pointer items-center rounded-full px-2.5 text-slate-500">
+        <label class="seg press hit relative flex h-control cursor-pointer items-center rounded-md px-control-pad text-muted-foreground hover:bg-accent hover:text-foreground">
           <input type="radio" name="experiment" value={x.id} checked={i === 0} class="seg-input" autocomplete="off" />
           <span class="seg-name">{x.name}</span>
         </label>

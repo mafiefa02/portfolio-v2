@@ -10,17 +10,17 @@ const modes = [
 ] as const;
 
 const seg =
-  'seg press relative flex min-h-9 min-w-9 cursor-pointer items-center justify-center gap-1.5 rounded-full text-slate-500 sm:px-2.5';
+  'seg press hit relative flex h-control cursor-pointer items-center gap-1.5 rounded-md px-2 text-muted-foreground hover:bg-accent hover:text-foreground';
 ---
 
-<div class="switch flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-  <fieldset class="flex items-center">
+<div class="switch -ms-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-control">
+  <fieldset class="flex items-center gap-1">
     <legend class="sr-only">Colour mode</legend>
     {
       modes.map((mode) => (
         <label class={seg}>
           <input type="radio" name="mode" value={mode.value} checked={mode.value === 'light'} class="seg-input" />
-          <svg class="seg-icon size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <svg class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             {mode.value === 'light' && (
               <Fragment>
                 <circle cx="8" cy="8" r="3.1" fill="currentColor" />
@@ -42,26 +42,21 @@ const seg =
               </Fragment>
             )}
           </svg>
-          <span class="seg-name sr-only sm:not-sr-only">{mode.label}</span>
+          <span class="max-sm:sr-only">{mode.label}</span>
         </label>
       ))
     }
   </fieldset>
 
-  <fieldset class="flex items-center">
+  <fieldset class="flex items-center gap-1">
     <legend class="sr-only">Theme</legend>
     {
-      Object.entries(themes).map(([name, theme]) => (
+      Object.entries(themes).map(([name, label]) => (
         <label class={seg}>
-          <input
-            type="radio"
-            name="theme"
-            value={name}
-            checked={name === DEFAULT_THEME}
-            class="seg-input"
-          />
-          <span class="swatch size-2.5 shrink-0 rounded-full" data-swatch={name} />
-          <span class="seg-name sr-only sm:not-sr-only">{theme.label}</span>
+          <input type="radio" name="theme" value={name} checked={name === DEFAULT_THEME} class="seg-input" />
+          {/* Its own data-accent, so the swatch shows its theme while another is active. */}
+          <span class="swatch size-2.5 shrink-0 rounded-full bg-primary" data-accent={name} />
+          <span class="max-sm:sr-only">{label}</span>
         </label>
       ))
     }

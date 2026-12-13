@@ -1,0 +1,67 @@
+---
+const fonts = [
+  { id: 'jakarta', label: 'Jakarta', css: "'Plus Jakarta Sans Variable'", weight: 700 },
+  { id: 'bricolage', label: 'Bricolage', css: "'Bricolage Aa'", weight: 650 },
+  { id: 'manrope', label: 'Manrope', css: "'Manrope Aa'", weight: 600 },
+] as const;
+// Delays shrink along the ramp so it reads as one wave, not a metronome.
+const steps = Array.from({ length: 12 }, (_, i) => Math.round(140 + 300 * (1 - (1 - i / 11) ** 2)));
+const chip =
+  'seg press hit relative flex h-control cursor-pointer items-center rounded-md px-1.5 text-muted-foreground';
+---
+
+<figure class="pic pic-design @container rounded-lg border border-border bg-sidebar p-4 sm:p-5">
+  <div class="grid gap-5 @md:grid-cols-[auto_minmax(0,1fr)] @md:gap-6">
+    <div class="flex flex-col gap-2">
+      <div class="pd-lead grid">
+        {
+          fonts.map((f) => (
+            <div class="pd-face col-start-1 row-start-1" data-font={f.id}>
+              <span class="block text-7xl leading-none tracking-tight" style={`font-family:${f.css};font-weight:${f.weight}`}>Aa</span>
+              <span class="mt-2 block truncate font-mono text-xs text-muted-foreground">
+                {f.label} · {f.weight}
+              </span>
+            </div>
+          ))
+        }
+      </div>
+      <fieldset class="-ms-1.5 flex flex-wrap items-center text-control">
+        <legend class="sr-only">Heading font</legend>
+        {
+          fonts.map((f, i) => (
+            <label class={chip}>
+              <input type="radio" name="pd-font" value={f.id} checked={i === 0} class="seg-input" />
+              {f.label}
+            </label>
+          ))
+        }
+      </fieldset>
+    </div>
+
+    <div class="flex min-w-0 flex-col gap-4">
+      <div class="flex gap-1" aria-label="Accent ramp, 12 steps" role="img">
+        {steps.map((d, i) => <span class="pd-swatch h-8 flex-1 rounded-sm" style={`background:var(--accent-${i + 1});--d:${d}ms`} />)}
+      </div>
+      {/* Drawings of the button tokens, not controls, so nothing here takes focus. */}
+      <div class="pd-buttons flex items-center gap-2" aria-hidden="true">
+        <span class="inline-flex h-control items-center rounded-md bg-primary px-control-pad text-control font-medium text-primary-foreground">
+          Save
+        </span>
+        <span class="inline-flex h-control items-center rounded-md border border-border bg-background px-control-pad text-control font-medium">
+          Cancel
+        </span>
+      </div>
+      <div class="pd-lint flex items-center justify-between gap-3 rounded-md border border-border bg-background py-1 ps-3 pe-1">
+        <div class="grid min-w-0 font-mono text-xs">
+          <span class="pd-bad col-start-1 row-start-1 truncate"><span class="pd-x text-destructive">✕</span> transition: all</span>
+          <span class="pd-good col-start-1 row-start-1 truncate"><span class="text-accent-text">✓</span> transition: transform 160ms</span>
+        </div>
+        <label class="seg press hit relative grid h-control shrink-0 cursor-pointer place-items-center rounded-md px-2 text-control text-muted-foreground">
+          <input type="checkbox" class="seg-input pd-fix" aria-label="Fix the lint error" />
+          <span class="pd-fix-label col-start-1 row-start-1">Fix</span>
+          <span class="pd-undo-label col-start-1 row-start-1">Undo</span>
+        </label>
+      </div>
+    </div>
+  </div>
+</figure>

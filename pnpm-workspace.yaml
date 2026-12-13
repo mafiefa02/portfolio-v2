@@ -1,2 +1,4 @@
 allowBuilds:
   workerd: true
+minimumReleaseAgeExclude:
+  - '@afiefabd/design@0.3.0'

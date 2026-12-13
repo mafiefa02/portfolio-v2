@@ -1,13 +1,16 @@
 /**
  * Writes public/indonesia.svg and public/indonesia-dark.svg, the coastline
- * behind the travel map. Run by hand when the map's frame or its shades
- * change:
+ * behind the travel map. Run by hand when the map's frame changes or the
+ * design system is upgraded:
  *
- *   node --experimental-strip-types scripts/build-map.ts
+ *   node scripts/build-map.ts
+ *
+ * With --check it writes nothing and fails if a committed file is stale, so a
+ * design-system upgrade can't leave the map in the old greys.
  *
  * Natural Earth 1:50m data is public domain, so the generated file can ship.
  */
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -15,11 +18,17 @@ import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 
 import { MAP, px, py } from '../src/data/geo.ts';
-import { modes } from '../src/data/palette.ts';
-import type { ModeName } from '../src/data/palette.ts';
 
 const require = createRequire(import.meta.url);
 const topology = require('world-atlas/countries-50m.json') as Topology<{ land: GeometryCollection }>;
+const tokens = require('@afiefabd/design/tokens.json') as typeof import('@afiefabd/design/tokens.json');
+
+type ModeName = keyof typeof tokens.color;
+// An <img> can't read the page's CSS variables, so the shades are baked in
+// from the design system's own resolved values.
+// The hex is #rrggbbaa; every shade here is opaque, so the alpha byte is dropped.
+const hex = (value: string) => value.slice(0, 7);
+const shade = (mode: ModeName) => ({ land: hex(tokens.color[mode].muted.hex), coast: hex(tokens.color[mode].input.hex) });
 
 type Ring = [number, number][];
 
@@ -135,16 +144,25 @@ const paths = rings.map(toPath).filter((d): d is string => d !== null);
 const render = (mode: ModeName) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAP.w} ${MAP.h}" ` +
   `width="${MAP.w}" height="${MAP.h}">` +
-  `<path fill="${modes[mode].land}" stroke="${modes[mode].coast}" stroke-width="0.6" ` +
+  `<path fill="${shade(mode).land}" stroke="${shade(mode).coast}" stroke-width="0.6" ` +
   `stroke-linejoin="round" fill-rule="evenodd" d="${paths.join('')}"/></svg>`;
 
 const out = fileURLToPath(new URL('../public/', import.meta.url));
+const check = process.argv.includes('--check');
 await mkdir(out, { recursive: true });
 for (const [mode, name] of [
   ['light', 'indonesia.svg'],
   ['dark', 'indonesia-dark.svg'],
 ] satisfies [ModeName, string][]) {
   const svg = render(mode);
+  if (check) {
+    if ((await readFile(`${out}${name}`, 'utf8').catch(() => '')) !== svg) {
+      console.error(`public/${name} is stale. Run: node scripts/build-map.ts`);
+      process.exit(1);
+    }
+    continue;
+  }
   await writeFile(`${out}${name}`, svg);
   console.log(`${name}: ${paths.length} rings, ${(svg.length / 1024).toFixed(1)} kB raw`);
 }
+if (check) console.log('Map SVGs OK.');

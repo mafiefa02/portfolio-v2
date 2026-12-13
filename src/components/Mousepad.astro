@@ -27,7 +27,7 @@ const turns = CM_PER_360.toFixed(1);
 ---
 
 <figure class="flex max-w-[34rem] flex-col gap-2">
-  <p class="font-mono text-xs text-slate-500">[{PAD.w} × {PAD.h} cm pad?]</p>
+  <p class="font-mono text-xs text-muted-foreground">[{PAD.w} × {PAD.h} cm pad?]</p>
 
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
     <div class="relative min-w-0 flex-1 pb-[1.4em]">
@@ -102,7 +102,7 @@ const turns = CM_PER_360.toFixed(1);
       {
         turnFits && (
           <span
-            class="pointer-events-none absolute bottom-0 font-mono text-xs whitespace-nowrap text-slate-500"
+            class="pointer-events-none absolute bottom-0 font-mono text-xs whitespace-nowrap text-muted-foreground"
             style={`left:${markerPct.toFixed(2)}%;transform:translateX(${labelShift})`}
           >
             one full turn
@@ -120,16 +120,16 @@ const turns = CM_PER_360.toFixed(1);
         </g>
         <circle r="4" class="f-ink"></circle>
       </svg>
-      <span class="font-mono text-xs text-slate-500 sm:text-center">top-down<br class="hidden sm:inline" /> view</span>
+      <span class="font-mono text-xs text-muted-foreground sm:text-center">top-down<br class="hidden sm:inline" /> view</span>
     </div>
   </div>
 
-  <p class="mt-3 font-mono text-sm tabular-nums text-slate-700">
+  <p class="mt-3 font-mono text-sm tabular-nums text-muted-foreground">
     <span data-readout>Δx 0.0 cm → 0°</span>
-    <span data-pad-hint aria-hidden="true" data-hidden="true" class="swap ms-2 text-xs text-blue-700">drag the mouse →</span>
+    <span data-pad-hint aria-hidden="true" data-hidden="true" class="swap ms-2 text-xs text-accent-text">drag the mouse →</span>
   </p>
 
-  <figcaption class="font-mono text-xs tabular-nums text-slate-500">
+  <figcaption class="font-mono text-xs tabular-nums text-muted-foreground">
     {SENS} sens × {DPI} DPI = {EDPI} eDPI → {turns} cm of mousepad per 360°
   </figcaption>
 </figure>
