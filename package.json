@@ -18,9 +18,7 @@
   "dependencies": {
     "@afiefabd/design": "0.3.0",
     "@astrojs/sitemap": "^3.7.7",
-    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "astro": "^7.4.14",
     "katex": "^0.19.1"

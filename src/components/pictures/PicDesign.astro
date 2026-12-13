@@ -1,8 +1,8 @@
 ---
 const fonts = [
-  { id: 'jakarta', label: 'Jakarta', family: 'Plus Jakarta Sans', css: "'Plus Jakarta Sans Variable'", weight: 700 },
-  { id: 'bricolage', label: 'Bricolage', family: 'Bricolage Grotesque', css: "'Bricolage Grotesque Variable'", weight: 650 },
-  { id: 'manrope', label: 'Manrope', family: 'Manrope', css: "'Manrope Variable'", weight: 600 },
+  { id: 'jakarta', label: 'Jakarta', css: "'Plus Jakarta Sans Variable'", weight: 700 },
+  { id: 'bricolage', label: 'Bricolage', css: "'Bricolage Aa'", weight: 650 },
+  { id: 'manrope', label: 'Manrope', css: "'Manrope Aa'", weight: 600 },
 ] as const;
 // Delays shrink along the ramp so it reads as one wave, not a metronome.
 const steps = Array.from({ length: 12 }, (_, i) => Math.round(140 + 300 * (1 - (1 - i / 11) ** 2)));
