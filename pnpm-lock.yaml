@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@afiefabd/design':
-        specifier: 0.3.0
-        version: 0.3.0
+        specifier: 0.3.1
+        version: 0.3.1
       '@astrojs/sitemap':
         specifier: ^3.7.7
         version: 3.7.7
@@ -224,8 +224,8 @@ importers:
 
 packages:
 
-  '@afiefabd/design@0.3.0':
-    resolution: {integrity: sha512-u9gMfZUBVJMzhYa3F0aAoUkwqPL5icRplKox6AS84vbk6/ivoDUg3gVAXAH+PpkppfHBZeFj4GmBcU1N5Kat8g==}
+  '@afiefabd/design@0.3.1':
+    resolution: {integrity: sha512-aKLB66Epw54sadXCy44mmITq83H6aulu+sLb7ZAia1ZsoQUUWr5szKOGMmYBwJ5JnEtmYSHPKzhsnA95xvAnOg==}
     hasBin: true
 
   '@astrojs/astro2tsx@0.1.5':
@@ -2277,7 +2277,7 @@ packages:
 
 snapshots:
 
-  '@afiefabd/design@0.3.0': {}
+  '@afiefabd/design@0.3.1': {}
 
   '@astrojs/astro2tsx@0.1.5':
     dependencies:
