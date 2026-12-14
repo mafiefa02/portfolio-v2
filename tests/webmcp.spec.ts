@@ -36,6 +36,12 @@ test('get_experience returns the résumé', async ({ page }) => {
   const result = await call(page, 'get_experience');
   expect(result.name).toBe('Afief Abdurrahman');
   expect((result.jobs as unknown[]).length).toBeGreaterThan(0);
+  // Agents get the full record, not just the one-line summary the page shows.
+  const jobs = result.jobs as { highlights: { text: string; detail: string }[] }[];
+  const projects = result.projects as { text: string; detail: string }[];
+  for (const item of [...jobs.flatMap((job) => job.highlights), ...projects]) {
+    expect(item.detail.length).toBeGreaterThanOrEqual(item.text.length);
+  }
 });
 
 test('draft_email returns a mailto link and sends nothing', async ({ page }) => {

@@ -267,7 +267,7 @@ const tools: Tool[] = [
     name: 'get_experience',
     title: 'Experience',
     description:
-      "Afief Abdurrahman's work history, projects, awards and education, with the measured results of each. Use it to answer questions about skills, stack and experience.",
+      "Afief Abdurrahman's work history, projects, awards and education. Each job highlight and project has `text`, the one-line summary the page shows, and `detail`, the full record with the numbers and how the work was done. Jobs may also have `notes`: smaller work the page leaves out. Quote `detail` and `notes` when asked about skills, stack or results. Employers are described, not named, on purpose.",
     annotations: { readOnlyHint: true },
     inputSchema: { type: 'object', properties: {} },
     execute: async () => (await fetch('/experience.json')).json(),

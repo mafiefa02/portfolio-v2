@@ -3,7 +3,9 @@ import { SITE } from './site';
 
 export type Link = { label: string; href: string };
 
-export type Highlight = { text: string; metric?: string };
+/** `text` is the one-line summary the page shows. `detail` is the full record
+    agents read through get_experience, so it keeps the specifics the page drops. */
+export type Highlight = { text: string; detail: string; metric?: string };
 
 export type Job = {
   role: string;
@@ -11,6 +13,8 @@ export type Job = {
   time: string;
   summary: string;
   highlights: Highlight[];
+  /** Agent-only: work worth knowing that the page leaves out to stay short. */
+  notes?: string[];
   stack: string[];
 };
 
@@ -21,6 +25,7 @@ export type Project = {
   kind: string;
   time: string;
   text: string;
+  detail: string;
   metric?: string;
   stack: string[];
   link?: string;
@@ -54,42 +59,104 @@ export const seo = {
 
 export const jobs: Job[] = [
   {
-    role: 'Software Engineer',
-    org: 'Retail tech company, Indonesia',
+    role: 'Full-stack Engineer',
+    org: 'Payments company, Indonesia',
     time: 'Aug 2026 – now',
-    summary: 'Full-stack work on merchant onboarding, device logistics and field-sales tools.',
+    summary:
+      'A QRIS payments platform for merchants: onboarding, live transactions, payment devices and field sales. Go, Postgres, web and native mobile.',
     highlights: [
-      { text: 'Courier booking that picks the cheapest rate, with cancel, retry and returns' },
       {
-        metric: '257k → 10',
-        text: 'A list page read 257k database blocks to show 10 rows. Paginating first fixed it.',
+        text: 'Merchants see every incoming payment the moment it lands.',
+        detail:
+          'Full-stack features on the merchant app: account onboarding, QRIS/NMID access, real-time incoming-transaction monitoring, and store profile and settings.',
       },
-      { text: 'Monthly stock count with a frozen snapshot and a signed record' },
-      { metric: '0 jumps', text: 'Loading screens that never make the page jump, checked in CI' },
+      {
+        text: 'Automated courier booking for payment devices, from the cheapest rate to returns.',
+        detail:
+          'Courier booking that compares courier rates and books the cheapest, with cancel, retry and return flows. Part of wider work across merchant, service, SIM-card and monitoring data for QRIS soundbox deployments.',
+      },
+      {
+        text: 'Traced slow pages to their root cause in the database and fixed them there.',
+        detail:
+          'A list page read 257k database blocks to show 10 rows. Paginating before reading the rows fixed it: 257k blocks down to the 10 rows on screen.',
+      },
+      {
+        metric: '0 jumps',
+        text: 'Set quality bars that CI enforces, like pages that never jump while loading.',
+        detail: 'Loading screens that never make the page jump (no layout shift), enforced by a check in CI.',
+      },
     ],
+    notes: ['Monthly stock count that works from a frozen snapshot of the stock and ends in a signed record.'],
     stack: ['Go', 'Postgres', 'Next.js', 'Kotlin', 'SwiftUI', 'Kubernetes'],
   },
   {
-    role: 'Software Engineer',
-    org: 'Freelance on Upwork · 2 clients',
-    time: 'Feb 2026 – now',
-    summary:
-      'A home-inventory platform with native iOS and Android apps, and a reporting platform people query in plain English.',
+    role: 'Full-stack Engineer, part-time',
+    org: 'Home-inventory startup · Upwork',
+    time: 'Jun 2026 – now',
+    summary: 'A platform where households catalogue everything they own, on the web and native iOS and Android apps.',
     highlights: [
       {
+        text: 'Made sharing a household safe: invite people, and take access back when needed.',
+        detail:
+          'Multi-member households: secure single-use invites, membership fan-out, revocation, and Firestore rules that isolate each household. Live household workflows over 13,000–14,000+ inventory rows.',
+      },
+      {
+        text: 'Made uploading a thousand photos at once just work.',
+        detail:
+          'Redesigned the upload pipeline for batches of 1,000–2,000 photos: resumable uploads, ingestion triggered by Cloud Storage, HEIC conversion, self-healing reconciliation, and completion tracked on the server.',
+      },
+      {
         metric: '~3000×',
-        text: 'Cut a report’s BigQuery scans from 15 GiB to 4.97 MB with a clustered current-state table',
+        text: 'Reshaped how reports store data, so each one reads a sliver of what it did.',
+        detail:
+          'Replaced a ~36 GiB log-replay view with a typed, clustered current-state table synced from Firestore. Production parity held at 167,115 rows while BigQuery scans fell from ~15 GiB to 4.97 MB (about 3000× less data read).',
       },
       {
-        text: 'An “Ask AI” tool that turns plain English into ClickHouse SQL, with streaming tool calls and row-level security',
-      },
-      { metric: 'iOS + Android', text: 'Built both native apps and shipped them to Google Play' },
-      {
-        metric: '2.4M states',
-        text: 'Found a race condition by model-checking every order of events',
+        metric: 'iOS + Android',
+        text: 'Built native apps for both platforms and shipped them to Google Play.',
+        detail: 'Built the native iOS (SwiftUI) and Android (Jetpack Compose) apps and shipped them to Google Play.',
       },
     ],
-    stack: ['Next.js', 'ClickHouse', 'BigQuery', 'Firebase', 'SwiftUI', 'Compose'],
+    notes: [
+      'AI review pipeline with immediate, sequenced and Vertex AI batch grading modes, queue-drain scheduling, retry limits, terminal failure handling, and admin run-now controls.',
+      'Found a race condition by model-checking every order of events: 2.4M states explored.',
+    ],
+    stack: ['Next.js', 'Firebase', 'BigQuery', 'Vertex AI', 'SwiftUI', 'Compose'],
+  },
+  {
+    role: 'Full-stack Engineer, part-time',
+    org: 'Campaign fundraising startup · Upwork',
+    time: 'Feb – Jun 2026',
+    summary:
+      'A fundraising CRM and call-time platform for US political campaigns. I wrote the designs for its reporting, AI chat and onboarding.',
+    highlights: [
+      {
+        text: 'Designed an AI chat that answers campaign staff from their own data, safely. The team built it from my design.',
+        detail:
+          'Designed the reporting GUI and “Ask AI” chat, then left before building it; the team went on to build it from this design with some changes. Design: reports built from insights that share a time range and filters; a chat on the Vercel AI SDK whose streaming tool calls (get_schema, create_insight, edit_insight, run SQL) turn plain English into ClickHouse SQL; AI-written SQL runs under the same per-organisation row policies as the manual SQL editor.',
+      },
+      {
+        text: 'Built the reporting backbone, so heavy reports never slow down the live dialer.',
+        detail:
+          'Wrote the reporting design doc, then built it: Postgres replicated to ClickHouse in real time with PeerDB change data capture; organisation isolation with ClickHouse row policies generated from one list of replicated tables, including parent and child organisations; a ClickHouse view migration system (views defined in code, a generated snapshot, locking); and analytics integration tests in GitHub Actions on Docker Compose.',
+      },
+      {
+        text: 'Designed and led automated customer onboarding, from invite to signed contract and payment.',
+        detail:
+          'Design doc and lead for automating onboarding back-office work: an Inngest workflow that provisions the Clerk organisation and invitations, single-use Stripe Checkout Sessions (chosen over Payment Links, which allowed duplicate subscriptions), a contract-signing page with versioned templates, the signed PDF stored privately and emailed, reminder and drip emails on days 1, 3, 7 and 12, and steps that are safe to re-run.',
+      },
+      {
+        text: 'Gave users control over exports: pick what to export, or just one saved list.',
+        detail:
+          'Selective export: an export modal, an ID filter in the Inngest export workflow, and a reusable record picker with infinite scroll, covered by integration and Playwright end-to-end tests.',
+      },
+    ],
+    notes: [
+      'Put the existing Twilio code behind a provider-agnostic telecom interface, so other phone providers can be added later.',
+      'Split large static contact lists into several lists, with a server-side check and integration tests.',
+      'Split large pull requests into reviewable pieces; design docs went through review with the tech lead and founder before becoming tickets.',
+    ],
+    stack: ['Next.js', 'Supabase', 'ClickHouse', 'Inngest', 'Clerk', 'Vercel AI SDK'],
   },
 ];
 
@@ -101,12 +168,12 @@ export const earlierRoles: Row[] = [
   },
   {
     name: 'Frontend Engineer (freelance)',
-    text: 'Bandung · Modular React and Vue, strict linting, faster renders',
+    text: 'Bandung · React and Vue; a modular codebase that cut feature build time by about 20%',
     time: 'Mar – Dec 2025',
   },
   {
     name: 'Frontend Engineer (contract)',
-    text: 'E-commerce startup · Real-time chat, checkout, scheduling',
+    text: 'E-commerce startup · Real-time buyer–seller chat, checkout, calendar-style scheduling',
     time: 'May – Sep 2024',
   },
 ];
@@ -116,7 +183,9 @@ export const projects: Project[] = [
     name: 'Design system',
     kind: 'Open source · this site uses it',
     time: '2026',
-    text: 'My taste written down once, so every app and every AI agent builds the same way: tokens, rules with reasons, and a lint that catches drift.',
+    text: 'A design system for web, iOS and Android that my AI agents follow too.',
+    detail:
+      'My taste written down once, so every app and every AI agent builds the same way: design tokens, rules with the reason for each, and a lint that catches drift. One source for web, SwiftUI and Compose, published on npm as @afiefabd/design. This site uses it.',
     metric: '48 rules',
     stack: ['Web, SwiftUI, Compose', 'npm @afiefabd/design'],
     link: 'https://design.afiefabd.com',
@@ -126,7 +195,9 @@ export const projects: Project[] = [
     name: 'MBS Samarinda',
     kind: 'Client · school group',
     time: '2026',
-    text: 'Sites for three schools, a CMS, and online admissions where families register, upload documents and pay.',
+    text: 'Websites and online admissions for a group of three schools.',
+    detail:
+      'Sites for three schools in one school group, a CMS, and online admissions where families register, upload documents and pay.',
     metric: '127 merged PRs',
     stack: ['Next.js', 'Strapi', 'Better Auth', 'Drizzle', 'Docker'],
     link: 'https://github.com/mbs-samarinda/mbs',
@@ -136,7 +207,8 @@ export const projects: Project[] = [
     name: 'WordleX',
     kind: 'Side project',
     time: '2026',
-    text: 'A daily word game in English, Indonesian, Sundanese and Javanese.',
+    text: 'A daily word game in English and three languages of Indonesia.',
+    detail: 'A daily word game in English, Indonesian, Sundanese and Javanese.',
     metric: '4 languages',
     stack: ['TanStack Start', 'Fastify', 'Supabase'],
     link: 'https://wordlex.afiefabd.com',
@@ -146,7 +218,9 @@ export const projects: Project[] = [
     name: 'Agent workbench',
     kind: 'Tooling',
     time: '2026',
-    text: 'A machine that runs my AI agents in parallel, with rules, task claims and a live load page.',
+    text: 'My own setup for running many AI agents at once without them colliding.',
+    detail:
+      'A machine that runs my AI agents in parallel: shared rules every agent follows, task claims so two agents never take the same step, and a live page showing the machine’s load. About 3,000 agent threads so far.',
     metric: '~3,000 agent threads',
     stack: ['Go', 'Claude Code', 'Tailscale'],
     status: 'live',
@@ -155,7 +229,8 @@ export const projects: Project[] = [
     name: 'Genta',
     kind: 'Side project',
     time: '2025 – now',
-    text: 'A desktop app that rings school bells on schedule, with presets, custom audio and auto-updates.',
+    text: 'A desktop app that rings school bells on schedule.',
+    detail: 'A desktop app that rings school bells on schedule, with schedule presets, custom bell audio and auto-updates.',
     stack: ['Tauri', 'Rust', 'SQLite'],
     link: 'https://github.com/mafiefa02/genta',
     status: 'live',
@@ -164,7 +239,9 @@ export const projects: Project[] = [
     name: 'EUREKA! ITB 2024',
     kind: 'National physics olympiad',
     time: '2024',
-    text: 'Public site and internal dashboard for registration, verification, announcements and scoring. I led three developers.',
+    text: 'Led a team of three to build the site and dashboard for a national physics olympiad.',
+    detail:
+      'Public site and internal dashboard for a national physics olympiad: registration, verification, announcements and scoring. I led a team of three developers. The site had 10,000+ visitors.',
     metric: '10,000+ visitors',
     stack: ['Next.js', 'Postgres', 'Drizzle'],
     link: 'https://eurekaitb.com',
@@ -174,7 +251,8 @@ export const projects: Project[] = [
     name: 'atur-kelas',
     kind: 'Side project',
     time: '2025',
-    text: 'Builds clash-free weekly timetables for Indonesian schools.',
+    text: 'Builds clash-free weekly timetables for schools.',
+    detail: 'Builds clash-free weekly timetables for Indonesian schools. Retired.',
     stack: ['TanStack Start', 'Drizzle'],
     link: 'https://github.com/mafiefa02/atur-kelas',
     status: 'past',

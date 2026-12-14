@@ -230,7 +230,7 @@ test('scrolling the pendulum away pauses the swing and scrolling back resumes it
   await open(page);
 
   const paused = await page.evaluate(async () => {
-    scrollTo(0, document.body.scrollHeight);
+    scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
     await new Promise((r) => setTimeout(r, 400));
     const before = window.lastRaf;
     await new Promise((r) => setTimeout(r, 400));
@@ -239,7 +239,7 @@ test('scrolling the pendulum away pauses the swing and scrolling back resumes it
   expect(paused).toBe(true);
 
   const moved = await page.evaluate(async () => {
-    scrollTo(0, 0);
+    scrollTo({ top: 0, behavior: 'instant' });
     await new Promise((r) => setTimeout(r, 300));
     const before = window.pd.theta();
     await new Promise((r) => setTimeout(r, 200));

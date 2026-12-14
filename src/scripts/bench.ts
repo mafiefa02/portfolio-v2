@@ -15,6 +15,8 @@ if (bench) {
     const input = e.target;
     if (!(input instanceof HTMLInputElement) || input.name !== 'experiment') return;
     const name = input.value;
+    // Only a switch fades a panel in. The first one is on screen from the start.
+    bench.dataset.switched = '';
     for (const panel of panels) panel.hidden = panel.dataset.exp !== name;
     const load = loaders[name];
     if (!load || loaded.has(name)) return;

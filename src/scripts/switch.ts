@@ -29,7 +29,9 @@ function chosen(name: 'mode' | 'theme', fallback: string) {
 
 function paint(swapping = false) {
   // A swap should land at once. Letting the links cross-fade over 150ms reads
-  // as lag, not polish. The first paint is left alone, so the hero still
+  // as lag, not polish. The swatch ring still grows in: it is a ::after,
+  // which the `*` in that rule does not match, and it is the one thing the
+  // visitor just touched. The first paint is left alone, so the hero still
   // plays its entrance.
   if (swapping) {
     root.dataset.swapping = '';
@@ -49,11 +51,22 @@ function paint(swapping = false) {
   }
 }
 
+/** A theme is picked once or twice a visit, so it can afford a beat that would
+    read as lag anywhere else. */
+function reveal(from: Element) {
+  if (!document.startViewTransition) return paint(true);
+  const box = from.getBoundingClientRect();
+  root.style.setProperty('--reveal-at', `${box.x + box.width / 2}px ${box.y + box.height / 2}px`);
+  document.startViewTransition(() => paint(true));
+}
+
 document.addEventListener('change', (event) => {
   const input = event.target as HTMLInputElement;
   if (input.name !== 'mode' && input.name !== 'theme') return;
   write(input.name, input.value);
-  paint(true);
+  // Arrow keys run through every option, and each step should land at once.
+  if (input.matches(':focus-visible')) paint(true);
+  else reveal(input.closest('label') ?? input);
 });
 
 // Only matters while the mode is System, but leaving the listener on is
