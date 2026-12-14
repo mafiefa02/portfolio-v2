@@ -311,6 +311,67 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
   }
 }
 
+/* The act dot only shows on the point being read, so the line stays one clean stroke. */
+.act-dot {
+  position: absolute;
+  inset: 0.45rem;
+  border-radius: 9999px;
+  border: 2px solid var(--primary);
+  background: var(--background);
+  scale: 0;
+  transition: scale 150ms var(--ease-out);
+}
+.act-point:focus-visible .act-dot,
+.act-point[data-on] .act-dot {
+  scale: 1;
+}
+.act-point:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 0;
+}
+
+/* Cards fade in with a short lift. Visibility, not display, so the fade-out runs. */
+.tip {
+  opacity: 0;
+  /* transform, not translate: Tailwind's centring classes already own translate. */
+  transform: translateY(4px);
+  visibility: hidden;
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out,
+    visibility 0s 150ms;
+}
+.tip[data-shown],
+.agent:hover:not([data-dismissed]) > .tip,
+.agent:focus:not([data-dismissed]) > .tip {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+}
+.agent:hover,
+.agent:focus {
+  background: var(--sidebar);
+  outline: none;
+}
+/* A strip over the gap above the card, so moving the pointer onto it keeps it open. */
+.agent > .tip::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem 0 100% 0;
+}
+.agent:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--foreground);
+}
+@media (prefers-reduced-motion: reduce) {
+  .act-dot,
+  .tip {
+    transition: none;
+  }
+}
+
 /* Two rules so neither the display utility nor [hidden] has to win on order. */
 .copy-email {
   display: grid;
