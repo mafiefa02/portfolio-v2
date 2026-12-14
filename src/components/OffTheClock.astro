@@ -1,11 +1,12 @@
 ---
-import Mousepad from './Mousepad.astro';
+import Valorant from './Valorant.astro';
 import TravelMap from './TravelMap.astro';
 import OrderSlip from './OrderSlip.astro';
 import { cities, islands, order, valorant } from '../data/off-the-clock';
 
 const head = 'flex flex-col gap-0.5 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-4';
 
+const fmt = new Intl.NumberFormat('en');
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 ---
 
@@ -15,10 +16,9 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
       <h3 class="font-semibold">
         Valorant <span class="font-normal text-muted-foreground">· {valorant.rank}</span>
       </h3>
-      <p class="text-sm text-muted-foreground">{valorant.map}</p>
+      <p class="text-sm text-muted-foreground">{fmt.format(valorant.matches)} ranked matches</p>
     </div>
-    <p class="text-pretty text-foreground/90">{valorant.agents}</p>
-    <Mousepad />
+    <Valorant />
   </article>
 
   {

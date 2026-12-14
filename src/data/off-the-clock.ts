@@ -1,29 +1,66 @@
-/** Valorant turns the view this many degrees per mouse count, at sens 1. */
-const DEG_PER_COUNT = 0.07;
-const CM_PER_INCH = 2.54;
+/** Starts at Diamond because no act so far ended lower. */
+export const ladder = [
+  'Diamond 1',
+  'Diamond 2',
+  'Diamond 3',
+  'Ascendant 1',
+  'Ascendant 2',
+  'Ascendant 3',
+  'Immortal 1',
+  'Immortal 2',
+  'Immortal 3',
+  'Radiant',
+] as const;
+// tracker.gg reports Episode 2's Immortal with no division, so it is its own value.
+export type Rank = (typeof ladder)[number] | 'Immortal';
 
-export const SENS = 0.3;
-export const DPI = 800;
-export const EDPI = SENS * DPI;
-
-export const CM_PER_360 = ((360 / (DEG_PER_COUNT * SENS)) * CM_PER_INCH) / DPI;
-
-/** Centimetres. The pad size is a guess, and the figure says so. */
-export const PAD = { w: 90, h: 40 };
-export const MOUSE = { w: 6.5, h: 11 };
-export const START_CM = 2;
-export const MAX_TRAVEL = PAD.w - MOUSE.w - START_CM * 2;
-/** How far past the mouse's own outline a grab still counts, in pad
-    centimetres. A fingertip covers far more of the pad than a cursor does. */
-export const GRAB_SLACK = { mouse: 4, touch: 6 };
-
-/** Valorant's horizontal field of view, so the dial's wedge matches the game. */
-export const FOV_DEG = 103;
-
+/** Snapshot of tracker.gg's competitive stats, copied by hand. */
 export const valorant = {
+  asOf: '14 December 2026',
   rank: 'Immortal 1',
-  map: 'Ascent main',
-  agents: 'Mostly Jett, Phoenix and Sova.',
+  peak: { rank: 'Immortal 3', act: 'E6A3' } satisfies { rank: Rank; act: string },
+  matches: 2115,
+  /** Oldest first. Acts that never got a rank are left out, so the x-axis skips them. */
+  acts: [
+    ['E1A1', 'Diamond 1'],
+    ['E1A2', 'Diamond 1'],
+    ['E1A3', 'Diamond 2'],
+    ['E2A1', 'Diamond 3'],
+    ['E2A2', 'Immortal'],
+    ['E2A3', 'Immortal'],
+    ['E3A1', 'Diamond 3'],
+    ['E3A2', 'Immortal 1'],
+    ['E3A3', 'Immortal 1'],
+    ['E4A1', 'Diamond 2'],
+    ['E4A2', 'Immortal 2'],
+    ['E4A3', 'Diamond 2'],
+    ['E5A1', 'Immortal 1'],
+    ['E5A2', 'Ascendant 2'],
+    ['E5A3', 'Ascendant 1'],
+    ['E6A1', 'Immortal 1'],
+    ['E6A2', 'Ascendant 3'],
+    ['E6A3', 'Immortal 1'],
+    ['E7A1', 'Ascendant 2'],
+    ['E7A2', 'Ascendant 3'],
+    ['E7A3', 'Immortal 2'],
+    ['E8A2', 'Ascendant 1'],
+    ['E9A3', 'Diamond 3'],
+    ['V25A2', 'Ascendant 1'],
+    ['V25A3', 'Ascendant 1'],
+    ['V26A2', 'Diamond 2'],
+    ['V26A3', 'Ascendant 3'],
+    ['V26A4', 'Ascendant 2'],
+    ['V26A5', 'Ascendant 1'],
+    ['V26A6', 'Immortal 1'],
+  ] satisfies [string, Rank][],
+  /** The top four, which happen to be one per role. */
+  agents: [
+    { name: 'Jett', role: 'Duelist', matches: 315, wins: 153 },
+    { name: 'Omen', role: 'Controller', matches: 288, wins: 153 },
+    { name: 'Sova', role: 'Initiator', matches: 221, wins: 112 },
+    { name: 'Killjoy', role: 'Sentinel', matches: 171, wins: 90 },
+  ],
+  agentsPlayed: 28,
 };
 
 /** Which side the label sits on, so close pairs don't collide. */
