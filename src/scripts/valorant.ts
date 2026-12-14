@@ -65,6 +65,8 @@ if (chart && card) {
     p.addEventListener('focus', () => show(p));
     p.addEventListener('blur', () => show(null));
   }
+  // This loads lazily, so a keyboard may already be on a point.
+  show(focused());
 }
 
 const agents = [...document.querySelectorAll<HTMLElement>('.agent')];
@@ -80,3 +82,4 @@ document.addEventListener('keydown', (e) => {
   for (const p of chart?.querySelectorAll('[data-on]') ?? []) p.removeAttribute('data-on');
   for (const a of agents) if (a.matches(':hover, :focus')) a.setAttribute('data-dismissed', '');
 });
+export {};

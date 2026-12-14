@@ -251,7 +251,20 @@ const rowSections = (
 
   // Behind a check so the first-load budget only pays for this one line.
   if ('modelContext' in document) import('../scripts/webmcp');
+
+  // The hover cards load as the chart nears the screen, so the first visit doesn't
+  // pay for them. Focus scrolls the chart in, so keyboards trigger it too.
+  const climb = document.querySelector('[data-climb]');
+  if (climb) {
+    new IntersectionObserver(
+      (entries, seen) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        seen.disconnect();
+        import('../scripts/valorant');
+      },
+      { rootMargin: '50%' },
+    ).observe(climb);
+  }
 </script>
 <script src="../scripts/copy-email.ts"></script>
-<script src="../scripts/valorant.ts"></script>
 <script src="../scripts/switch.ts"></script>

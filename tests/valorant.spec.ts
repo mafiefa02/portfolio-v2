@@ -78,6 +78,9 @@ test('a scroll that starts on the chart opens no card', async ({ browser }) => {
 
 test('an agent names its stats, shows them on focus, and Escape dismisses them', async ({ page }) => {
   await page.goto('/');
+  // Escape comes from the lazy script, which loads once the chart nears the screen.
+  await page.locator('[data-climb]').scrollIntoViewIfNeeded();
+  await page.waitForLoadState('networkidle');
   const jett = valorant.agents[0]!;
   const row = page.locator('.agent').first();
   await expect(row).toHaveAccessibleName(new RegExp(`${(jett.kills / jett.deaths).toFixed(2)} K/D`));
