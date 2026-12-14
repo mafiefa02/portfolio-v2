@@ -33,3 +33,18 @@ if (button && copyIcon && checkIcon && statusEl && email && navigator.clipboard)
     }, RESET_MS);
   });
 }
+const contactEmail = document.querySelector<HTMLElement>('.contact-email')!;
+
+// Not :target, which plays only the first time the hash changes and cannot
+// wait for a long smooth scroll to finish.
+document.querySelector('[href="#contact"]')!.addEventListener('click', () =>
+  addEventListener(
+    'scrollend',
+    () => {
+      delete contactEmail.dataset.land;
+      void contactEmail.offsetWidth;
+      contactEmail.dataset.land = '';
+    },
+    { once: true },
+  ),
+);

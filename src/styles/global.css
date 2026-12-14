@@ -16,8 +16,70 @@
   background-color: color-mix(in oklab, var(--primary) 25%, transparent);
 }
 
-:root[data-swapping] * {
+:root[data-swapping] *:not(.swatch) {
   transition: none !important;
+}
+
+/* The theme reveal draws its own circle, so the browser's cross-fade stays out of it. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* The screen's diagonal covers the page from any starting point. */
+::view-transition-new(root) {
+  animation: reveal 450ms var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+@keyframes reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-at));
+  }
+  to {
+    clip-path: circle(hypot(100vw, 100vh) at var(--reveal-at));
+  }
+}
+/* The overlay would swallow a quick second pick. */
+::view-transition {
+  pointer-events: none;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* The email's underline drops into place once the scroll lands, so the eye
+   finds where the click went. */
+.contact-email[data-land] {
+  animation: arrive 600ms var(--ease-out);
+}
+@keyframes arrive {
+  from {
+    text-underline-offset: 12px;
+    text-decoration-color: transparent;
+  }
+  40% {
+    text-decoration-color: currentColor;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-email[data-land] {
+    animation-name: arrive-calm;
+  }
+}
+@keyframes arrive-calm {
+  40% {
+    text-decoration-color: currentColor;
+  }
 }
 
 /* The radio covers its whole segment, so the hit target is the control, not a
@@ -42,11 +104,21 @@
 }
 .seg .swatch {
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent);
+  outline: 1.5px solid transparent;
+  transition:
+    outline-color var(--duration-fast) var(--ease-out),
+    outline-offset var(--duration-fast) var(--ease-out);
 }
+/* An outline, so the gap under it is the page itself and nothing tied to the
+   old colours is left to fade on a light/dark swap. */
 .seg:has(input:checked) .swatch {
-  box-shadow:
-    0 0 0 1.5px var(--background),
-    0 0 0 3px var(--accent-text);
+  outline-color: var(--accent-text);
+  outline-offset: 1.5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seg .swatch {
+    transition: outline-color var(--duration-fast) var(--ease-out);
+  }
 }
 
 /* Colours for drawn parts, so no SVG carries a colour of its own. */
@@ -72,10 +144,19 @@
   stroke: var(--input);
 }
 .map-dot {
+  translate: -50% -50%;
   background-color: var(--primary);
 }
 .map-dot-home {
   box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 20%, transparent);
+}
+.map-dot-home::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--primary);
+  opacity: 0;
 }
 
 .hero-pendulum {
@@ -240,6 +321,29 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
 :root[data-dragging] {
   cursor: grabbing;
   user-select: none;
+}
+
+/* A switched-to experiment fades in. No fade out: the old one just goes, so
+   a quick run through the tabs never waits on anything. */
+[data-switched] [data-exp] {
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    filter var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    filter: blur(2px);
+    transform: scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-switched] [data-exp] {
+    transition: opacity var(--duration-base) var(--ease-out);
+    @starting-style {
+      filter: none;
+      transform: none;
+    }
+  }
 }
 
 /* The experiments bench. Every caption gets the height of the tallest, so the
