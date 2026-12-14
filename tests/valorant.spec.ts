@@ -49,20 +49,39 @@ for (const width of [320, 390]) {
   });
 }
 
-test('keyboard focus on an act shows its card, Escape hides it', async ({ page }) => {
+test('the line is one tab stop, arrows walk the acts, Escape hides the card', async ({ page }) => {
   await page.goto('/');
-  await page.locator('[data-act-point]').first().focus();
-  await expect(card(page)).toBeVisible();
+  await expect(page.locator('[data-act-point][tabindex="0"]')).toHaveCount(1);
+  const last = valorant.acts.length - 1;
+  await page.locator('[data-act-point]').nth(last).focus();
+  await expect(card(page)).toContainText(`${valorant.acts[last]![2]} matches`);
+  await page.keyboard.press('ArrowLeft');
+  await expect(card(page)).toContainText(`${valorant.acts[last - 1]![2]} matches`);
+  await page.keyboard.press('Home');
+  await expect(card(page)).toContainText(`${valorant.acts[0]![2]} matches`);
   await page.keyboard.press('Escape');
   await expect(card(page)).toBeHidden();
 });
 
-test('an agent row describes its stats and shows them on focus', async ({ page }) => {
+test('a scroll that starts on the chart opens no card', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
+  await page.goto('/');
+  await page.locator('[data-climb]').scrollIntoViewIfNeeded();
+  const { x, y } = await pointAt(page, 10);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.synthesizeScrollGesture', { x: Math.round(x), y: Math.round(y), yDistance: -200, gestureSourceType: 'touch' });
+  await expect(card(page)).toBeHidden();
+  await page.close();
+});
+
+test('an agent names its stats, shows them on focus, and Escape dismisses them', async ({ page }) => {
   await page.goto('/');
   const jett = valorant.agents[0]!;
   const row = page.locator('.agent').first();
-  await expect(row).toHaveAccessibleDescription(new RegExp(`K/D\\s*${(jett.kills / jett.deaths).toFixed(2)}`));
+  await expect(row).toHaveAccessibleName(new RegExp(`${(jett.kills / jett.deaths).toFixed(2)} K/D`));
   await row.focus();
   await expect(row.locator('.tip')).toBeVisible();
   await expect(row.locator('.tip')).toContainText(jett.map.name);
+  await page.keyboard.press('Escape');
+  await expect(row.locator('.tip')).toBeHidden();
 });

@@ -28,8 +28,9 @@ const levels = acts.map(([, rank]) => level(rank));
 const lowest = ladder[Math.min(...levels)];
 const highest = ladder[Math.max(...levels)];
 const won = (wins: number, matches: number) => `${Math.round((wins / matches) * 100)}%`;
+const kd = (a: { kills: number; deaths: number }) => (a.kills / a.deaths).toFixed(2);
 const actName = (a: string) =>
-  a.replace(/^E(\d+)A(\d+)$/, 'Episode $1 Act $2').replace(/^V(\d+)A(\d+)$/, 'Season $1 Act $2');
+  a.replace(/^E(\d+)A(\d+)$/, 'Episode $1 Act $2').replace(/^V(\d+)A(\d+)$/, 'V$1 Act $2');
 ---
 
 <div class="flex max-w-[34rem] flex-col gap-10">
@@ -98,7 +99,7 @@ const actName = (a: string) =>
               data-matches={matches}
               aria-label={`${actName(act)}: ${rank}, ${matches} matches`}
               class="act-point pointer-events-none absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full"
-              data-peak={i === peakIndex ? '' : undefined}
+              tabindex={i === acts.length - 1 ? 0 : -1}
               style={`left:${pct(x(i), W)};top:${pct(y(rank), H)}`}
             >
               <span class="act-dot" />
@@ -134,33 +135,37 @@ const actName = (a: string) =>
     <ul class="flex flex-col gap-1">
       {
         agents.map((a) => (
-          <li
-            tabindex="0"
-            aria-describedby={`agent-${a.name}`}
-            class="agent group relative -mx-2 grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-lg px-2 py-1.5"
-          >
-            <span class="flex flex-col leading-tight">
-              <span class="font-semibold">{a.name}</span>
-              <span class="font-mono text-xs text-muted-foreground">{a.role}</span>
-            </span>
-            <span class="h-1.5 rounded-full bg-sidebar">
-              <span data-agent-bar class="block h-full rounded-full bg-primary" style={`width:${pct(a.matches, most)}`} />
-            </span>
-            <span class="text-end font-mono text-sm tabular-nums">
-              {a.matches}
-              <span class="text-muted-foreground"> · {won(a.wins, a.matches)} won</span>
-            </span>
-            <dl
-              id={`agent-${a.name}`}
-              class="tip pointer-events-none absolute top-full left-2 z-10 sm:left-24 mt-1 grid w-max max-w-[calc(100vw-3rem)] grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs tabular-nums shadow-sm"
+          <li>
+            <button
+              type="button"
+              class="agent relative -mx-2 grid w-[calc(100%+1rem)] grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-lg px-2 py-1.5 text-start"
             >
-              <dt class="text-muted-foreground">K/D</dt>
-              <dd>{(a.kills / a.deaths).toFixed(2)}</dd>
-              <dt class="text-muted-foreground">played</dt>
-              <dd>{a.hours} h</dd>
-              <dt class="text-muted-foreground">top map</dt>
-              <dd>{a.map.name}, {won(a.map.wins, a.map.matches)} won in {a.map.matches}</dd>
-            </dl>
+              <span class="flex flex-col leading-tight">
+                <span class="font-semibold">{a.name}</span>
+                <span class="font-mono text-xs text-muted-foreground">{a.role}</span>
+              </span>
+              <span class="h-1.5 rounded-full bg-sidebar">
+                <span data-agent-bar class="block h-full rounded-full bg-primary" style={`width:${pct(a.matches, most)}`} />
+              </span>
+              <span class="text-end font-mono text-sm tabular-nums">
+                {a.matches}
+                <span class="text-muted-foreground"> · {won(a.wins, a.matches)} won</span>
+              </span>
+              <span class="sr-only">
+                , {kd(a)} K/D, {a.hours} hours, top map {a.map.name} with {won(a.map.wins, a.map.matches)} won in {a.map.matches}
+              </span>
+              <span
+                aria-hidden="true"
+                class="tip absolute top-full left-2 z-10 mt-1 grid w-max max-w-[calc(100vw-3rem)] grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs tabular-nums shadow-sm sm:left-24"
+              >
+                <span class="text-muted-foreground">K/D</span>
+                <span>{kd(a)}</span>
+                <span class="text-muted-foreground">played</span>
+                <span>{a.hours} h</span>
+                <span class="text-muted-foreground">top map</span>
+                <span>{a.map.name}, {won(a.map.wins, a.map.matches)} won in {a.map.matches}</span>
+              </span>
+            </button>
           </li>
         ))
       }
