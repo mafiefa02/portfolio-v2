@@ -13,6 +13,8 @@ export type Job = {
   time: string;
   summary: string;
   highlights: Highlight[];
+  /** Agent-only: work worth knowing that the page leaves out to stay short. */
+  notes?: string[];
   stack: string[];
 };
 
@@ -57,16 +59,21 @@ export const seo = {
 
 export const jobs: Job[] = [
   {
-    role: 'Software Engineer',
-    org: 'Retail tech company, Indonesia',
+    role: 'Full-stack Engineer',
+    org: 'Payments company, Indonesia',
     time: 'Aug 2026 – now',
     summary:
-      'Full-stack across Go, Postgres, web and native mobile, on merchant onboarding, device logistics and field-sales tools.',
+      'A QRIS payments platform for merchants: onboarding, live transactions, payment devices and field sales. Go, Postgres, web and native mobile.',
     highlights: [
       {
-        text: 'Automated courier booking, from the cheapest rate to returns.',
+        text: 'Merchants see every incoming payment the moment it lands.',
         detail:
-          'Courier booking that compares courier rates and books the cheapest, with cancel, retry and return flows.',
+          'Full-stack features on the merchant app: account onboarding, QRIS/NMID access, real-time incoming-transaction monitoring, and store profile and settings.',
+      },
+      {
+        text: 'Automated courier booking for payment devices, from the cheapest rate to returns.',
+        detail:
+          'Courier booking that compares courier rates and books the cheapest, with cancel, retry and return flows. Part of wider work across merchant, service, SIM-card and monitoring data for QRIS soundbox deployments.',
       },
       {
         text: 'Traced slow pages to their root cause in the database and fixed them there.',
@@ -74,47 +81,81 @@ export const jobs: Job[] = [
           'A list page read 257k database blocks to show 10 rows. Paginating before reading the rows fixed it: 257k blocks down to the 10 rows on screen.',
       },
       {
-        text: 'Built monthly stock counts that end in a signed record.',
-        detail: 'Monthly stock count that works from a frozen snapshot of the stock and ends in a signed record.',
-      },
-      {
         metric: '0 jumps',
         text: 'Set quality bars that CI enforces, like pages that never jump while loading.',
         detail: 'Loading screens that never make the page jump (no layout shift), enforced by a check in CI.',
       },
     ],
+    notes: ['Monthly stock count that works from a frozen snapshot of the stock and ends in a signed record.'],
     stack: ['Go', 'Postgres', 'Next.js', 'Kotlin', 'SwiftUI', 'Kubernetes'],
   },
   {
-    role: 'Software Engineer',
-    org: 'Freelance on Upwork · 2 clients',
-    time: 'Feb 2026 – now',
-    summary:
-      'A home-inventory platform with native iOS and Android apps, and a reporting platform people query in plain English.',
+    role: 'Full-stack Engineer, part-time',
+    org: 'Home-inventory startup · Upwork',
+    time: 'Jun 2026 – now',
+    summary: 'A platform where households catalogue everything they own, on the web and native iOS and Android apps.',
     highlights: [
       {
-        text: 'Brought AI into the product: people ask in plain English and get answers from their own data, safely.',
+        text: 'Made sharing a household safe: invite people, and take access back when needed.',
         detail:
-          'An “Ask AI” tool that turns plain English into ClickHouse SQL, streams its tool calls to the user as it works, and applies row-level security so each user only sees the rows they may see.',
+          'Multi-member households: secure single-use invites, membership fan-out, revocation, and Firestore rules that isolate each household. Live household workflows over 13,000–14,000+ inventory rows.',
+      },
+      {
+        text: 'Made uploading a thousand photos at once just work.',
+        detail:
+          'Redesigned the upload pipeline for batches of 1,000–2,000 photos: resumable uploads, ingestion triggered by Cloud Storage, HEIC conversion, self-healing reconciliation, and completion tracked on the server.',
       },
       {
         metric: '~3000×',
         text: 'Reshaped how reports store data, so each one reads a sliver of what it did.',
         detail:
-          'Cut a report’s BigQuery scans from 15 GiB to 4.97 MB (about 3000× less data read) by moving it onto a clustered current-state table.',
+          'Replaced a ~36 GiB log-replay view with a typed, clustered current-state table synced from Firestore. Production parity held at 167,115 rows while BigQuery scans fell from ~15 GiB to 4.97 MB (about 3000× less data read).',
       },
       {
         metric: 'iOS + Android',
         text: 'Built native apps for both platforms and shipped them to Google Play.',
-        detail:
-          'Built the native iOS (SwiftUI) and Android (Jetpack Compose) apps for the home-inventory platform and shipped them to Google Play.',
-      },
-      {
-        text: 'Caught a rare timing bug by checking every possible order of events.',
-        detail: 'Found a race condition by model-checking every order of events: 2.4M states explored.',
+        detail: 'Built the native iOS (SwiftUI) and Android (Jetpack Compose) apps and shipped them to Google Play.',
       },
     ],
-    stack: ['Next.js', 'ClickHouse', 'BigQuery', 'Firebase', 'SwiftUI', 'Compose'],
+    notes: [
+      'AI review pipeline with immediate, sequenced and Vertex AI batch grading modes, queue-drain scheduling, retry limits, terminal failure handling, and admin run-now controls.',
+    ],
+    stack: ['Next.js', 'Firebase', 'BigQuery', 'Vertex AI', 'SwiftUI', 'Compose'],
+  },
+  {
+    role: 'Full-stack Engineer, part-time',
+    org: 'Campaign fundraising startup · Upwork',
+    time: 'Feb – Jun 2026',
+    summary:
+      'A fundraising CRM and call-time platform for US political campaigns. I wrote the designs for its reporting, AI chat and onboarding.',
+    highlights: [
+      {
+        text: 'Let campaign staff ask questions in plain English and get answers from their own data, safely.',
+        detail:
+          'Reporting GUI and “Ask AI” chat. Reports are built from insights that share a time range and filters. The chat uses the Vercel AI SDK with streaming tool calls (get_schema, create_insight, edit_insight, run SQL) to turn plain English into ClickHouse SQL, and AI-written SQL runs under the same per-organisation row policies as the manual SQL editor.',
+      },
+      {
+        text: 'Built the reporting backbone, so heavy reports never slow down the live dialer.',
+        detail:
+          'Wrote the reporting design doc, then built it: Postgres replicated to ClickHouse in real time with PeerDB change data capture; organisation isolation with ClickHouse row policies generated from one list of replicated tables, including parent and child organisations; a ClickHouse view migration system (views defined in code, a generated snapshot, locking); and analytics integration tests in GitHub Actions on Docker Compose.',
+      },
+      {
+        text: 'Designed and led automated customer onboarding, from invite to signed contract and payment.',
+        detail:
+          'Design doc and lead for automating onboarding back-office work: an Inngest workflow that provisions the Clerk organisation and invitations, single-use Stripe Checkout Sessions (chosen over Payment Links, which allowed duplicate subscriptions), a contract-signing page with versioned templates, the signed PDF stored privately and emailed, reminder and drip emails on days 1, 3, 7 and 12, and steps that are safe to re-run.',
+      },
+      {
+        text: 'Gave users control over exports: pick what to export, or just one saved list.',
+        detail:
+          'Selective export: an export modal, an ID filter in the Inngest export workflow, and a reusable record picker with infinite scroll, covered by integration and Playwright end-to-end tests.',
+      },
+    ],
+    notes: [
+      'Put the existing Twilio code behind a provider-agnostic telecom interface, so other phone providers can be added later.',
+      'Split large static contact lists into several lists, with a server-side check and integration tests.',
+      'Split large pull requests into reviewable pieces; design docs went through review with the tech lead and founder before becoming tickets.',
+    ],
+    stack: ['Next.js', 'Supabase', 'ClickHouse', 'Inngest', 'Clerk', 'Vercel AI SDK'],
   },
 ];
 
@@ -126,12 +167,12 @@ export const earlierRoles: Row[] = [
   },
   {
     name: 'Frontend Engineer (freelance)',
-    text: 'Bandung · Modular React and Vue, strict linting, faster renders',
+    text: 'Bandung · React and Vue; a modular codebase that cut feature build time by about 20%',
     time: 'Mar – Dec 2025',
   },
   {
     name: 'Frontend Engineer (contract)',
-    text: 'E-commerce startup · Real-time chat, checkout, scheduling',
+    text: 'E-commerce startup · Real-time buyer–seller chat, checkout, calendar-style scheduling',
     time: 'May – Sep 2024',
   },
 ];
