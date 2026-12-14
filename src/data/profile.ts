@@ -119,6 +119,7 @@ export const jobs: Job[] = [
     ],
     notes: [
       'AI review pipeline with immediate, sequenced and Vertex AI batch grading modes, queue-drain scheduling, retry limits, terminal failure handling, and admin run-now controls.',
+      'Found a race condition by model-checking every order of events: 2.4M states explored.',
     ],
     stack: ['Next.js', 'Firebase', 'BigQuery', 'Vertex AI', 'SwiftUI', 'Compose'],
   },
@@ -130,9 +131,9 @@ export const jobs: Job[] = [
       'A fundraising CRM and call-time platform for US political campaigns. I wrote the designs for its reporting, AI chat and onboarding.',
     highlights: [
       {
-        text: 'Let campaign staff ask questions in plain English and get answers from their own data, safely.',
+        text: 'Designed an AI chat that answers campaign staff from their own data, safely. The team built it from my design.',
         detail:
-          'Reporting GUI and “Ask AI” chat. Reports are built from insights that share a time range and filters. The chat uses the Vercel AI SDK with streaming tool calls (get_schema, create_insight, edit_insight, run SQL) to turn plain English into ClickHouse SQL, and AI-written SQL runs under the same per-organisation row policies as the manual SQL editor.',
+          'Designed the reporting GUI and “Ask AI” chat, then left before building it; the team went on to build it from this design with some changes. Design: reports built from insights that share a time range and filters; a chat on the Vercel AI SDK whose streaming tool calls (get_schema, create_insight, edit_insight, run SQL) turn plain English into ClickHouse SQL; AI-written SQL runs under the same per-organisation row policies as the manual SQL editor.',
       },
       {
         text: 'Built the reporting backbone, so heavy reports never slow down the live dialer.',
