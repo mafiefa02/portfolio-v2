@@ -16,7 +16,7 @@
   background-color: color-mix(in oklab, var(--primary) 25%, transparent);
 }
 
-:root[data-swapping] *:not(.swatch) {
+:root[data-swapping] * {
   transition: none !important;
 }
 
@@ -32,7 +32,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-new(root) {
-    animation: none;
+    animation: fade var(--duration-base) var(--ease-out);
   }
 }
 @keyframes reveal {
@@ -60,7 +60,7 @@ html {
 /* The email's underline drops into place once the scroll lands, so the eye
    finds where the click went. */
 .contact-email[data-land] {
-  animation: arrive 600ms var(--ease-out);
+  animation: arrive 400ms var(--ease-out);
 }
 @keyframes arrive {
   from {
@@ -103,21 +103,31 @@ html {
   outline-offset: 1px;
 }
 .seg .swatch {
+  position: relative;
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent);
-  outline: 1.5px solid transparent;
-  transition:
-    outline-color var(--duration-fast) var(--ease-out),
-    outline-offset var(--duration-fast) var(--ease-out);
 }
-/* An outline, so the gap under it is the page itself and nothing tied to the
-   old colours is left to fade on a light/dark swap. */
-.seg:has(input:checked) .swatch {
-  outline-color: var(--accent-text);
-  outline-offset: 1.5px;
+/* The ring is its own layer, so it can grow in on transform and opacity alone.
+   The gap under it is the page itself, so a light/dark swap leaves nothing
+   tied to the old colours. */
+.seg .swatch::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1.5px solid var(--accent-text);
+  border-radius: inherit;
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+.seg:has(input:checked) .swatch::after {
+  opacity: 1;
+  transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .seg .swatch {
-    transition: outline-color var(--duration-fast) var(--ease-out);
+  .seg .swatch::after {
+    transform: none;
   }
 }
 

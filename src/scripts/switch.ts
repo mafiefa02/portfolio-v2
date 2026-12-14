@@ -29,7 +29,8 @@ function chosen(name: 'mode' | 'theme', fallback: string) {
 
 function paint(swapping = false) {
   // A swap should land at once. Letting the links cross-fade over 150ms reads
-  // as lag, not polish. The swatch ring is spared: it is the one thing the
+  // as lag, not polish. The swatch ring still grows in: it is a ::after,
+  // which the `*` in that rule does not match, and it is the one thing the
   // visitor just touched. The first paint is left alone, so the hero still
   // plays its entrance.
   if (swapping) {

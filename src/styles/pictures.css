@@ -277,6 +277,12 @@
     transform: scale(2.2);
   }
 }
+@keyframes map-label {
+  from {
+    opacity: 0;
+    translate: 0 3px;
+  }
+}
 @container style(--seen: 0) {
   .map-figure :is(.map-dot, [data-city]),
   .slip .slip-line {
@@ -287,8 +293,9 @@
   .map-dot {
     animation: pic-pop 300ms var(--ease-out) calc(var(--i) * 40ms) both;
   }
+  /* `translate`, not `transform`: each label's own transform places it. */
   .map-figure [data-city] {
-    animation: pw-fade 200ms var(--ease-out) calc(var(--i) * 40ms + 120ms) both;
+    animation: map-label 200ms var(--ease-out) calc(var(--i) * 40ms + 120ms) both;
   }
   .map-dot-home::after {
     animation: map-ring 900ms var(--ease-out) 520ms;
