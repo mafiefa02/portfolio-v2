@@ -17,13 +17,13 @@ if (chart && card) {
     fields.act.textContent = act ?? '';
     fields.rank.textContent = rank ?? '';
     fields.matches.textContent = `${matches} matches`;
-    // Kept on screen: the last act sits at the chart's right edge, and on a phone
-    // the chart is narrower than the card is wide.
+    // Kept inside the section's column: the last act sits at the chart's right
+    // edge, and on a phone the chart is narrower than the card is wide.
     const box = chart.getBoundingClientRect();
+    const column = (chart.closest('figure') ?? chart).getBoundingClientRect();
     const half = card.offsetWidth / 2;
     const at = box.left + (parseFloat(point.style.left) / 100) * box.width;
-    const edge = 8;
-    const centre = Math.min(Math.max(at, edge + half), document.documentElement.clientWidth - edge - half);
+    const centre = Math.min(Math.max(at, column.left + half), column.right - half);
     card.style.left = `${centre - box.left}px`;
     card.style.top = `calc(${point.style.top} - 0.9rem)`;
   };

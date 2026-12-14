@@ -11,8 +11,10 @@ async function pointAt(page: Page, index: number) {
 
 async function cardOnScreen(page: Page) {
   return page.evaluate(() => {
-    const r = document.querySelector('[data-act-card]')!.getBoundingClientRect();
-    return r.left >= 0 && r.right <= document.documentElement.clientWidth;
+    const card = document.querySelector('[data-act-card]')!;
+    const r = card.getBoundingClientRect();
+    const column = card.closest('figure')!.getBoundingClientRect();
+    return r.left >= column.left - 0.5 && r.right <= column.right + 0.5;
   });
 }
 
@@ -33,7 +35,7 @@ test('hovering an act shows where it ended and how many matches it took', async 
 });
 
 for (const width of [320, 390]) {
-  test(`a tap picks the nearest act and the card stays on screen at ${width}px`, async ({ browser }) => {
+  test(`a tap picks the nearest act and the card stays inside the column at ${width}px`, async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width, height: 800 }, hasTouch: true });
     await page.goto('/');
     await page.locator('[data-climb]').scrollIntoViewIfNeeded();
@@ -85,3 +87,20 @@ test('an agent names its stats, shows them on focus, and Escape dismisses them',
   await page.keyboard.press('Escape');
   await expect(row.locator('.tip')).toBeHidden();
 });
+
+for (const width of [320, 390]) {
+  test(`agent cards stay inside the column at ${width}px`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    await page.goto('/');
+    for (const row of await page.locator('.agent').all()) {
+      await row.focus();
+      const inside = await row.evaluate((el) => {
+        const r = el.querySelector('.tip')!.getBoundingClientRect();
+        const column = el.closest('figure')!.getBoundingClientRect();
+        return r.left >= column.left - 0.5 && r.right <= column.right + 0.5;
+      });
+      expect(inside).toBe(true);
+    }
+    await page.close();
+  });
+}
