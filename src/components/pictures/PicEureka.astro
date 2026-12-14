@@ -1,0 +1,171 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import sitePosterWide from '../../assets/eureka/site-desktop-poster.webp';
+import sitePosterNarrow from '../../assets/eureka/site-phone-poster.webp';
+import sitePage from '../../assets/eureka/site-desktop-page.webp';
+import dashboardWide from '../../assets/eureka/dashboard-desktop.webp';
+import dashboardNarrow from '../../assets/eureka/dashboard-phone.webp';
+import timeline from '../../assets/eureka/timeline-phone.webp';
+import events from '../../assets/eureka/events-phone.webp';
+import mascots from '../../assets/eureka/mascots-phone.webp';
+
+// Matches Tailwind's `sm`, where the frame turns from a phone screen into a browser window.
+const wide = '(min-width: 40rem)';
+const formats = ['avif', 'webp'] as const;
+
+async function artDirected(narrow: ImageMetadata, wideSrc: ImageMetadata) {
+  const pick = (src: ImageMetadata) => Promise.all(formats.map((format) => getImage({ src, format })));
+  const [narrowSet, wideSet] = await Promise.all([pick(narrow), pick(wideSrc)]);
+  return {
+    sources: [
+      ...wideSet.map((img, i) => ({ media: wide, type: `image/${formats[i]}`, srcset: img.src })),
+      ...narrowSet.map((img, i) => ({ type: `image/${formats[i]}`, srcset: img.src })),
+    ],
+    fallback: narrowSet[1]!.src,
+  };
+}
+
+const poster = await artDirected(sitePosterNarrow, sitePosterWide);
+const dashboard = await artDirected(dashboardNarrow, dashboardWide);
+
+// Phones get one screen per section; wider screens scroll the whole page instead.
+const sections = [
+  { id: 'timeline', label: 'Timeline', src: timeline, alt: 'The olympiad timeline, round by round, each marked as finished' },
+  { id: 'events', label: 'Events', src: events, alt: 'The “Our events” section with the physics olympiad card' },
+  { id: 'mascots', label: 'Join us', src: mascots, alt: 'The cat mascots under a “Join us!” heading' },
+];
+const chip =
+  'seg press hit relative flex h-control cursor-pointer items-center rounded-md px-2 text-muted-foreground sm:px-2.5';
+---
+
+<figure class="pic-eureka flex flex-col gap-3" data-wide-at={wide}>
+  <div class="relative aspect-[3/4] overflow-clip rounded-lg border border-border sm:aspect-[16/10]">
+    <div
+      class="pe-pane pe-site absolute inset-0 sm:overflow-y-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      data-pane="site"
+      tabindex="0"
+      role="region"
+      aria-label="EUREKA! ITB 2024 site"
+    >
+      <div class="relative aspect-[3/4] sm:aspect-[16/10]">
+        <picture>
+          {poster.sources.map((s) => <source {...s} />)}
+          <img
+            class="size-full object-cover"
+            src={poster.fallback}
+            alt="The EUREKA! ITB home page: glowing waves around the title, “The Physics Multiverse”, over photos from past events"
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+        <video
+          class="pe-clip absolute inset-0 size-full object-cover"
+          data-wide="/eureka/site-desktop.mp4"
+          data-narrow="/eureka/site-phone.mp4"
+          muted
+          playsinline
+          preload="none"
+          aria-hidden="true"
+        ></video>
+      </div>
+      <Picture
+        class="hidden w-full sm:block"
+        src={sitePage}
+        formats={[...formats]}
+        fallbackFormat="webp"
+        alt="The rest of the home page: the timeline for both contests, the two event cards, media partners, and the mascots"
+        loading="lazy"
+      />
+    </div>
+    {
+      sections.map((s) => (
+        <Picture
+          class="pe-pane absolute inset-0 size-full object-cover object-top sm:hidden"
+          data-pane={s.id}
+          src={s.src}
+          formats={[...formats]}
+          fallbackFormat="webp"
+          alt={s.alt}
+          loading="lazy"
+        />
+      ))
+    }
+    <picture class="pe-pane absolute inset-0" data-pane="dashboard">
+      {dashboard.sources.map((s) => <source {...s} />)}
+      <img
+        class="size-full object-cover object-top"
+        src={dashboard.fallback}
+        alt="The dashboard sign-in page beside photos from past events"
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  </div>
+  <div class="flex items-center justify-between gap-3">
+    <fieldset class="-ms-2 flex min-w-0 flex-wrap items-center text-control">
+      <legend class="sr-only">Page</legend>
+      <label class={chip}>
+        <input type="radio" name="pe-page" value="site" checked class="seg-input" aria-label="Site" />Site
+      </label>
+      {
+        sections.map((s) => (
+          <label class={`${chip} sm:hidden`}>
+            <input type="radio" name="pe-page" value={s.id} class="seg-input" aria-label={s.label} />
+            {s.label}
+          </label>
+        ))
+      }
+      <label class={chip}>
+        <input type="radio" name="pe-page" value="dashboard" class="seg-input" aria-label="Dashboard" />Dashboard
+      </label>
+    </fieldset>
+    <span class="pe-hint hidden shrink-0 font-mono text-xs text-muted-foreground sm:inline" aria-hidden="true">Scroll inside ↓</span>
+  </div>
+</figure>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const figure of document.querySelectorAll<HTMLElement>('.pic-eureka')) {
+    const clip = figure.querySelector<HTMLVideoElement>('.pe-clip')!;
+    const pane = figure.querySelector<HTMLElement>('[data-pane="site"]')!;
+    const site = figure.querySelector<HTMLInputElement>('input[value="site"]')!;
+    const dashboard = figure.querySelector<HTMLInputElement>('input[value="dashboard"]')!;
+    const wide = matchMedia(figure.dataset.wideAt!);
+    let inView = false;
+
+    // Plays from the start each time the site comes into view, like the other
+    // pictures. Under five seconds, so it needs no pause button.
+    const replay = () => {
+      if (!inView || !site.checked || still.matches) return clip.pause();
+      const src = wide.matches ? clip.dataset.wide! : clip.dataset.narrow!;
+      if (clip.getAttribute('src') !== src) {
+        delete clip.dataset.playing;
+        clip.src = src;
+      }
+      clip.currentTime = 0;
+      clip.play().catch(() => {});
+    };
+    const fit = () => {
+      // Only the wide window scrolls, so only there is the pane worth a Tab stop.
+      pane.tabIndex = wide.matches ? 0 : -1;
+      // The phone-only sections have no pane in the wide window.
+      if (wide.matches && !dashboard.checked) site.checked = true;
+    };
+
+    fit();
+    wide.addEventListener('change', () => {
+      fit();
+      replay();
+    });
+    figure.addEventListener('change', replay);
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = !!entry?.isIntersecting;
+        replay();
+      },
+      { threshold: 0.4 },
+    ).observe(figure);
+    clip.addEventListener('playing', () => (clip.dataset.playing = ''));
+  }
+</script>

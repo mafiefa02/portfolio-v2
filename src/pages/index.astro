@@ -7,6 +7,7 @@ import Experiments from '../components/Experiments.astro';
 import PicDesign from '../components/pictures/PicDesign.astro';
 import PicWordle from '../components/pictures/PicWordle.astro';
 import PicAgents from '../components/pictures/PicAgents.astro';
+import PicEureka from '../components/pictures/PicEureka.astro';
 import { now } from '../data/off-the-clock';
 import { awards, earlier, earlierRoles, education, jobs, profile, projects } from '../data/profile';
 import type { Row } from '../data/profile';
@@ -18,6 +19,7 @@ const pictures: Partial<Record<string, typeof PicDesign>> = {
   'Design system': PicDesign,
   WordleX: PicWordle,
   'Agent workbench': PicAgents,
+  'EUREKA! ITB 2024': PicEureka,
 };
 const designSystem = projects.find((project) => project.name === 'Design system')!.link!;
 const rowSections = (
@@ -145,6 +147,18 @@ const rowSections = (
                     {project.metric && <span class="font-semibold text-foreground">{project.metric}</span>}
                     {project.metric && project.stack.length > 0 && ' · '}
                     {project.stack.join(' · ')}
+                  </p>
+                )}
+                {project.links && (
+                  <p class="-ms-2 flex flex-wrap text-sm">
+                    {project.links.map((link) => (
+                      <a href={link.href} class="px-2 py-1.5">
+                        <span class="ink-link">{link.label}</span>
+                        <span aria-hidden="true" class="ms-0.5 text-accent-text">
+                          ↗
+                        </span>
+                      </a>
+                    ))}
                   </p>
                 )}
                 {Picture && <div class="mt-3"><Picture /></div>}
