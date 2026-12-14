@@ -37,7 +37,9 @@ const contactEmail = document.querySelector<HTMLElement>('.contact-email')!;
 
 // Not :target, which plays only the first time the hash changes and cannot
 // wait for a long smooth scroll to finish.
-document.querySelector('[href="#contact"]')!.addEventListener('click', () =>
+document.querySelector('[href="#contact"]')!.addEventListener('click', () => {
+  // Click listeners run before the link's own jump, so that jump is smooth.
+  document.documentElement.dataset.smooth = '';
   addEventListener(
     'scrollend',
     () => {
@@ -46,5 +48,5 @@ document.querySelector('[href="#contact"]')!.addEventListener('click', () =>
       contactEmail.dataset.land = '';
     },
     { once: true },
-  ),
-);
+  );
+});

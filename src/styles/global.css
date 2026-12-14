@@ -48,11 +48,14 @@
   pointer-events: none;
 }
 
-html {
+/* Smooth only once the contact link is clicked. On a page load straight to
+   #contact, Chrome smooth-scrolled from the top, and when the page's height
+   settled mid-scroll it could stop past the end, on a blank screen. */
+html[data-smooth] {
   scroll-behavior: smooth;
 }
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html[data-smooth] {
     scroll-behavior: auto;
   }
 }
