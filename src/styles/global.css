@@ -435,3 +435,35 @@ g:has(> .ball-handle:focus-visible) > .cradle-ball {
 .cradle-label[data-lit='true'] {
   fill: var(--primary);
 }
+
+/* Loading skeleton. It waits 300ms before showing, so a fast load never
+   flashes it; until then the page is simply hidden. The hero's entrance is
+   held, so it plays when the page is revealed instead of behind the cover. */
+.skeleton {
+  display: none;
+}
+html[data-loading] .skeleton {
+  display: block;
+  animation: fade var(--duration-base) var(--ease-out) 300ms both;
+}
+html[data-loading] .page {
+  visibility: hidden;
+}
+html[data-loading] .rise {
+  animation-play-state: paused;
+}
+.bone {
+  border-radius: var(--radius-md, 0.375rem);
+  background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  animation: bone 1.4s ease-in-out infinite alternate;
+}
+@keyframes bone {
+  to {
+    background-color: color-mix(in oklab, var(--foreground) 16%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
+}

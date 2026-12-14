@@ -4,6 +4,7 @@ import Rows from '../components/Rows.astro';
 import OffTheClock from '../components/OffTheClock.astro';
 import ThemeSwitch from '../components/ThemeSwitch.astro';
 import Experiments from '../components/Experiments.astro';
+import Loading from '../components/Loading.astro';
 import PicDesign from '../components/pictures/PicDesign.astro';
 import PicWordle from '../components/pictures/PicWordle.astro';
 import PicAgents from '../components/pictures/PicAgents.astro';
@@ -32,7 +33,8 @@ const rowSections = (
 ---
 
 <Base>
-  <div>
+  <Loading />
+  <div class="page">
     <div class="graph-paper border-b border-border pb-12">
       <header
         class="mx-auto max-w-3xl px-5 pt-10 pb-2 md:pt-16"

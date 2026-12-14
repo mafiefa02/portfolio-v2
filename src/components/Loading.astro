@@ -1,0 +1,59 @@
+---
+import { profile } from '../data/profile';
+
+const sectionGrid = 'mt-20 grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[9rem_minmax(0,1fr)]';
+---
+
+{/* Runs before the page below is parsed, so the page never paints unhidden.
+    A hash link skips it: the browser scrolls to the target while the page is
+    hidden, and a skeleton of the top would sit over the wrong spot. The 3s cap
+    means a font that never arrives can't trap the page. */}
+<script is:inline>
+  if (!location.hash) {
+    const d = document.documentElement;
+    d.dataset.loading = '';
+    const ready = document.fonts.load('1em "Plus Jakarta Sans Variable"');
+    const cap = new Promise((resolve) => setTimeout(resolve, 3000));
+    Promise.race([ready, cap]).then(() => delete d.dataset.loading, () => delete d.dataset.loading);
+  }
+</script>
+
+<div class="skeleton fixed inset-0 z-10 overflow-hidden bg-background" aria-hidden="true">
+  <div class="graph-paper border-b border-border pb-12">
+    <div class="mx-auto flex max-w-3xl flex-col gap-4 px-5 pt-10 pb-2 md:pt-16">
+      <div class="bone h-7 w-[26rem] max-w-full"></div>
+      <p class="text-base text-muted-foreground">
+        <span class="font-medium text-foreground">{profile.name}</span> · {profile.subline}
+      </p>
+      <div class="flex flex-col gap-2">
+        <div class="bone h-9 w-full"></div>
+        <div class="bone h-9 w-2/3"></div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <div class="bone h-5 w-full"></div>
+        <div class="bone h-5 w-11/12"></div>
+        <div class="bone h-5 w-3/5"></div>
+      </div>
+      <div class="mt-2 flex gap-3">
+        <div class="bone h-control-lg w-32"></div>
+        <div class="bone h-control-lg w-20"></div>
+        <div class="bone h-control-lg w-20"></div>
+      </div>
+    </div>
+  </div>
+  <div class="mx-auto max-w-3xl px-5">
+    {
+      ['Experiments', 'Work', 'Projects'].map((name) => (
+        <div class={sectionGrid}>
+          <p class="text-xl">{name}</p>
+          <div class="flex flex-col gap-3">
+            <div class="bone h-6 w-1/2" />
+            <div class="bone h-5 w-full" />
+            <div class="bone h-5 w-5/6" />
+            <div class="bone mt-2 h-40 w-full" />
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</div>

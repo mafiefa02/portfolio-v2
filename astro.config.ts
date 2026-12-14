@@ -6,9 +6,7 @@ import { SITE } from './src/data/site.ts';
 export default defineConfig({
   site: SITE,
   output: 'static',
-  redirects: { '/contact': '/#contact' },
-  // Allowlist: the home page is the only thing worth crawling. The /contact
-  // redirect stub Astro emits is not.
+  // Allowlist: the home page is the only page worth crawling.
   integrations: [sitemap({ filter: (page) => page === `${SITE}/` })],
   vite: { plugins: [tailwindcss()] },
 });

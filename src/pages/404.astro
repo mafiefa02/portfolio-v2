@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found · Afief Abdurrahman" description="This page doesn't exist." noindex>
+  <main class="graph-paper relative grid min-h-dvh place-items-center overflow-hidden px-5">
+    <svg
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 w-full md:h-full"
+      aria-hidden="true"
+      preserveAspectRatio="none"
+      viewBox="0 0 100 100"
+    >
+      <path
+        d="M6 92 Q 60 70 106 40"
+        fill="none"
+        class="s-accent"
+        stroke-width="1.5"
+        stroke-dasharray="6 6"
+        vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <span aria-hidden="true" class="map-dot map-dot-home absolute top-[96%] left-[6%] md:top-[92%] size-3 rounded-full"></span>
+    <div class="relative flex max-w-md flex-col items-start gap-4">
+      <p class="rise font-mono text-sm text-muted-foreground [overflow-wrap:anywhere]" style="--i: 0">
+        404<span data-path></span>
+      </p>
+      <h1 class="rise text-4xl text-balance md:text-5xl" style="--i: 1">Off the grid.</h1>
+      <p class="rise text-lg text-pretty text-muted-foreground" style="--i: 2">
+        This page flew out of bounds. The rest of the site is still here.
+      </p>
+      <a
+        href="/"
+        class="rise press hit mt-2 inline-flex h-control-lg items-center rounded-md bg-primary px-control-pad text-control font-medium text-primary-foreground hover:bg-primary-hover"
+        style="--i: 3"
+      >
+        Back home
+      </a>
+    </div>
+  </main>
+</Base>
+
+<script>
+  const path = document.querySelector('[data-path]');
+  if (path) path.textContent = ` · ${location.pathname}`;
+</script>

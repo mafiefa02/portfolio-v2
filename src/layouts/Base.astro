@@ -9,9 +9,10 @@ import { seo } from '../data/profile';
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 
-const { title = seo.title, description = seo.description } = Astro.props;
+const { title = seo.title, description = seo.description, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
@@ -27,7 +28,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content={seo.themeColor} />
     {/* WebMCP is still a Chrome origin trial. This token expires 30 Mar 2027; renew it at developer.chrome.com/origintrials. */}
