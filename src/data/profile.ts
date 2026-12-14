@@ -60,25 +60,26 @@ export const jobs: Job[] = [
     role: 'Software Engineer',
     org: 'Retail tech company, Indonesia',
     time: 'Aug 2026 – now',
-    summary: 'Full-stack work on merchant onboarding, device logistics and field-sales tools.',
+    summary:
+      'Full-stack across Go, Postgres, web and native mobile, on merchant onboarding, device logistics and field-sales tools.',
     highlights: [
       {
-        text: 'Built courier booking that picks the cheapest rate and handles cancels, retries and returns.',
+        text: 'Automated courier booking, from the cheapest rate to returns.',
         detail:
           'Courier booking that compares courier rates and books the cheapest, with cancel, retry and return flows.',
       },
       {
-        text: 'Made a slow list page load straight away.',
+        text: 'Traced slow pages to their root cause in the database and fixed them there.',
         detail:
           'A list page read 257k database blocks to show 10 rows. Paginating before reading the rows fixed it: 257k blocks down to the 10 rows on screen.',
       },
       {
-        text: 'Built the monthly stock count, from snapshot to signed record.',
+        text: 'Built monthly stock counts that end in a signed record.',
         detail: 'Monthly stock count that works from a frozen snapshot of the stock and ends in a signed record.',
       },
       {
         metric: '0 jumps',
-        text: 'Pages stay still while they load, checked in CI.',
+        text: 'Set quality bars that CI enforces, like pages that never jump while loading.',
         detail: 'Loading screens that never make the page jump (no layout shift), enforced by a check in CI.',
       },
     ],
@@ -92,23 +93,24 @@ export const jobs: Job[] = [
       'A home-inventory platform with native iOS and Android apps, and a reporting platform people query in plain English.',
     highlights: [
       {
-        metric: '~3000×',
-        text: 'Made a key report read far less data.',
-        detail:
-          'Cut a report’s BigQuery scans from 15 GiB to 4.97 MB (about 3000× less data read) by moving it onto a clustered current-state table.',
-      },
-      {
-        text: 'Built “Ask AI”, which answers plain-English questions from the client’s own data.',
+        text: 'Brought AI into the product: people ask in plain English and get answers from their own data, safely.',
         detail:
           'An “Ask AI” tool that turns plain English into ClickHouse SQL, streams its tool calls to the user as it works, and applies row-level security so each user only sees the rows they may see.',
       },
       {
-        metric: 'iOS + Android',
-        text: 'Built both native apps and shipped them to Google Play.',
-        detail: 'Built the native iOS (SwiftUI) and Android (Jetpack Compose) apps for the home-inventory platform and shipped them to Google Play.',
+        metric: '~3000×',
+        text: 'Reshaped how reports store data, so each one reads a sliver of what it did.',
+        detail:
+          'Cut a report’s BigQuery scans from 15 GiB to 4.97 MB (about 3000× less data read) by moving it onto a clustered current-state table.',
       },
       {
-        text: 'Found a race condition that only shows up in a rare order of events.',
+        metric: 'iOS + Android',
+        text: 'Built native apps for both platforms and shipped them to Google Play.',
+        detail:
+          'Built the native iOS (SwiftUI) and Android (Jetpack Compose) apps for the home-inventory platform and shipped them to Google Play.',
+      },
+      {
+        text: 'Caught a rare timing bug by checking every possible order of events.',
         detail: 'Found a race condition by model-checking every order of events: 2.4M states explored.',
       },
     ],
@@ -139,7 +141,7 @@ export const projects: Project[] = [
     name: 'Design system',
     kind: 'Open source · this site uses it',
     time: '2026',
-    text: 'My design rules in one package, so every app and AI agent builds the same way.',
+    text: 'A design system for web, iOS and Android that my AI agents follow too.',
     detail:
       'My taste written down once, so every app and every AI agent builds the same way: design tokens, rules with the reason for each, and a lint that catches drift. One source for web, SwiftUI and Compose, published on npm as @afiefabd/design. This site uses it.',
     metric: '48 rules',
@@ -151,7 +153,7 @@ export const projects: Project[] = [
     name: 'MBS Samarinda',
     kind: 'Client · school group',
     time: '2026',
-    text: 'Sites for three schools and online admissions, from sign-up to payment.',
+    text: 'Websites and online admissions for a group of three schools.',
     detail:
       'Sites for three schools in one school group, a CMS, and online admissions where families register, upload documents and pay.',
     metric: '127 merged PRs',
@@ -174,7 +176,7 @@ export const projects: Project[] = [
     name: 'Agent workbench',
     kind: 'Tooling',
     time: '2026',
-    text: 'Runs my AI agents in parallel, with shared rules and a live load page.',
+    text: 'My own setup for running many AI agents at once without them colliding.',
     detail:
       'A machine that runs my AI agents in parallel: shared rules every agent follows, task claims so two agents never take the same step, and a live page showing the machine’s load. About 3,000 agent threads so far.',
     metric: '~3,000 agent threads',
@@ -195,7 +197,7 @@ export const projects: Project[] = [
     name: 'EUREKA! ITB 2024',
     kind: 'National physics olympiad',
     time: '2024',
-    text: 'Site and dashboard for a national olympiad, from registration to scoring. Led three developers.',
+    text: 'Led a team of three to build the site and dashboard for a national physics olympiad.',
     detail:
       'Public site and internal dashboard for a national physics olympiad: registration, verification, announcements and scoring. I led a team of three developers. The site had 10,000+ visitors.',
     metric: '10,000+ visitors',
