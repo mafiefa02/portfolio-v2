@@ -3,7 +3,9 @@ import { SITE } from './site';
 
 export type Link = { label: string; href: string };
 
-export type Highlight = { text: string; metric?: string };
+/** `text` is the one-line summary the page shows. `detail` is the full record
+    agents read through get_experience, so it keeps the specifics the page drops. */
+export type Highlight = { text: string; detail: string; metric?: string };
 
 export type Job = {
   role: string;
@@ -21,6 +23,7 @@ export type Project = {
   kind: string;
   time: string;
   text: string;
+  detail: string;
   metric?: string;
   stack: string[];
   link?: string;
@@ -59,13 +62,25 @@ export const jobs: Job[] = [
     time: 'Aug 2026 – now',
     summary: 'Full-stack work on merchant onboarding, device logistics and field-sales tools.',
     highlights: [
-      { text: 'Courier booking that picks the cheapest rate, with cancel, retry and returns' },
       {
-        metric: '257k → 10',
-        text: 'A list page read 257k database blocks to show 10 rows. Paginating first fixed it.',
+        text: 'Built courier booking that picks the cheapest rate and handles cancels, retries and returns.',
+        detail:
+          'Courier booking that compares courier rates and books the cheapest, with cancel, retry and return flows.',
       },
-      { text: 'Monthly stock count with a frozen snapshot and a signed record' },
-      { metric: '0 jumps', text: 'Loading screens that never make the page jump, checked in CI' },
+      {
+        text: 'Made a slow list page load straight away.',
+        detail:
+          'A list page read 257k database blocks to show 10 rows. Paginating before reading the rows fixed it: 257k blocks down to the 10 rows on screen.',
+      },
+      {
+        text: 'Built the monthly stock count, from snapshot to signed record.',
+        detail: 'Monthly stock count that works from a frozen snapshot of the stock and ends in a signed record.',
+      },
+      {
+        metric: '0 jumps',
+        text: 'Pages stay still while they load, checked in CI.',
+        detail: 'Loading screens that never make the page jump (no layout shift), enforced by a check in CI.',
+      },
     ],
     stack: ['Go', 'Postgres', 'Next.js', 'Kotlin', 'SwiftUI', 'Kubernetes'],
   },
@@ -78,15 +93,23 @@ export const jobs: Job[] = [
     highlights: [
       {
         metric: '~3000×',
-        text: 'Cut a report’s BigQuery scans from 15 GiB to 4.97 MB with a clustered current-state table',
+        text: 'Made a key report read far less data.',
+        detail:
+          'Cut a report’s BigQuery scans from 15 GiB to 4.97 MB (about 3000× less data read) by moving it onto a clustered current-state table.',
       },
       {
-        text: 'An “Ask AI” tool that turns plain English into ClickHouse SQL, with streaming tool calls and row-level security',
+        text: 'Built “Ask AI”, which answers plain-English questions from the client’s own data.',
+        detail:
+          'An “Ask AI” tool that turns plain English into ClickHouse SQL, streams its tool calls to the user as it works, and applies row-level security so each user only sees the rows they may see.',
       },
-      { metric: 'iOS + Android', text: 'Built both native apps and shipped them to Google Play' },
       {
-        metric: '2.4M states',
-        text: 'Found a race condition by model-checking every order of events',
+        metric: 'iOS + Android',
+        text: 'Built both native apps and shipped them to Google Play.',
+        detail: 'Built the native iOS (SwiftUI) and Android (Jetpack Compose) apps for the home-inventory platform and shipped them to Google Play.',
+      },
+      {
+        text: 'Found a race condition that only shows up in a rare order of events.',
+        detail: 'Found a race condition by model-checking every order of events: 2.4M states explored.',
       },
     ],
     stack: ['Next.js', 'ClickHouse', 'BigQuery', 'Firebase', 'SwiftUI', 'Compose'],
@@ -116,7 +139,9 @@ export const projects: Project[] = [
     name: 'Design system',
     kind: 'Open source · this site uses it',
     time: '2026',
-    text: 'My taste written down once, so every app and every AI agent builds the same way: tokens, rules with reasons, and a lint that catches drift.',
+    text: 'My design rules in one package, so every app and AI agent builds the same way.',
+    detail:
+      'My taste written down once, so every app and every AI agent builds the same way: design tokens, rules with the reason for each, and a lint that catches drift. One source for web, SwiftUI and Compose, published on npm as @afiefabd/design. This site uses it.',
     metric: '48 rules',
     stack: ['Web, SwiftUI, Compose', 'npm @afiefabd/design'],
     link: 'https://design.afiefabd.com',
@@ -126,7 +151,9 @@ export const projects: Project[] = [
     name: 'MBS Samarinda',
     kind: 'Client · school group',
     time: '2026',
-    text: 'Sites for three schools, a CMS, and online admissions where families register, upload documents and pay.',
+    text: 'Sites for three schools and online admissions, from sign-up to payment.',
+    detail:
+      'Sites for three schools in one school group, a CMS, and online admissions where families register, upload documents and pay.',
     metric: '127 merged PRs',
     stack: ['Next.js', 'Strapi', 'Better Auth', 'Drizzle', 'Docker'],
     link: 'https://github.com/mbs-samarinda/mbs',
@@ -136,7 +163,8 @@ export const projects: Project[] = [
     name: 'WordleX',
     kind: 'Side project',
     time: '2026',
-    text: 'A daily word game in English, Indonesian, Sundanese and Javanese.',
+    text: 'A daily word game in English and three languages of Indonesia.',
+    detail: 'A daily word game in English, Indonesian, Sundanese and Javanese.',
     metric: '4 languages',
     stack: ['TanStack Start', 'Fastify', 'Supabase'],
     link: 'https://wordlex.afiefabd.com',
@@ -146,7 +174,9 @@ export const projects: Project[] = [
     name: 'Agent workbench',
     kind: 'Tooling',
     time: '2026',
-    text: 'A machine that runs my AI agents in parallel, with rules, task claims and a live load page.',
+    text: 'Runs my AI agents in parallel, with shared rules and a live load page.',
+    detail:
+      'A machine that runs my AI agents in parallel: shared rules every agent follows, task claims so two agents never take the same step, and a live page showing the machine’s load. About 3,000 agent threads so far.',
     metric: '~3,000 agent threads',
     stack: ['Go', 'Claude Code', 'Tailscale'],
     status: 'live',
@@ -155,7 +185,8 @@ export const projects: Project[] = [
     name: 'Genta',
     kind: 'Side project',
     time: '2025 – now',
-    text: 'A desktop app that rings school bells on schedule, with presets, custom audio and auto-updates.',
+    text: 'A desktop app that rings school bells on schedule.',
+    detail: 'A desktop app that rings school bells on schedule, with schedule presets, custom bell audio and auto-updates.',
     stack: ['Tauri', 'Rust', 'SQLite'],
     link: 'https://github.com/mafiefa02/genta',
     status: 'live',
@@ -164,7 +195,9 @@ export const projects: Project[] = [
     name: 'EUREKA! ITB 2024',
     kind: 'National physics olympiad',
     time: '2024',
-    text: 'Public site and internal dashboard for registration, verification, announcements and scoring. I led three developers.',
+    text: 'Site and dashboard for a national olympiad, from registration to scoring. Led three developers.',
+    detail:
+      'Public site and internal dashboard for a national physics olympiad: registration, verification, announcements and scoring. I led a team of three developers. The site had 10,000+ visitors.',
     metric: '10,000+ visitors',
     stack: ['Next.js', 'Postgres', 'Drizzle'],
     link: 'https://eurekaitb.com',
@@ -174,7 +207,8 @@ export const projects: Project[] = [
     name: 'atur-kelas',
     kind: 'Side project',
     time: '2025',
-    text: 'Builds clash-free weekly timetables for Indonesian schools.',
+    text: 'Builds clash-free weekly timetables for schools.',
+    detail: 'Builds clash-free weekly timetables for Indonesian schools. Retired.',
     stack: ['TanStack Start', 'Drizzle'],
     link: 'https://github.com/mafiefa02/atur-kelas',
     status: 'past',
