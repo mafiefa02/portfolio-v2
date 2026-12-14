@@ -1,0 +1,126 @@
+---
+import { ladder, valorant, type Rank } from '../data/off-the-clock';
+
+const { acts, agents, peak } = valorant;
+
+const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
+const W = 100;
+const H = 40;
+const PAD_Y = 3;
+const step = (H - PAD_Y * 2) / (ladder.length - 1);
+const level = (rank: Rank) => ladder.indexOf(rank === 'Immortal' ? 'Immortal 1' : rank);
+const x = (i: number) => (i / (acts.length - 1)) * W;
+const y = (rank: Rank) => H - PAD_Y - level(rank) * step;
+
+const path = acts.map(([, rank], i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)} ${y(rank).toFixed(2)}`).join('');
+
+const peakIndex = acts.findIndex(([act]) => act === peak.act);
+const peakEnd = acts[peakIndex]?.[1] ?? peak.rank;
+const groups = ['Diamond', 'Ascendant', 'Immortal', 'Radiant'].map((name) => ({
+  name,
+  top: (y(ladder.find((r) => r.startsWith(name))!) / H) * 100,
+}));
+
+const most = Math.max(...agents.map((a) => a.matches));
+const actName = (a: string) => a.replace(/^E(\d+)A(\d+)$/, 'Episode $1 Act $2');
+---
+
+<div class="flex max-w-[34rem] flex-col gap-10">
+  <figure class="flex flex-col gap-3">
+    <div class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
+      <div class="relative w-20 whitespace-nowrap font-mono text-xs text-muted-foreground" aria-hidden="true">
+        {
+          groups.map((g) => (
+            <span class="absolute left-0 -translate-y-1/2 leading-none" style={`top:${g.top.toFixed(2)}%`}>
+              {g.name}
+            </span>
+          ))
+        }
+      </div>
+      <div class="relative">
+        <svg
+          data-climb
+          viewBox={`0 0 ${W} ${H}`}
+          preserveAspectRatio="none"
+          class="h-40 w-full overflow-visible sm:h-48"
+          role="img"
+          aria-label={`Rank at the end of each of ${acts.length} acts, between Diamond and Immortal. Peak ${peak.rank} in ${actName(peak.act)}. Now ${valorant.rank}.`}
+        >
+          {
+            ladder.map((r) => (
+              <line
+                x1="0"
+                x2={W}
+                y1={y(r)}
+                y2={y(r)}
+                class="s-draw"
+                stroke-width={r.endsWith(' 1') || r === 'Radiant' ? 1 : 0.5}
+                stroke-dasharray={r === 'Radiant' ? '3 3' : undefined}
+                stroke-opacity={r.endsWith(' 1') || r === 'Radiant' ? 1 : 0.5}
+                vector-effect="non-scaling-stroke"
+              />
+            ))
+          }
+          <line
+            x1={x(peakIndex)}
+            x2={x(peakIndex)}
+            y1={y(peakEnd)}
+            y2={y(peak.rank)}
+            class="s-accent"
+            stroke-width="1"
+            stroke-dasharray="2 2"
+            vector-effect="non-scaling-stroke"
+          />
+          <path
+            d={path}
+            fill="none"
+            class="s-accent"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+        <span
+          class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-background"
+          style={`left:${pct(x(peakIndex), W)};top:${pct(y(peak.rank), H)}`}
+          aria-hidden="true"></span>
+      </div>
+      <span></span>
+      <div class="mt-2 flex justify-between font-mono text-xs text-muted-foreground" aria-hidden="true">
+        <span>Episode 1</span>
+        <span>now</span>
+      </div>
+    </div>
+    <figcaption class="font-mono text-xs text-muted-foreground">
+      Where each act ended. Peak {peak.rank}, {actName(peak.act)}.
+    </figcaption>
+  </figure>
+
+  <figure class="flex flex-col gap-3">
+    <ul class="flex flex-col gap-3">
+      {
+        agents.map((a) => (
+          <li class="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-4">
+            <span class="flex flex-col leading-tight">
+              <span class="font-semibold">{a.name}</span>
+              <span class="font-mono text-xs text-muted-foreground">{a.role}</span>
+            </span>
+            <span class="h-1.5 rounded-full bg-sidebar">
+              <span class="block h-full rounded-full bg-primary" style={`width:${pct(a.matches, most)}`} />
+            </span>
+            <span class="text-end font-mono text-sm tabular-nums">
+              {a.matches}
+              <span class="text-muted-foreground"> · {Math.round((a.wins / a.matches) * 100)}% won</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <figcaption class="font-mono text-xs text-muted-foreground">
+      Ranked matches per agent, plus {valorant.agentsPlayed - agents.length} more agents. One per role up top.
+    </figcaption>
+  </figure>
+
+  <p class="font-mono text-xs text-muted-foreground">tracker.gg, {valorant.asOf}</p>
+</div>

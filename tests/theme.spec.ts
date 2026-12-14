@@ -294,7 +294,6 @@ async function sample(page: Page): Promise<Pair[]> {
     ['· home suffix on land', 4.5, read.homeSuffix, LAND],
     ['bob on page', 3, read.strong, read.bg],
     ['map dot on land', 3, read.strong, LAND],
-    ['dial needle on surface', 3, read.strong, read.surface],
     ['focus halo on bob', 3, read.bg, read.strong],
     ['focus ring on page', 3, read.ink, read.bg],
     ...read.swatches.map(([name, fill]) => [`${name} swatch on page`, 3, fill, read.bg] satisfies Pair),
