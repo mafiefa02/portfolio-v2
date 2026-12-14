@@ -1,4 +1,4 @@
-/** Ranks from Diamond up, low to high. Every act so far ended somewhere on this ladder. */
+/** Starts at Diamond because no act so far ended lower. */
 export const ladder = [
   'Diamond 1',
   'Diamond 2',
@@ -20,7 +20,7 @@ export const valorant = {
   rank: 'Immortal 1',
   peak: { rank: 'Immortal 3', act: 'E6A3' } satisfies { rank: Rank; act: string },
   matches: 2115,
-  /** Where each act ended, oldest first. Acts that never got a rank are left out. */
+  /** Oldest first. Acts that never got a rank are left out, so the x-axis skips them. */
   acts: [
     ['E1A1', 'Diamond 1'],
     ['E1A2', 'Diamond 1'],
@@ -53,7 +53,7 @@ export const valorant = {
     ['V26A5', 'Ascendant 1'],
     ['V26A6', 'Immortal 1'],
   ] satisfies [string, Rank][],
-  /** Ranked matches and wins per agent, all acts. The top four happen to be one per role. */
+  /** The top four, which happen to be one per role. */
   agents: [
     { name: 'Jett', role: 'Duelist', matches: 315, wins: 153 },
     { name: 'Omen', role: 'Controller', matches: 288, wins: 153 },

@@ -15,13 +15,18 @@ const y = (rank: Rank) => H - PAD_Y - level(rank) * step;
 const path = acts.map(([, rank], i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)} ${y(rank).toFixed(2)}`).join('');
 
 const peakIndex = acts.findIndex(([act]) => act === peak.act);
+// Fail the build rather than draw the peak off the chart after a hand edit.
+if (peakIndex < 0) throw new Error(`valorant.peak.act ${peak.act} is not in valorant.acts`);
 const peakEnd = acts[peakIndex]?.[1] ?? peak.rank;
-const groups = ['Diamond', 'Ascendant', 'Immortal', 'Radiant'].map((name) => ({
+const groups = [...new Set(ladder.map((r) => r.split(' ')[0]!))].map((name) => ({
   name,
   top: (y(ladder.find((r) => r.startsWith(name))!) / H) * 100,
 }));
 
 const most = Math.max(...agents.map((a) => a.matches));
+const levels = acts.map(([, rank]) => level(rank));
+const lowest = ladder[Math.min(...levels)];
+const highest = ladder[Math.max(...levels)];
 const actName = (a: string) => a.replace(/^E(\d+)A(\d+)$/, 'Episode $1 Act $2');
 ---
 
@@ -44,7 +49,7 @@ const actName = (a: string) => a.replace(/^E(\d+)A(\d+)$/, 'Episode $1 Act $2');
           preserveAspectRatio="none"
           class="h-40 w-full overflow-visible sm:h-48"
           role="img"
-          aria-label={`Rank at the end of each of ${acts.length} acts, between Diamond and Immortal. Peak ${peak.rank} in ${actName(peak.act)}. Now ${valorant.rank}.`}
+          aria-label={`Rank at the end of each of ${acts.length} ranked acts, between ${lowest} and ${highest}. Peak ${peak.rank} in ${actName(peak.act)}. Now ${valorant.rank}.`}
         >
           {
             ladder.map((r) => (
@@ -93,7 +98,7 @@ const actName = (a: string) => a.replace(/^E(\d+)A(\d+)$/, 'Episode $1 Act $2');
       </div>
     </div>
     <figcaption class="font-mono text-xs text-muted-foreground">
-      Where each act ended. Peak {peak.rank}, {actName(peak.act)}.
+      Where each ranked act ended. Peak {peak.rank}, {actName(peak.act)}.
     </figcaption>
   </figure>
 
@@ -107,7 +112,7 @@ const actName = (a: string) => a.replace(/^E(\d+)A(\d+)$/, 'Episode $1 Act $2');
               <span class="font-mono text-xs text-muted-foreground">{a.role}</span>
             </span>
             <span class="h-1.5 rounded-full bg-sidebar">
-              <span class="block h-full rounded-full bg-primary" style={`width:${pct(a.matches, most)}`} />
+              <span data-agent-bar class="block h-full rounded-full bg-primary" style={`width:${pct(a.matches, most)}`} />
             </span>
             <span class="text-end font-mono text-sm tabular-nums">
               {a.matches}
