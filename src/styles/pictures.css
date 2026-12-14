@@ -267,6 +267,39 @@
   display: inline;
 }
 
+.pe-pane {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    visibility 200ms,
+    opacity 200ms var(--ease-out);
+}
+.pic-eureka:has([value='site']:checked) [data-pane='site'],
+.pic-eureka:has([value='timeline']:checked) [data-pane='timeline'],
+.pic-eureka:has([value='events']:checked) [data-pane='events'],
+.pic-eureka:has([value='mascots']:checked) [data-pane='mascots'],
+.pic-eureka:has([value='dashboard']:checked) [data-pane='dashboard'] {
+  visibility: visible;
+  opacity: 1;
+}
+/* Without the script, a phone-only section picked before the window widened\n   has no pane here, so the site shows instead. */
+@media (min-width: 40rem) {
+  .pic-eureka:has(:is([value='timeline'], [value='events'], [value='mascots']):checked) [data-pane='site'] {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+.pic-eureka:has([value='dashboard']:checked) .pe-hint {
+  visibility: hidden;
+}
+/* The still stays on top until the clip has a frame to show. */
+.pe-clip {
+  opacity: 0;
+}
+.pe-clip[data-playing] {
+  opacity: 1;
+}
+
 @keyframes map-ring {
   from {
     opacity: 0.4;

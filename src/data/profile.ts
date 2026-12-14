@@ -29,6 +29,7 @@ export type Project = {
   metric?: string;
   stack: string[];
   link?: string;
+  links?: Link[];
   status: 'live' | 'past';
 };
 
@@ -237,14 +238,19 @@ export const projects: Project[] = [
   },
   {
     name: 'EUREKA! ITB 2024',
-    kind: 'National physics olympiad',
+    kind: 'National physics competition',
     time: '2024',
-    text: 'Led a team of three to build the site and dashboard for a national physics olympiad.',
+    text: 'Led a five-person dev team to build the site and dashboard for a national physics competition.',
     detail:
-      'Public site and internal dashboard for a national physics olympiad: registration, verification, announcements and scoring. I led a team of three developers. The site had 10,000+ visitors.',
+      'Public site and participant dashboard for a national physics competition run by HIMAFI ITB, with two tracks for high school and university students: a physics olympiad and a scientific-writing contest. The dashboard handled sign-up, teams, payment-proof upload and review, abstract and full-paper uploads, staged rounds and email. Its accounts also signed participants in to the online exam platform. I led the five-person dev team and wrote most of the commits in both repos. The site had 10,000+ visitors.',
     metric: '10,000+ visitors',
-    stack: ['Next.js', 'Postgres', 'Drizzle'],
-    link: 'https://eurekaitb.com',
+    stack: ['Next.js', 'Postgres', 'Drizzle', 'Auth.js'],
+    link: 'https://eureka-itb24.vercel.app',
+    links: [
+      { label: 'Dashboard', href: 'https://dashboard.eurekaitb.com/login' },
+      { label: 'Site code', href: 'https://github.com/EUREKA-ITB/eureka-itb24' },
+      { label: 'Dashboard code', href: 'https://github.com/EUREKA-ITB/eureka-itb24-dashboard' },
+    ],
     status: 'live',
   },
   {
