@@ -1,4 +1,5 @@
 import { G, H, LENGTH_PX, MAX_ANGLE, MAX_L, MIN_L, PIVOT, PX_PER_M, W } from '../data/pendulum';
+import { nudge } from './nudge';
 
 // Every other frame still draws a smooth arc: at the bob's top speed the
 // chord sags an eighth of a pixel, and it halves the polyline repaints.
@@ -66,6 +67,8 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
   let prev = 0;
   let lastTrailAt = 0;
   let rect = svg.getBoundingClientRect();
+  let nudged = false;
+  let stopNudge = () => {};
 
   // The SVG is static markup until the script runs, so only now does it become
   // something to operate rather than a picture.
@@ -163,6 +166,9 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
       s.omega = 0;
       trail.length = 0;
       trailEl.setAttribute('points', '');
+      // After the opening swing, so the pulse is not lost in the motion.
+      if (!nudged && hintEl?.dataset.hidden !== 'true') stopNudge = nudge(bob, 1.15);
+      nudged = true;
     }
     draw(now);
     if (visible && !atRest()) requestAnimationFrame(step);
@@ -183,6 +189,7 @@ if (svg && arm && string && bob && handle && trailEl && thetaEl && lengthEl && p
 
   const touch = () => {
     if (hintEl) hintEl.dataset.hidden = 'true';
+    stopNudge();
   };
 
   const toSvg = (e: PointerEvent) => ({

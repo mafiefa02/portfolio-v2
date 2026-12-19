@@ -367,6 +367,14 @@ g:has(> .pendulum-handle:focus-visible) > .pendulum-handle {
 .agent:focus-visible {
   box-shadow: inset 0 0 0 2px var(--foreground);
 }
+/* On touch the stats are already on the row, so a tap opens nothing, and a
+   lit row would promise that it had. */
+@media (pointer: coarse) {
+  .agent:hover,
+  .agent:focus:not(:focus-visible) {
+    background: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .act-dot,
   .tip {

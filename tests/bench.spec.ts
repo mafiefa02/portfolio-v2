@@ -341,6 +341,8 @@ test.describe('reduced motion', () => {
   test('a landing still shows, as a fade', async ({ page }) => {
     await page.goto('/');
     await open(page, 'Orbits');
+    // The orbits script downloads on the switch; until it runs, Enter does nothing.
+    await expect(page.locator('[data-sun-handle]')).toHaveAttribute('tabindex', '0');
     await page.locator('[data-sun-handle]').focus();
     await page.keyboard.press('Enter');
     const frames = await page.evaluate(() =>

@@ -554,3 +554,20 @@ test('a release dispatched away from the bob still ends the drag', async ({ page
   });
   expect(again).toBe('true');
 });
+
+test('on a touch screen the bob pulses once its opening swing stops, and a reduced-motion page never pulses', async ({ browser }) => {
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, reducedMotion });
+    const page = await context.newPage();
+    await page.goto('/');
+    await page.locator('[data-pendulum]').scrollIntoViewIfNeeded();
+    const pulses = () => page.locator('[data-bob]').evaluate((bob) => bob.getAnimations().length);
+    if (reducedMotion === 'reduce') {
+      await page.waitForTimeout(1500);
+      expect(await pulses()).toBe(0);
+    } else {
+      await expect.poll(pulses, { timeout: 12_000, intervals: [100] }).toBe(1);
+    }
+    await context.close();
+  }
+});

@@ -1,4 +1,5 @@
 import { BALL_R, BEAM_Y, CRADLE_L, CRADLE_L_M, MAX_ANGLE, STAGES, restX } from '../data/cradle';
+import { nudge } from './nudge';
 
 // For the agent tools, which import this script rather than the data file so
 // the build keeps each experiment in one download.
@@ -37,6 +38,8 @@ if (root && svg && balls.length === N && labels.length === N && speedEl && stage
   const theta = new Float64Array(N);
   const omega = new Float64Array(N);
   let held: number | null = null;
+  let nudged = false;
+  let stopNudge = () => {};
   let activeId: number | null = null;
   let samples: { theta: number; t: number }[] = [];
   let grabDx = 0;
@@ -165,6 +168,13 @@ if (root && svg && balls.length === N && labels.length === N && speedEl && stage
       omega.fill(0);
     }
     draw();
+    // Once the opening hand-off dies down and the readout goes back to "—",
+    // not at full rest, which is twenty seconds of barely visible swing away.
+    if (!nudged && held === null && !lit.some(Boolean)) {
+      nudged = true;
+      const first = balls[0]!.querySelector<SVGCircleElement>('.cradle-ball');
+      if (first && hintEl?.dataset.hidden !== 'true') stopNudge = nudge(first, 1.1);
+    }
     if (visible && !atRest()) requestAnimationFrame(step);
     else running = false;
   };
@@ -207,6 +217,7 @@ if (root && svg && balls.length === N && labels.length === N && speedEl && stage
 
   const touch = () => {
     if (hintEl) hintEl.dataset.hidden = 'true';
+    stopNudge();
   };
 
   svg.addEventListener(
