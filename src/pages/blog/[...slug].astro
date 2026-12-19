@@ -2,6 +2,7 @@
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Contact from '../../components/Contact.astro';
 import { sectionGrid } from '../../components/section';
 import { personId, websiteId } from '../../data/person-jsonld';
 import { fullDate, getPosts, readingMinutes } from '../../data/posts';
@@ -70,6 +71,10 @@ const posting = {
       </div>
     </article>
   </main>
+
+  <div class="mx-auto max-w-4xl px-5 pb-16">
+    <Contact class="mt-8" />
+  </div>
 </Base>
 
 <script src="../../scripts/contents.ts"></script>
