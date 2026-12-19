@@ -36,8 +36,10 @@ if (button && copyIcon && checkIcon && statusEl && email && navigator.clipboard)
 const contactEmail = document.querySelector<HTMLElement>('.contact-email')!;
 
 // Not :target, which plays only the first time the hash changes and cannot
-// wait for a long smooth scroll to finish. Only the home page has a link to it.
-document.querySelector('[href="#contact"]')?.addEventListener('click', () => {
+// wait for a long smooth scroll to finish. Only the home page links to it, from
+// the hero and from the button pinned on phones.
+document.addEventListener('click', (event) => {
+  if (!(event.target as Element).closest('[href="#contact"]')) return;
   // Click listeners run before the link's own jump, so that jump is smooth.
   document.documentElement.dataset.smooth = '';
   addEventListener(
