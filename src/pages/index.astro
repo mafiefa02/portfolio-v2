@@ -9,12 +9,13 @@ import PicDesign from '../components/pictures/PicDesign.astro';
 import PicWordle from '../components/pictures/PicWordle.astro';
 import PicAgents from '../components/pictures/PicAgents.astro';
 import PicEureka from '../components/pictures/PicEureka.astro';
+import { sectionGrid as grid, sectionLabel } from '../components/section';
 import { now } from '../data/off-the-clock';
+import { getPosts, monthYear, postUrl } from '../data/posts';
 import { awards, earlier, earlierRoles, education, jobs, profile, projects } from '../data/profile';
 import type { Row } from '../data/profile';
 
-const sectionGrid = 'mt-20 grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[9rem_minmax(0,1fr)]';
-const sectionLabel = 'text-xl md:sticky md:top-16 md:self-start';
+const sectionGrid = `mt-20 ${grid}`;
 // MBS Samarinda has no picture on purpose: we don't draw a client's UI.
 const pictures: Partial<Record<string, typeof PicDesign>> = {
   'Design system': PicDesign,
@@ -23,6 +24,12 @@ const pictures: Partial<Record<string, typeof PicDesign>> = {
   'EUREKA! ITB 2024': PicEureka,
 };
 const designSystem = projects.find((project) => project.name === 'Design system')!.link!;
+const latest = (await getPosts()).slice(0, 3).map((post) => ({
+  name: post.data.title,
+  text: post.data.description,
+  time: monthYear(post.data.date),
+  href: postUrl(post),
+}));
 const rowSections = (
   [
     ['Earlier', earlier],
@@ -81,6 +88,21 @@ const rowSections = (
         <h2 class={sectionLabel}>Experiments</h2>
         <Experiments />
       </section>
+
+      {
+        latest.length > 0 && (
+          <section class={sectionGrid} id="writing">
+            <h2 class={sectionLabel}>Writing</h2>
+            <div class="flex flex-col gap-3">
+              <Rows rows={latest} />
+              <p class="text-base">
+                <a href="/blog/" class="ink-link">All writing</a>
+                <span aria-hidden="true" class="ms-1 text-accent-text">→</span>
+              </p>
+            </div>
+          </section>
+        )
+      }
 
       <section class={sectionGrid}>
         <h2 class={sectionLabel}>Work</h2>

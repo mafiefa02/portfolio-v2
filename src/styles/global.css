@@ -207,7 +207,8 @@ html[data-smooth] {
   }
 }
 
-.ink-link {
+.ink-link,
+.prose a {
   text-decoration-line: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
@@ -217,7 +218,8 @@ html[data-smooth] {
     color 150ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .ink-link:hover {
+  .ink-link:hover,
+  .prose a:hover {
     text-decoration-color: currentColor;
   }
 }
