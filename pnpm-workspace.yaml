@@ -2,3 +2,6 @@ allowBuilds:
   workerd: true
 minimumReleaseAgeExclude:
   - '@afiefabd/design@0.3.1'
+# rehype-katex pins an older KaTeX, and its markup must match the CSS Base loads.
+overrides:
+  katex: $katex
