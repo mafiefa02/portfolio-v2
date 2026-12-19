@@ -9,12 +9,15 @@ const modes = [
   { value: 'system', label: 'System' },
 ] as const;
 
+// On touch each segment is at least a control wide and the groups space out to
+// gap-2, so the 48px tap areas meet instead of overlapping a neighbour's.
 const seg =
-  'seg press hit relative flex h-control cursor-pointer items-center gap-1.5 rounded-md px-2 text-muted-foreground hover:bg-accent hover:text-foreground';
+  'seg press hit relative flex h-control pointer-coarse:min-w-control cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-muted-foreground hover:bg-accent hover:text-foreground';
+const group = 'flex items-center gap-1 pointer-coarse:gap-2';
 ---
 
 <div class="switch -ms-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-control">
-  <fieldset class="flex items-center gap-1">
+  <fieldset class={group}>
     <legend class="sr-only">Colour mode</legend>
     {
       modes.map((mode) => (
@@ -48,7 +51,7 @@ const seg =
     }
   </fieldset>
 
-  <fieldset class="flex items-center gap-1">
+  <fieldset class={group}>
     <legend class="sr-only">Theme</legend>
     {
       Object.entries(themes).map(([name, label]) => (
