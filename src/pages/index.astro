@@ -62,17 +62,17 @@ const rowSections = (
           <p class="rise max-w-[60ch] text-lg text-pretty" style="--i: 2">
             {profile.intro}
           </p>
-          {/* The links are one group, so on a phone they wrap together under the
-              button, their text lined up with its edge, instead of one link
-              dropping to a line of its own. */}
-          <div class="rise mt-2 flex flex-wrap items-center gap-x-6 gap-y-3" style="--i: 3">
+          {/* On a phone the button spans the column and the links spread across
+              the row under it, two rows of one width, so neither looks left
+              over. From sm up they share one row. */}
+          <div class="rise mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-3" style="--i: 3">
             <a
               href="#contact"
-              class="press hit inline-flex h-control-lg items-center rounded-md bg-primary px-control-pad text-control font-medium text-primary-foreground hover:bg-primary-hover"
+              class="press hit inline-flex h-control-lg items-center justify-center rounded-md bg-primary px-control-pad text-control font-medium text-primary-foreground hover:bg-primary-hover"
             >
               Get in touch
             </a>
-            <div class="-ms-2 flex flex-wrap items-center gap-x-1">
+            <div class="-mx-2 flex flex-wrap items-center justify-between gap-x-1 sm:me-0 sm:justify-start">
               {
                 profile.links.map((link) => (
                   <a href={link.href} class="ink-link hit px-2 py-2 text-base [overflow-wrap:anywhere]">
