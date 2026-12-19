@@ -69,6 +69,18 @@ document.addEventListener('change', (event) => {
   else reveal(input.closest('label') ?? input);
 });
 
+// The phone menu opens under its button. In the top layer an absolute box is
+// placed against the document, so it scrolls away with the button instead of
+// hanging over the page.
+const menu = document.querySelector<HTMLElement>('.switch-menu');
+const menuButton = document.querySelector('.switch-button');
+menu?.addEventListener('beforetoggle', (event) => {
+  if (!menuButton || (event as ToggleEvent).newState !== 'open') return;
+  const box = menuButton.getBoundingClientRect();
+  menu.style.top = `${box.bottom + scrollY + 6}px`;
+  menu.style.right = `${root.clientWidth - box.right}px`;
+});
+
 // Only matters while the mode is System, but leaving the listener on is
 // cheaper than adding and removing it around every change.
 media.addEventListener('change', () => paint(true));

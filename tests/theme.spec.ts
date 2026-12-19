@@ -152,19 +152,27 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 for (const width of [320, 390]) {
-  test(`the switch stays one row at ${width}px`, async ({ page }) => {
+  test(`at ${width}px the switch folds into one button that opens every option`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
-    const rows = await page.evaluate(() => {
-      const boxes = [...document.querySelectorAll('.switch .seg')].map((el) => el.getBoundingClientRect());
-      return {
-        tops: new Set(boxes.map((box) => Math.round(box.top))).size,
-        smallest: Math.min(...boxes.map((box) => Math.min(box.width, box.height))),
-      };
-    });
-    expect(rows.tops).toBe(1);
-    // WCAG 2.5.8 floor. 44px targets cannot fit seven controls on a 320px page.
-    expect(rows.smallest).toBeGreaterThanOrEqual(24);
+    const options = page.locator('.switch .seg');
+    await expect(options.first()).toBeHidden();
+
+    await page.getByRole('button', { name: 'Colour mode and theme' }).click();
+    const boxes = await options.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    expect(boxes).toHaveLength(7);
+    for (const box of boxes) {
+      // WCAG 2.5.8 floor, and wholly on screen.
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(width);
+    }
+
+    await page.getByRole('radio', { name: 'Sambal' }).click();
+    // A tap plays the reveal, which paints inside a view transition, a frame or two later.
+    await expect.poll(() => theme(page)).toBe('sambal');
+    await page.keyboard.press('Escape');
+    await expect(options.first()).toBeHidden();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

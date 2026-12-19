@@ -44,6 +44,30 @@ test('the contents keep up with a jump that skips past a heading', async ({ page
   await expect(links.nth(1)).toHaveAttribute('aria-current', 'true');
 });
 
+test('on a phone the bar names the section being read and drops the contents down', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(POST.url);
+  const label = page.locator('[data-bar-label]');
+  const toggle = page.locator('[data-bar-toggle]');
+  // Not by role: a closed list is out of the accessibility tree, and these are checked closed too.
+  const links = page.locator('[data-contents] a');
+  await expect(label).toHaveText('On this page');
+  await expect(links.first()).toBeHidden();
+
+  await page.locator('article h2').nth(1).evaluate((head) => head.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(label).toHaveText((await links.nth(1).textContent())!.trim());
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await links.last().click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(links.last()).toBeHidden();
+  // The jump lands the heading below the pinned bar, not under it.
+  const bar = await page.locator('[data-bar]').boundingBox();
+  const head = await page.locator('article h2').last().boundingBox();
+  expect(head!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
+});
+
 test('math in a post is rendered in the built HTML', async ({ request }) => {
   const html = await (await request.get(POST.url)).text();
   expect(html).toContain('class="katex-display"');

@@ -17,6 +17,7 @@ const { post } = Astro.props;
 const { title, description, date, updated } = post.data;
 const { Content, headings } = await render(post);
 const contents = headings.filter((heading) => heading.depth === 2);
+const bar = contents.length >= 2;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 
 const posting = {
@@ -35,21 +36,66 @@ const posting = {
 ---
 
 <Base title={`${title} · Afief Abdurrahman`} description={description} ogType="article" graph={[posting]}>
-  <main class={`mx-auto max-w-4xl px-5 pt-10 pb-16 md:pt-16 md:gap-x-16 ${sectionGrid}`}>
-    <div class="flex flex-col gap-8 text-base md:sticky md:top-16 md:self-start">
-      <a href="/blog/" class="self-start text-muted-foreground hover:text-foreground">
-        <span aria-hidden="true">←</span> Writing
-      </a>
+  {/* With contents, the side column doubles as the phone's sticky bar: the
+      back link, the section being read, and the list dropping down under it.
+      One nav serves both, so contents.ts marks one set of links. */}
+  <main
+    class:list={[
+      'mx-auto max-w-4xl px-5 pt-10 pb-16 md:pt-16 md:gap-x-16',
+      sectionGrid,
+      bar && 'max-md:pt-0',
+    ]}
+  >
+    <div
+      class:list={[
+        'flex flex-col gap-8 text-base md:sticky md:top-16 md:self-start',
+        bar && 'contents-bar max-md:sticky max-md:top-0 max-md:z-40 max-md:-mx-5 max-md:gap-0',
+      ]}
+      data-bar={bar || undefined}
+    >
+      <div class:list={[bar && 'contents-row flex items-center gap-1 max-md:h-11 max-md:px-3']}>
+        <a
+          href="/blog/"
+          class:list={[
+            'self-start text-muted-foreground hover:text-foreground',
+            bar && 'max-md:press max-md:hit max-md:grid max-md:self-center max-md:size-8 max-md:shrink-0 max-md:place-items-center max-md:rounded-md',
+          ]}
+        >
+          <span aria-hidden="true">←</span> <span class:list={[bar && 'max-md:sr-only']}>Writing</span>
+        </a>
+        {
+          bar && (
+            <button
+              type="button"
+              aria-expanded="false"
+              aria-controls="contents"
+              class="flex h-full min-w-0 flex-1 items-center gap-2 ps-1 text-start md:hidden"
+              data-bar-toggle
+            >
+              <span class="min-w-0 flex-1 truncate text-sm" data-bar-label>
+                On this page
+              </span>
+              <svg class="size-4 shrink-0 text-muted-foreground" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M5.5 4h8M5.5 8h8M5.5 12h8" />
+                <circle cx="2.5" cy="4" r="0.6" fill="currentColor" />
+                <circle cx="2.5" cy="8" r="0.6" fill="currentColor" />
+                <circle cx="2.5" cy="12" r="0.6" fill="currentColor" />
+              </svg>
+            </button>
+          )
+        }
+      </div>
+      {bar && <div class="contents-progress md:hidden" aria-hidden="true" />}
       {
-        contents.length >= 2 && (
-          <nav aria-label="On this page" class="hidden md:block" data-contents>
-            <p class="text-sm text-muted-foreground">On this page</p>
-            <ul class="mt-2 flex flex-col gap-2 text-sm">
+        bar && (
+          <nav id="contents" aria-label="On this page" class="contents-panel" data-contents>
+            <p class="text-sm text-muted-foreground max-md:hidden">On this page</p>
+            <ul class="mt-2 flex flex-col gap-2 text-sm max-md:mt-0 max-md:gap-0 max-md:text-base">
               {contents.map((heading) => (
                 <li>
                   <a
                     href={`#${heading.slug}`}
-                    class="text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:text-accent-text"
+                    class="text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:text-accent-text max-md:block max-md:py-2"
                   >
                     {heading.text}
                   </a>

@@ -9,6 +9,10 @@ if (nav) {
     const head = document.getElementById(decodeURIComponent(link.hash.slice(1)));
     return head ? [{ link, head }] : [];
   });
+  // The phone bar names the section too. Before the first heading there is
+  // none, so it names the list instead.
+  const label = document.querySelector('[data-bar-label]');
+  const unnamed = label?.textContent?.trim() ?? '';
   let queued = false;
 
   const mark = () => {
@@ -23,6 +27,7 @@ if (nav) {
       if (i === current) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
+    if (label) label.textContent = sections[current]?.link.textContent?.trim() ?? unnamed;
   };
 
   const queue = () => {
@@ -34,4 +39,26 @@ if (nav) {
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue, { passive: true });
   mark();
+}
+
+// The phone bar's list. A tap on a link, on the blurred page, or Escape closes it.
+const bar = document.querySelector<HTMLElement>('[data-bar]');
+const toggle = bar?.querySelector<HTMLElement>('[data-bar-toggle]');
+
+if (bar && toggle) {
+  const setOpen = (open: boolean) => {
+    bar.toggleAttribute('data-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+
+  toggle.addEventListener('click', () => setOpen(!bar.hasAttribute('data-open')));
+  // The blur is the bar's own ::before, so a tap on it lands on the bar itself.
+  bar.addEventListener('click', (event) => {
+    if (event.target === bar || (event.target as Element).closest('[data-contents] a')) setOpen(false);
+  });
+  addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !bar.hasAttribute('data-open')) return;
+    setOpen(false);
+    toggle.focus();
+  });
 }
