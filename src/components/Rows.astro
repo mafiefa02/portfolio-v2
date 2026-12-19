@@ -12,7 +12,7 @@ const { rows } = Astro.props;
 <ul class="flex flex-col">
   {
     rows.map((row) => (
-      <li class="flex flex-col gap-0.5 border-b border-border py-3 last:border-0 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-4">
+      <li class="flex flex-col gap-0.5 border-b border-border py-3 first:pt-0 last:border-0 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-4">
         {/* From sm up, the date keeps its own line only once the label is squeezed under 16rem. */}
         <span class="sm:min-w-[16rem] sm:flex-1">
           {row.href ? (
