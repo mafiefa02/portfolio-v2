@@ -34,7 +34,7 @@ const posting = {
 ---
 
 <Base title={`${title} · Afief Abdurrahman`} description={description} ogType="article" graph={[posting]}>
-  <main class={`mx-auto max-w-3xl px-5 pt-10 pb-16 md:pt-16 ${sectionGrid}`}>
+  <main class={`mx-auto max-w-4xl px-5 pt-10 pb-16 md:pt-16 md:gap-x-16 ${sectionGrid}`}>
     <div class="flex flex-col gap-8 text-base md:sticky md:top-16 md:self-start">
       <a href="/blog/" class="self-start text-muted-foreground hover:text-foreground">
         <span aria-hidden="true">←</span> Writing
@@ -68,7 +68,6 @@ const posting = {
       <div class="prose mt-8 text-lg">
         <Content />
       </div>
-      <div data-post-end></div>
     </article>
   </main>
 </Base>

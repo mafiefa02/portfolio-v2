@@ -33,6 +33,17 @@ test('the contents mark the section being read', async ({ page }) => {
   await expect(page.locator('[aria-current]')).toHaveCount(1);
 });
 
+test('the contents keep up with a jump that skips past a heading', async ({ page }) => {
+  await page.goto(POST.url);
+  const links = page.getByRole('navigation', { name: 'On this page' }).getByRole('link');
+  // Land partway into the second section in one step, as Page Down or a reload mid-page would.
+  await page
+    .locator('article h2')
+    .nth(1)
+    .evaluate((head) => scrollTo({ top: scrollY + head.getBoundingClientRect().top + 200, behavior: 'instant' }));
+  await expect(links.nth(1)).toHaveAttribute('aria-current', 'true');
+});
+
 test('math in a post is rendered in the built HTML', async ({ request }) => {
   const html = await (await request.get(POST.url)).text();
   expect(html).toContain('class="katex-display"');
