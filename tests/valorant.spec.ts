@@ -107,3 +107,16 @@ for (const width of [320, 390]) {
     await page.close();
   });
 }
+
+test('on a touch screen each agent shows its stats as a line, with no card to find', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto('/');
+  const jett = valorant.agents[0]!;
+  const row = page.locator('.agent').first();
+  await row.scrollIntoViewIfNeeded();
+  await expect(row).toContainText(`${(jett.kills / jett.deaths).toFixed(2)} K/D · ${jett.hours} h · ${jett.map.name}`);
+  await row.tap();
+  await expect(row.locator('.tip')).toBeHidden();
+  await context.close();
+});

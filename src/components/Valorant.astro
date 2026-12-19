@@ -151,12 +151,20 @@ const actName = (a: string) =>
                 {a.matches}
                 <span class="text-muted-foreground"> · {won(a.wins, a.matches)} won</span>
               </span>
+              {/* A touch screen has no hover to find the card with, so it gets the
+                  stats as a line instead. The sr-only text already reads them. */}
+              <span
+                aria-hidden="true"
+                class="col-span-2 col-start-2 mt-0.5 hidden font-mono text-xs tabular-nums text-muted-foreground pointer-coarse:block"
+              >
+                {kd(a)} K/D · {a.hours} h · {a.map.name}
+              </span>
               <span class="sr-only">
                 , {kd(a)} K/D, {a.hours} hours, top map {a.map.name} with {won(a.map.wins, a.map.matches)} won in {a.map.matches}
               </span>
               <span
                 aria-hidden="true"
-                class="tip absolute top-full left-2 z-10 mt-1 grid w-max max-w-[calc(100vw-3rem)] grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs tabular-nums shadow-sm sm:left-24"
+                class="tip pointer-coarse:hidden absolute top-full left-2 z-10 mt-1 grid w-max max-w-[calc(100vw-3rem)] grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs tabular-nums shadow-sm sm:left-24"
               >
                 <span class="text-muted-foreground">K/D</span>
                 <span>{kd(a)}</span>
