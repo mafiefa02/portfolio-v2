@@ -1,8 +1,11 @@
 import { profile, seo } from './profile';
 
+export const personId = `${seo.canonical}#person`;
+export const websiteId = `${seo.canonical}#website`;
+
 const person = {
   '@type': 'Person',
-  '@id': `${seo.canonical}#person`,
+  '@id': personId,
   name: profile.name,
   alternateName: 'Muhammad Afief Abdurrahman',
   jobTitle: 'Full-Stack Engineer',
@@ -24,7 +27,7 @@ const person = {
 
 const website = {
   '@type': 'WebSite',
-  '@id': `${seo.canonical}#website`,
+  '@id': websiteId,
   url: seo.canonical,
   name: profile.name,
   description: seo.description,
