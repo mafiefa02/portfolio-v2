@@ -1,4 +1,5 @@
 import { AGENT_R, EDGE, GM, MIN_R, ORBIT_MAX, SEEDS, SUN, SUN_R, orbitPeriod } from '../data/orbits';
+import { nudge } from './nudge';
 
 // For the agent tools, which import this script rather than the data file so
 // the build keeps each experiment in one download.
@@ -331,8 +332,12 @@ if (root && svg && layer && sun && pulse && predict && periodEl && countEl && me
     predict.setAttribute('transform', `rotate(${o.deg.toFixed(2)} ${o.cx.toFixed(2)} ${o.cy.toFixed(2)})`);
   };
 
+  // The agents never stop circling, so there is no quiet moment to wait for.
+  // The sun has no held size, and at 9px only a larger pulse reads.
+  const stopNudge = nudge(root.querySelector<SVGCircleElement>('.orbit-sun') ?? sun, 1.25);
   const touch = () => {
     if (hintEl) hintEl.dataset.hidden = 'true';
+    stopNudge();
   };
 
   svg.addEventListener(
