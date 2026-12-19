@@ -10,9 +10,12 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  ogType?: 'website' | 'article';
+  /** Joins the site's Person and WebSite in one @graph, so a node can point at them by @id. */
+  graph?: Record<string, unknown>[];
 }
 
-const { title = seo.title, description = seo.description, noindex = false } = Astro.props;
+const { title = seo.title, description = seo.description, noindex = false, ogType = 'website', graph = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
@@ -30,6 +33,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Writing · Afief Abdurrahman" href="/rss.xml" />
     <meta name="theme-color" content={seo.themeColor} />
     {/* WebMCP is still a Chrome origin trial. This token expires 30 Mar 2027; renew it at developer.chrome.com/origintrials. */}
     <meta
@@ -37,7 +41,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       content="Ar+yi+EHqBbSkXXnSi0YIoj8F/U++QiXMt8GrtNgzGplYgkWLh+aBWzCWO9yAytZS30oPARg73G4rkdndCOD0QgAAABQeyJvcmlnaW4iOiJodHRwczovL3d3dy5hZmllZmFiZC5jb206NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgwNjM2NDgwMH0="
     />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Afief Abdurrahman" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
@@ -54,7 +58,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="twitter:image" content={seo.ogImage} />
     <meta name="twitter:image:alt" content={seo.ogImageAlt} />
 
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify({ ...jsonLd, '@graph': [...jsonLd['@graph'], ...graph] })} />
 
     {/* is:inline keeps this out of the bundle, so it runs before the first paint.
         Its comments live out here because an inline script ships unminified.

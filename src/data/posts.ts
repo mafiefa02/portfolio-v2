@@ -25,3 +25,10 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export const monthYear = (date: Date) => `${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 export const fullDate = (date: Date) => `${date.getUTCDate()} ${monthYear(date)}`;
 
+/** The /blog page and the RSS feed describe the writing the same way. */
+export const writing = {
+  title: 'Writing · Afief Abdurrahman',
+  heading: 'Notes on physics, interfaces and the tools in between',
+  description:
+    'Notes by Afief Abdurrahman on physics, interfaces and the tools in between, from the experiments on this site to the code behind them.',
+};
