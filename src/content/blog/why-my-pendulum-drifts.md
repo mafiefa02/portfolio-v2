@@ -1,12 +1,12 @@
 ---
 # A placeholder draft, written from the code in src/scripts/pendulum.ts. Rewrite it in your own words before publishing.
 title: Why my pendulum drifts
-description: A frictionless pendulum keeps its energy. Two lines in the wrong order make a simulated one gain it, and damping hides the bug.
+description: A frictionless pendulum keeps its energy. A simulated one gains it when both updates read the old state, and damping hides the bug.
 date: 2026-12-19
 draft: true
 ---
 
-The pendulum on my home page slows down and stops after a few seconds. That part is on purpose. What would not be on purpose is the opposite: a pendulum that swings a little higher every second until it whips over the top. The difference between the two is the order of two lines.
+The pendulum on my home page slows down and stops after a few seconds. That part is on purpose. What would not be on purpose is the opposite: a pendulum that swings a little higher every second until it whips over the top. The difference between the two is whether one update sees the other's result.
 
 ## The energy that should stay put
 
@@ -18,7 +18,7 @@ $$
 
 The kinetic and potential parts trade places twice per swing, but the sum never moves. So energy is the number to watch. If a simulation lets it creep up or down with no reason in the physics, the simulation is wrong, however smooth it looks.
 
-## Two lines in the wrong order
+## One update has to see the other
 
 Each frame, the page steps the angle $\theta$ and the angular speed $\omega$ forward in four small substeps:
 
@@ -30,11 +30,11 @@ for (let i = 0; i < 4; i++) {
 }
 ```
 
-The speed updates first, and the angle then moves with the new speed. Swap the two lines, so the angle moves with the old speed, and you have the textbook explicit Euler method. For small swings it multiplies the energy by $1 + h^2 g/\ell$ on every step.
+The speed updates first, and the angle then moves with the new speed. The textbook explicit Euler method computes both changes from the old state instead: the angle moves with the old speed, and the speed changes with the old angle. For small swings that multiplies the energy by $1 + h^2 g/\ell$ on every step.
 
 That factor looks harmless. At 60 frames a second, $h$ is $1/240$ of a second, and with a one-metre string the energy grows by about 4% every second. After a minute it is more than ten times what it started with.
 
-Updating the speed first is called semi-implicit Euler. For small swings its step has a determinant of exactly 1, so it cannot pump energy in or drain it out. The energy wobbles a little within each swing but never drifts.
+Letting the second update use the first one's result is called semi-implicit Euler. For small swings its step has a determinant of exactly 1, so it cannot pump energy in or drain it out. The energy wobbles a little within each swing but never drifts. The order doesn't matter: moving the angle first and then updating the speed from the new angle is just as stable. What breaks it is letting both updates read the old state.
 
 ## Friction I add on purpose
 
