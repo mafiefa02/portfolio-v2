@@ -10,7 +10,7 @@ import { chromium } from '@playwright/test';
 import tokens from '@afiefabd/design/tokens.json' with { type: 'json' };
 import { profile } from '../src/data/profile.ts';
 import { SITE } from '../src/data/site.ts';
-import { Grid, ROWS, River } from '../src/scripts/river-scene.ts';
+import { Grid, INK, ROWS, River } from '../src/scripts/river-scene.ts';
 
 const OUT = fileURLToPath(new URL('../public/og.png', import.meta.url));
 const WIDTH = 1200;
@@ -38,10 +38,10 @@ for (const [from, to, cols] of [
   for (let y = from; y < to; y++) for (let x = 0; x < cols; x++) grid.put(x, y, ' ');
 
 const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
-const layer = (accent: 0 | 1) =>
+const layer = (ink: number) =>
   escape(
     Array.from({ length: ROWS }, (_, y) =>
-      Array.from({ length: COLS }, (_, x) => (grid.accent[y * COLS + x] === accent ? grid.chars[y * COLS + x] : ' ')).join(''),
+      Array.from({ length: COLS }, (_, x) => (grid.inks[y * COLS + x] === ink ? grid.chars[y * COLS + x] : ' ')).join(''),
     ).join('\n'),
   );
 
@@ -58,12 +58,13 @@ const html = `<!doctype html><style>
 body { margin: 0; width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; position: relative; background: ${background.hex}; color: ${foreground.hex}; font-family: Sans }
 pre { position: absolute; inset: 60px 0 auto; margin: 0; font: ${FONT}px/1 Mono; font-variant-ligatures: none; mask-image: linear-gradient(to bottom, transparent 5%, black 30%, black 68%, transparent 84%) }
 .glow { color: ${accent.hex}; font-weight: 700 }
+.far { opacity: 0.48 }
 .words { position: absolute; left: 64px; top: 56px }
 p { margin: 0; font-size: 26px; color: ${muted.hex} }
 h1 { margin: 14px 0 0; font-size: 64px; line-height: 1.12; letter-spacing: -0.025em; font-weight: 700; max-width: 12em; text-wrap: balance }
 .url { position: absolute; left: 64px; bottom: 40px; color: ${accent.hex} }
 </style>
-<pre>${layer(0)}</pre><pre class="glow">${layer(1)}</pre>
+<pre>${layer(INK.page)}</pre><pre class="glow">${layer(INK.glow)}</pre><pre class="far">${layer(INK.far)}</pre>
 <div class="words"><p>${escape(profile.name)}</p><h1>${escape(profile.tagline)}</h1></div>
 <p class="url">${new URL(SITE).host.replace('www.', '')}</p>`;
 
