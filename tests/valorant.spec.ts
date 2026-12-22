@@ -9,6 +9,13 @@ async function pointAt(page: Page, index: number) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
+/** The chart's script downloads as the chart nears the screen, so a first touch can come too soon. */
+const untilItAnswers = (page: Page, touch: () => Promise<void>) =>
+  expect(async () => {
+    await touch();
+    await expect(card(page)).toBeVisible({ timeout: 250 });
+  }).toPass();
+
 async function cardOnScreen(page: Page) {
   return page.evaluate(() => {
     const card = document.querySelector('[data-act-card]')!;
@@ -23,9 +30,10 @@ test('hovering an act shows where it ended and how many matches it took', async 
   await page.locator('[data-climb]').scrollIntoViewIfNeeded();
   const [act, rank, matches] = valorant.acts[15]!;
   const { x, y } = await pointAt(page, 15);
-  await page.mouse.move(x, y);
-
-  await expect(card(page)).toBeVisible();
+  await untilItAnswers(page, async () => {
+    await page.mouse.move(0, 0);
+    await page.mouse.move(x, y);
+  });
   await expect(card(page)).toContainText(act.replace(/^E(\d+)A(\d+)$/, 'Episode $1 Act $2'));
   await expect(card(page)).toContainText(rank);
   await expect(card(page)).toContainText(`${matches} matches`);
@@ -42,7 +50,7 @@ for (const width of [320, 390]) {
 
     for (const i of [0, 15, valorant.acts.length - 1]) {
       const { x, y } = await pointAt(page, i);
-      await page.touchscreen.tap(x, y);
+      await untilItAnswers(page, () => page.touchscreen.tap(x, y));
       await expect(card(page)).toContainText(`${valorant.acts[i]![2]} matches`);
       expect(await cardOnScreen(page)).toBe(true);
     }

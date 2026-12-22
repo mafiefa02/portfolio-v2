@@ -30,5 +30,5 @@ export const writing = {
   title: 'Writing · Afief Abdurrahman',
   heading: 'Notes on physics, interfaces and the tools in between',
   description:
-    'Notes by Afief Abdurrahman on physics, interfaces and the tools in between, from the experiments on this site to the code behind them.',
+    'Notes by Afief Abdurrahman on physics, interfaces and the tools in between, with the code behind this site.',
 };
