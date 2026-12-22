@@ -5,11 +5,10 @@ import { fileURLToPath } from 'node:url';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 // What a visitor downloads before touching anything, per page: someone reading
-// a post never fetches the home page's scripts. It was 5 KB until the
-// experiments bench: Vite wraps every lazy import() in a ~0.9 KB loader that
-// no setting turns off, and the tabs need their own few hundred bytes.
-const MAX_FIRST_JS_GZIP = 6 * 1024;
-// Each experiment that downloads when its tab is first opened.
+// a post never fetches the home page's scripts. It was 6 KB until the river, whose scene is
+// 4 KB on its own and on screen from the start, so there is no later to load it.
+const MAX_FIRST_JS_GZIP = 8 * 1024;
+// Each script that waits until it is needed, like the rank chart's hover cards.
 const MAX_LAZY_JS_GZIP = 4 * 1024;
 const MAX_HTML_GZIP = 30 * 1024;
 

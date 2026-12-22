@@ -1,5 +1,6 @@
-import tokens from '@afiefabd/design/tokens.json';
-import { SITE } from './site';
+// Spelled the way Node needs too, because scripts/build-og.ts reads this file without a bundler.
+import tokens from '@afiefabd/design/tokens.json' with { type: 'json' };
+import { SITE } from './site.ts';
 
 export type Link = { label: string; href: string };
 

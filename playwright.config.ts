@@ -5,8 +5,8 @@ const PORT = 4322;
 export default defineConfig({
   testDir: './tests',
   timeout: 60_000,
-  // The pendulum is one shared simulation, so parallel pages would only
-  // compete for the same four cores and make the timings noisy.
+  // The river animates on every home page, so parallel pages would only
+  // compete for the same few cores and make the timings noisy.
   workers: 1,
   fullyParallel: false,
   reporter: [['list']],
