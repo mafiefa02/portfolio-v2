@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
+import BentGrid from '../../components/BentGrid.astro';
 import Contact from '../../components/Contact.astro';
+import Riverbed from '../../components/Riverbed.astro';
 import { sectionGrid, sectionLabel } from '../../components/section';
 import { getPosts, postUrl, writing } from '../../data/posts';
 import { profile } from '../../data/profile';
@@ -12,13 +14,14 @@ const years = [...Map.groupBy(posts, (post) => post.data.date.getUTCFullYear())]
 
 <Base title={writing.title} description={writing.description}>
   {/* A short list would leave the bottom of the screen bare, so the page fills the screen and the footer sits at its foot. */}
-  <div class="flex min-h-dvh flex-col">
-    <div class="graph-paper border-b border-border pb-12 md:pb-16">
+  <div class="isolate flex min-h-dvh flex-col">
+    <div class="relative pb-32 md:pb-20">
+      <BentGrid />
       <header class="mx-auto flex max-w-3xl flex-col gap-4 px-5 pt-10 md:pt-16">
-        <nav aria-label="Breadcrumb" class="text-base text-muted-foreground">
+        <nav aria-label="Breadcrumb" data-over-grid class="w-fit text-base text-muted-foreground">
           <a href="/" class="ink-link font-medium text-foreground">{profile.name}</a> / Writing
         </nav>
-        <h1 class="text-3xl text-balance md:text-4xl">{writing.heading}</h1>
+        <h1 data-over-grid class="text-3xl text-balance md:text-4xl">{writing.heading}</h1>
       </header>
     </div>
 
@@ -28,17 +31,17 @@ const years = [...Map.groupBy(posts, (post) => post.data.date.getUTCFullYear())]
           <p class="mt-12 text-muted-foreground">Nothing published yet.</p>
         ) : (
           years.map(([year, posts]) => (
-            <section class={`mt-12 ${sectionGrid}`} aria-label={String(year)}>
-              <p class={`${sectionLabel} tabular-nums`}>{year}</p>
+            <section class={`mt-12 first:mt-0 ${sectionGrid}`} aria-label={String(year)}>
+              <p data-over-grid class={`${sectionLabel} tabular-nums`}>{year}</p>
               <ul class="flex flex-col gap-6">
                 {posts.map((post) => (
                   <li>
-                    <h2 class="text-xl">
+                    <h2 data-over-grid class="text-xl">
                       <a href={postUrl(post)} class="ink-link">
                         {post.data.title}
                       </a>
                     </h2>
-                    <p class="mt-1 text-pretty text-muted-foreground">{post.data.description}</p>
+                    <p data-over-grid class="mt-1 text-pretty text-muted-foreground">{post.data.description}</p>
                   </li>
                 ))}
               </ul>
@@ -48,8 +51,16 @@ const years = [...Map.groupBy(posts, (post) => post.data.date.getUTCFullYear())]
       }
     </main>
 
-    <div class="mx-auto w-full max-w-3xl px-5 pb-16">
+    <div class="mx-auto w-full max-w-3xl px-5">
       <Contact class="mt-24" />
     </div>
+    <Riverbed />
   </div>
 </Base>
+
+<script>
+  import '../../scripts/bent-grid';
+  import { whenNear } from '../../scripts/near';
+
+  whenNear('[data-riverbed]', () => import('../../scripts/riverbed'));
+</script>

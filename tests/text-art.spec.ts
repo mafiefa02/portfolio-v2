@@ -14,6 +14,8 @@ const scenes = [
   ['the travel map', '/', '[data-map]'],
   ['the bakso', '/', '[data-bakso]'],
   ['the riverbed', '/', '[data-riverbed]'],
+  ['the bent grid', '/blog/', '[data-bent-grid]'],
+  ['the riverbed under a post', '/blog/how-this-blog-works/', '[data-riverbed]'],
   ['the 404', '/nowhere', '[data-lost]'],
 ] as const;
 
@@ -89,6 +91,22 @@ test('picking a city sends the plane there', async ({ page }) => {
   await expect.poll(() => drawn(art)).toContain('=>');
   await fly('Jakarta');
   await expect.poll(() => drawn(art)).toContain('<=');
+});
+
+test('the ball on the writing page follows the pointer, and links over the grid still work', async ({ page }) => {
+  await page.goto('/blog/');
+  const art = await show(page, '[data-bent-grid]');
+  const column = () =>
+    art
+      .locator('pre')
+      .first()
+      .evaluate((el) => Math.min(...el.textContent!.split('\n').map((line) => line.search(/\S/)).filter((at) => at >= 0)));
+  await page.mouse.move(1150, 60);
+  await expect.poll(column).toBeGreaterThan(150);
+  await page.mouse.move(130, 60);
+  await expect.poll(column).toBeLessThan(40);
+  await page.getByRole('link', { name: 'Afief Abdurrahman' }).click();
+  await expect(page).toHaveURL('/');
 });
 
 test('without JavaScript the scenes step aside and the cities become a list', async ({ browser }) => {

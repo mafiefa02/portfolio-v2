@@ -19,7 +19,7 @@ if (art && time && call) {
       river ??= new River(cols, hour);
       river.draw(grid, { hour, moon: moonPhase(now.getTime()), dark }, dt);
 
-      const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const clock = now.toTimeString().slice(0, 5);
       if (time.dateTime === clock) return;
       time.dateTime = clock;
       time.textContent = `${clock} · ${timeOfDay(hour)}`;
