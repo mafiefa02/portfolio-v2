@@ -2,7 +2,9 @@ import { Grid, ROWS, River, hash, moonPhase, timeOfDay } from './river-scene';
 
 const root = document.querySelector<HTMLElement>('[data-river]');
 const art = root?.querySelector<HTMLElement>('[data-river-art]');
-const [ink, glow] = art?.children ?? [];
+/** One layer of text for each `INK`, in its order. */
+const layers = [...(art?.children ?? [])];
+const ruler = layers[0];
 const time = root?.querySelector('time');
 const call = root?.querySelector<HTMLElement>('[data-call]');
 
@@ -10,7 +12,7 @@ const call = root?.querySelector<HTMLElement>('[data-call]');
 const FADE = { top: 4, bottom: 9 };
 const FRAME_MS = 1000 / 30;
 
-if (root && art && ink && glow && time && call) {
+if (root && art && ruler && time && call) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let grid = new Grid(1);
   let river: River | null = null;
@@ -27,21 +29,18 @@ if (root && art && ink && glow && time && call) {
     const dark = document.documentElement.classList.contains('dark');
     river.draw(grid, { hour, moon: moonPhase(now.getTime()), dark }, dt);
 
-    const layers = ['', ''];
+    const text = layers.map(() => '');
     for (let y = 0; y < ROWS; y++) {
       const edge = Math.min(1, (y + 0.5) / FADE.top, (ROWS - y - 0.5) / FADE.bottom);
       const kept = edge * edge * (3 - 2 * edge);
       for (let x = 0; x < grid.cols; x++) {
         const i = y * grid.cols + x;
         const char = hash(x + 31, y + 57) < kept ? grid.chars[i]! : ' ';
-        layers[0] += grid.accent[i] ? ' ' : char;
-        layers[1] += grid.accent[i] ? char : ' ';
+        for (let ink = 0; ink < text.length; ink++) text[ink] += grid.inks[i] === ink ? char : ' ';
       }
-      layers[0] += '\n';
-      layers[1] += '\n';
+      for (let ink = 0; ink < text.length; ink++) text[ink] += '\n';
     }
-    ink.textContent = layers[0]!;
-    glow.textContent = layers[1]!;
+    layers.forEach((layer, ink) => (layer.textContent = text[ink]!));
 
     const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     if (time.dateTime === clock) return;
@@ -63,9 +62,9 @@ if (root && art && ink && glow && time && call) {
   };
 
   const fit = () => {
-    ink.textContent = '0'.repeat(100);
+    ruler.textContent = '0'.repeat(100);
     const range = document.createRange();
-    range.selectNodeContents(ink);
+    range.selectNodeContents(ruler);
     const cols = Math.ceil(art.clientWidth / (range.getBoundingClientRect().width / 100));
     if (!Number.isFinite(cols) || cols < 1) return;
     if (cols !== grid.cols) grid = new Grid(cols);

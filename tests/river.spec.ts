@@ -6,7 +6,7 @@ const art = '[data-river-art]';
 const text = (page: Page) => page.locator(art).evaluate((el) => el.textContent!);
 /** How much of the scene glows in the accent. */
 const glowing = (page: Page) =>
-  page.locator(`${art} > pre`).last().evaluate((el) => el.textContent!.replace(/\s/g, '').length);
+  page.locator(`${art} > .river-glow`).evaluate((el) => el.textContent!.replace(/\s/g, '').length);
 
 async function openAt(page: Page, time: string) {
   await page.clock.setFixedTime(new Date(time));

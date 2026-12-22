@@ -396,8 +396,12 @@ html[data-smooth] {
   font: inherit;
   font-variant-ligatures: none;
 }
-.river-art > pre + pre {
+.river-art > .river-glow {
   font-weight: 700;
+}
+/* Quiet enough that the dolphins, the houses and the light come forward. */
+.river-far {
+  color: color-mix(in oklab, var(--foreground) 48%, transparent);
 }
 
 /* Hero entrance: plays once on load, so it can afford a stagger. */

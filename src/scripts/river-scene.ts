@@ -54,42 +54,46 @@ const inSky = (hour: number) =>
     ? { sun: true, crossed: (hour - 5.6) / 12.8 }
     : { sun: false, crossed: ((hour + 5.6) % 24) / 11.2 };
 
-/** Text in two inks: the page's own colour, and the accent for anything that glows. */
+/** `page` for what the eye should find, `glow` for light in the accent, `far` for the quiet background. */
+export const INK = { page: 0, glow: 1, far: 2 } as const;
+type Ink = (typeof INK)[keyof typeof INK];
+
+/** One character and one ink for each cell. */
 export class Grid {
   readonly cols: number;
   readonly chars: string[];
-  readonly accent: Uint8Array;
+  readonly inks: Uint8Array;
   constructor(cols: number) {
     this.cols = cols;
     this.chars = new Array<string>(cols * ROWS).fill(' ');
-    this.accent = new Uint8Array(cols * ROWS);
+    this.inks = new Uint8Array(cols * ROWS);
   }
   clear() {
     this.chars.fill(' ');
-    this.accent.fill(0);
+    this.inks.fill(INK.page);
   }
-  put(x: number, y: number, char: string, accent = false) {
+  put(x: number, y: number, char: string, ink: Ink = INK.page) {
     const col = Math.round(x);
     const row = Math.round(y);
     if (col < 0 || row < 0 || col >= this.cols || row >= ROWS) return;
     this.chars[row * this.cols + col] = char;
-    this.accent[row * this.cols + col] = accent ? 1 : 0;
+    this.inks[row * this.cols + col] = ink;
   }
   /** Mist and glow: more is always denser. */
-  glow(x: number, y: number, amount: number, accent = false) {
+  glow(x: number, y: number, amount: number, ink: Ink) {
     const level = Math.round(clamp(amount) * 12);
-    if (level > 0) this.put(x, y, RAMP[level]!, accent);
+    if (level > 0) this.put(x, y, RAMP[level]!, ink);
   }
   /** A lit solid. On a light page ink is shadow, so the ramp flips. */
   solid(x: number, y: number, light: number, dark: boolean) {
     const l = clamp(light);
     this.put(x, y, RAMP[clamp(Math.round((dark ? 0.12 + 0.88 * l : 1 - 0.86 * l) * 12), 1, 12)]!);
   }
-  /** Spaces inside `art` stay see-through. Characters in `lamp` take the accent. */
+  /** Spaces inside `art` stay see-through. Characters in `lamp` glow. */
   stamp(x: number, y: number, art: readonly string[], lamp = '') {
     art.forEach((line, row) => {
       [...line].forEach((char, col) => {
-        if (char !== ' ') this.put(x + col, y + row, char, lamp.includes(char));
+        if (char !== ' ') this.put(x + col, y + row, char, lamp.includes(char) ? INK.glow : INK.page);
       });
     });
   }
@@ -195,7 +199,7 @@ export class River {
           const band =
             low * ((row - 6) / (WATER - 6)) * Math.exp(-off * off) * 1.25 -
             (1 - noise(col * 0.07 + t * 0.05, row * 1.7)) * 0.75;
-          if (band > 0.02) g.put(col, row, band > 0.42 ? '=' : band > 0.2 ? '~' : '-', true);
+          if (band > 0.02) g.put(col, row, band > 0.42 ? '=' : band > 0.2 ? '~' : '-', INK.glow);
         }
 
     if (day > 0.02)
@@ -208,7 +212,7 @@ export class River {
             Math.abs(row - 12) * 0.006 -
             // Thinner toward the top, so they trail off under the hero.
             Math.max(0, 8 - row) * 0.012;
-          if (cloud > 0) g.glow(col, row, 0.1 + cloud * 2.6);
+          if (cloud > 0) g.glow(col, row, 0.1 + cloud * 2.6, INK.far);
         }
 
     for (let row = Math.floor(y - r - 3); row < WATER; row++)
@@ -218,9 +222,9 @@ export class River {
         const q = Math.hypot(dx, dy);
         if (sun) {
           const ray = (((Math.atan2(dy, dx) + t * 0.12) / TAU) * 12 + 24) % 1;
-          if (q < r) g.glow(col, row, 1 - (q / r) ** 4 * 0.35, true);
+          if (q < r) g.glow(col, row, 1 - (q / r) ** 4 * 0.35, INK.glow);
           else if (day > 0.5 && low < 0.5 && ray < 0.3 && q > r + 1 && q < r + 2.6 + Math.sin(t * 1.5) * 0.5)
-            g.put(col, row, q < r + 1.9 ? '*' : '.', true);
+            g.put(col, row, q < r + 1.9 ? '*' : '.', INK.glow);
         } else if (q < r) {
           const edge = Math.cos(moon * TAU) * Math.sqrt(Math.max(0, 1 - (dy / r) ** 2));
           const lit = moon < 0.5 ? dx / r > edge : dx / r < -edge;
@@ -250,7 +254,7 @@ export class River {
       for (let up = 0; up < height; up++) {
         const leaf = hash(col, up + 20);
         const crown = hash(col, 1) < 0.5 ? '^' : 'n';
-        g.put(col, WATER - 1 - up, up > height - 1 ? crown : leaf < 0.45 ? ':' : leaf < 0.7 ? '.' : ' ');
+        g.put(col, WATER - 1 - up, up > height - 1 ? crown : leaf < 0.45 ? ':' : leaf < 0.7 ? '.' : ' ', INK.far);
       }
     }
     if (day < 0.4)
@@ -260,7 +264,7 @@ export class River {
             hash(i, 31) * g.cols + Math.sin(t * 0.5 + i) * 2,
             WATER - 1.5 - hash(i, 32) * 4 + Math.sin(t * 0.7 + i * 3),
             '*',
-            true,
+            INK.glow,
           );
 
     const left = Math.floor(g.cols * 0.11);
@@ -277,7 +281,7 @@ export class River {
       g.stamp(house.x, WATER - 5, HOUSE, lamp ? '[]' : '');
       if (lamp)
         for (let y = 0; y < 4; y++)
-          if (Math.sin(t * 2 + y * 2 + house.x) > -0.4) g.put(house.x + 1 + (y % 2), WATER + y, '-', true);
+          if (Math.sin(t * 2 + y * 2 + house.x) > -0.4) g.put(house.x + 1 + (y % 2), WATER + y, '-', INK.glow);
     }
   }
 
@@ -294,8 +298,8 @@ export class River {
           noise(col * 0.2 + t * 0.4, row * 1.3) * 0.9;
         if (Math.abs(col * CELL - x) < width && wave > -0.55 + high * 1.1 + (1 - power) * 1.5) {
           const [crest, swell, flat] = sun ? '=~-' : '#=~';
-          g.put(col, row, (wave > 1 ? crest : wave > 0.2 ? swell : flat)!, sun);
-        } else if (wave > 1) g.put(col, row, wave > 1.75 ? '~' : '-');
+          g.put(col, row, (wave > 1 ? crest : wave > 0.2 ? swell : flat)!, sun ? INK.glow : INK.page);
+        } else if (wave > 1) g.put(col, row, wave > 1.75 ? '~' : '-', INK.far);
       }
     }
     if (mist > 0.03)
@@ -303,7 +307,7 @@ export class River {
         for (let col = 0; col < g.cols; col++) {
           const fog =
             cloudy(col * 0.06 - t * 0.09, row * 0.33 + t * 0.03) * mist - 0.4 - Math.abs(row - WATER - 1) * 0.022;
-          if (fog > 0) g.put(col, row, fog > 0.13 ? ':' : fog > 0.05 ? '.' : ' ');
+          if (fog > 0) g.put(col, row, fog > 0.13 ? ':' : fog > 0.05 ? '.' : ' ', INK.far);
         }
   }
 
@@ -313,7 +317,7 @@ export class River {
     const y = WATER + 4 + Math.round(Math.sin(t * 1.4) * 0.4);
     g.stamp(x, y - 2, BOAT, lamp ? 'o' : '');
     for (let i = 0; i < 9; i++)
-      if (Math.sin(t * 7 + i * 1.7) > -0.2) g.put(x - i * 1.6, y, i < 3 ? '=' : i < 6 ? '~' : '-');
+      if (Math.sin(t * 7 + i * 1.7) > -0.2) g.put(x - i * 1.6, y, i < 3 ? '=' : i < 6 ? '~' : '-', INK.far);
   }
 
   #pesut(g: Grid, dark: boolean, dt: number) {
