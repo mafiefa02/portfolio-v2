@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "node scripts/build-map.ts --check && astro check && astro build && node scripts/check-budget.ts && node scripts/check-content.ts && node scripts/check-seo.ts",
+    "build:og": "node scripts/build-og.ts",
     "preview": "astro preview",
     "check": "astro check",
     "test:e2e": "DRAFTS=1 astro build && playwright test",
