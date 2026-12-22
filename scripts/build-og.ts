@@ -10,7 +10,8 @@ import { chromium } from '@playwright/test';
 import tokens from '@afiefabd/design/tokens.json' with { type: 'json' };
 import { profile } from '../src/data/profile.ts';
 import { SITE } from '../src/data/site.ts';
-import { Grid, INK, ROWS, River } from '../src/scripts/river-scene.ts';
+import { ROWS, River } from '../src/scripts/river-scene.ts';
+import { Grid, INK } from '../src/scripts/text-art.ts';
 
 const OUT = fileURLToPath(new URL('../public/og.png', import.meta.url));
 const WIDTH = 1200;
@@ -20,7 +21,7 @@ const COLS = Math.ceil(WIDTH / (FONT * 0.6));
 /** Dusk, with the sun just over the trees. */
 const SKY = { hour: 17.7, moon: 0.5, dark: true };
 
-const grid = new Grid(COLS);
+const grid = new Grid(COLS, ROWS);
 const river = new River(COLS, SKY.hour);
 const run = (seconds: number) => {
   for (let i = 0; i < seconds * 30; i++) river.draw(grid, SKY, 1 / 30);

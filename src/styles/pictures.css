@@ -300,16 +300,6 @@
   opacity: 1;
 }
 
-@keyframes map-ring {
-  from {
-    opacity: 0.4;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.2);
-  }
-}
 @keyframes map-label {
   from {
     opacity: 0;
@@ -317,21 +307,15 @@
   }
 }
 @container style(--seen: 0) {
-  .map-figure :is(.map-dot, [data-city]),
+  .map-figure [data-city],
   .slip .slip-line {
     opacity: 0;
   }
 }
 @container style(--seen: 1) {
-  .map-dot {
-    animation: pic-pop 300ms var(--ease-out) calc(var(--i) * 40ms) both;
-  }
   /* `translate`, not `transform`: each label's own transform places it. */
   .map-figure [data-city] {
     animation: map-label 200ms var(--ease-out) calc(var(--i) * 40ms + 120ms) both;
-  }
-  .map-dot-home::after {
-    animation: map-ring 900ms var(--ease-out) 520ms;
   }
   .slip-line {
     --rise: 4px;
