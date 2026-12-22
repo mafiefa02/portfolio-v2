@@ -35,7 +35,8 @@ export const wave = (x: number, y: number, t: number, near = 0) =>
 
 /** `page` for what the eye should find, `glow` for light in the accent, `far` for the quiet background. */
 export const INK = { page: 0, glow: 1, far: 2 } as const;
-type Ink = (typeof INK)[keyof typeof INK];
+/** Which of the scene's layers a cell is on: an `INK`, or a scene's own layers. */
+type Ink = number;
 
 /** One character and one ink for each cell. */
 export class Grid {

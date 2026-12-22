@@ -1,0 +1,12 @@
+---
+// One layer per brightness. bent-grid.ts picks a cell's layer by its place here:
+// the ball, five greys from faint to clear, then three strengths of the accent.
+const greys = [0.09, 0.14, 0.21, 0.3, 0.42];
+const accents = [0.45, 0.7, 1];
+---
+
+<div data-bent-grid class="text-art bent-grid needs-script" aria-hidden="true">
+  <pre></pre>
+  {greys.map((opacity) => <pre style={`opacity:${opacity}`} />)}
+  {accents.map((opacity) => <pre class="text-accent-text" style={`opacity:${opacity}`} />)}
+</div>

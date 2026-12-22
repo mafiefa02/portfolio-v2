@@ -4,7 +4,7 @@ description: A tour of the blog on this site, written with every feature it has,
 date: 2026-12-20
 ---
 
-This blog lives inside the same Astro app as the rest of the site. A post is a Markdown file, the build turns it into plain HTML, and the page you are reading downloads about a kilobyte of JavaScript. This first post doubles as a test page: it uses every feature the blog has.
+This blog lives inside the same Astro app as the rest of the site. A post is a Markdown file, the build turns it into plain HTML, and the page you are reading starts with less than 3 KB of JavaScript. This first post doubles as a test page: it uses every feature the blog has.
 
 ## Writing a post
 
@@ -58,11 +58,11 @@ It runs on scroll, at most once per frame. A heading counts as read once it pass
 
 Every page has a budget, and the build fails when a page goes over it:
 
-- **6 KB** of JavaScript on first load, counted per page.
+- **8 KB** of JavaScript on first load, counted per page.
 - **30 KB** of HTML.
 - **4 KB** for each piece of JavaScript that loads later.
 
-This page uses about 1 KB of its 6 KB.
+This page uses about 2.6 KB of its 8 KB. The riverbed at the bottom adds about 3 KB, and only once you scroll near it.
 
 ---
 

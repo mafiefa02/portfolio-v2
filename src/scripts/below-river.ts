@@ -1,3 +1,5 @@
+import { whenNear } from './near.ts';
+
 const float = document.querySelector<HTMLElement>('[data-float-contact]');
 const anchors = [
   document.querySelector('header [href="#contact"]'),
@@ -13,23 +15,7 @@ if (float && anchors.every(Boolean)) {
   for (const anchor of anchors) watch.observe(anchor!);
 }
 
-const later: [selector: string, load: () => Promise<unknown>][] = [
-  ['[data-climb]', () => import('./valorant')],
-  ['[data-map]', () => import('./travel-map')],
-  ['[data-bakso]', () => import('./bakso')],
-  ['[data-riverbed]', () => import('./riverbed')],
-];
-for (const [selector, load] of later) {
-  const part = document.querySelector(selector);
-  if (!part) continue;
-  new IntersectionObserver(
-    (entries, near) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      near.disconnect();
-      load();
-    },
-    { rootMargin: '50%' },
-  ).observe(part);
-}
-
-export {};
+whenNear('[data-climb]', () => import('./valorant'));
+whenNear('[data-map]', () => import('./travel-map'));
+whenNear('[data-bakso]', () => import('./bakso'));
+whenNear('[data-riverbed]', () => import('./riverbed'));

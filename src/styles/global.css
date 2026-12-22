@@ -335,7 +335,6 @@ html[data-smooth] {
 .s-draw {
   stroke: var(--input);
 }
-.graph-paper,
 .graph-fade::before {
   background-image:
     linear-gradient(to right, color-mix(in oklab, var(--primary) var(--grid-alpha), transparent) 1px, transparent 1px),
@@ -426,6 +425,15 @@ html[data-smooth] {
 .bakso-art {
   --cols: 58;
   --rows: 31;
+}
+
+.bent-grid {
+  position: absolute;
+  inset: 0 0 -6rem;
+  z-index: -1;
+  font-size: 11px;
+  cursor: default;
+  mask-image: linear-gradient(black 60%, transparent 97%);
 }
 
 /* Hero entrance: plays once on load, so it can afford a stagger. */
