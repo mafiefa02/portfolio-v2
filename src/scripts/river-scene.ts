@@ -2,39 +2,13 @@
 // the light: sunrise at six and sunset at eighteen, as in Samarinda all year.
 // A visitor's own sunrise would need their location, and the page never asks.
 
-export const ROWS = 46;
-/** A character's width over its height, in JetBrains Mono at line-height 1. */
-const CELL = 0.6;
-const WATER = 24;
-const TAU = Math.PI * 2;
-const RAMP = ' .,:;=+*oa#%@';
+import { CELL, INK, TAU, cloudy, disc, girth, hash, noise, smooth, wave, type Grid } from './text-art.ts';
 
-const clamp = (v: number, min = 0, max = 1) => Math.max(min, Math.min(max, v));
-const smooth = (from: number, to: number, v: number) => {
-  const t = clamp((v - from) / (to - from));
-  return t * t * (3 - 2 * t);
-};
+export const ROWS = 46;
+const WATER = 24;
+
 /** 1 at the centre hour, easing to 0 `width` hours either side. */
 const around = (centre: number, width: number, v: number) => 1 - smooth(0, 1, Math.abs(v - centre) / width);
-
-/** A fixed random number for a cell, so the forest and the stars never move. */
-export function hash(x: number, y: number) {
-  let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  return ((n ^ (n >>> 16)) >>> 0) / 2 ** 32;
-}
-
-function noise(x: number, y: number) {
-  const i = Math.floor(x);
-  const j = Math.floor(y);
-  const u = smooth(0, 1, x - i);
-  const v = smooth(0, 1, y - j);
-  const top = hash(i, j) * (1 - u) + hash(i + 1, j) * u;
-  const bottom = hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u;
-  return top * (1 - v) + bottom * v;
-}
-const cloudy = (x: number, y: number) =>
-  noise(x, y) * 0.55 + noise(x * 2.1 + 9, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3 + 7) * 0.15;
 
 /** 0 is a new moon, 0.5 a full one. Counted from the new moon of 6 January 2000. */
 export function moonPhase(ms: number) {
@@ -54,51 +28,6 @@ const inSky = (hour: number) =>
     ? { sun: true, crossed: (hour - 5.6) / 12.8 }
     : { sun: false, crossed: ((hour + 5.6) % 24) / 11.2 };
 
-/** `page` for what the eye should find, `glow` for light in the accent, `far` for the quiet background. */
-export const INK = { page: 0, glow: 1, far: 2 } as const;
-type Ink = (typeof INK)[keyof typeof INK];
-
-/** One character and one ink for each cell. */
-export class Grid {
-  readonly cols: number;
-  readonly chars: string[];
-  readonly inks: Uint8Array;
-  constructor(cols: number) {
-    this.cols = cols;
-    this.chars = new Array<string>(cols * ROWS).fill(' ');
-    this.inks = new Uint8Array(cols * ROWS);
-  }
-  clear() {
-    this.chars.fill(' ');
-    this.inks.fill(INK.page);
-  }
-  put(x: number, y: number, char: string, ink: Ink = INK.page) {
-    const col = Math.round(x);
-    const row = Math.round(y);
-    if (col < 0 || row < 0 || col >= this.cols || row >= ROWS) return;
-    this.chars[row * this.cols + col] = char;
-    this.inks[row * this.cols + col] = ink;
-  }
-  /** Mist and glow: more is always denser. */
-  glow(x: number, y: number, amount: number, ink: Ink) {
-    const level = Math.round(clamp(amount) * 12);
-    if (level > 0) this.put(x, y, RAMP[level]!, ink);
-  }
-  /** A lit solid. On a light page ink is shadow, so the ramp flips. */
-  solid(x: number, y: number, light: number, dark: boolean) {
-    const l = clamp(light);
-    this.put(x, y, RAMP[clamp(Math.round((dark ? 0.12 + 0.88 * l : 1 - 0.86 * l) * 12), 1, 12)]!);
-  }
-  /** Spaces inside `art` stay see-through. Characters in `lamp` glow. */
-  stamp(x: number, y: number, art: readonly string[], lamp = '') {
-    art.forEach((line, row) => {
-      [...line].forEach((char, col) => {
-        if (char !== ' ') this.put(x + col, y + row, char, lamp.includes(char) ? INK.glow : INK.page);
-      });
-    });
-  }
-}
-
 type Jump = { x: number; dir: 1 | -1; size: number; at: number; left: boolean; landed: boolean };
 type Drop = { x: number; y: number; vx: number; vy: number };
 /** `hour` runs 0 to 24, `moon` is a `moonPhase`. */
@@ -116,9 +45,6 @@ const CRATERS = [
 ] as const;
 
 const SPINE = 22;
-/** The round forehead that sets a pesut apart, then a long taper to the tail. */
-const girth = (u: number) =>
-  u < 0.12 ? 1.15 + u * 8.5 : u < 0.4 ? 2.15 : 2.15 * (1 - (u - 0.4) / 0.6) ** 0.8 + 0.22;
 
 export class River {
   #time = 3;
@@ -292,14 +218,11 @@ export class River {
       const near = (row - WATER) / (ROWS - WATER);
       const width = (2.4 + near * 5 + Math.sin(row * 2.1 + t * 2.6) * 1.5) * (1 + high * 1.6 + low * 0.5);
       for (let col = 0; col < g.cols; col++) {
-        const wave =
-          Math.sin(col * (0.55 - 0.33 * near) + t * (1.1 + near) + row * 1.9) +
-          Math.sin(col * 0.19 - t * 0.8 + row * 2.7) * 0.8 +
-          noise(col * 0.2 + t * 0.4, row * 1.3) * 0.9;
-        if (Math.abs(col * CELL - x) < width && wave > -0.55 + high * 1.1 + (1 - power) * 1.5) {
-          const [crest, swell, flat] = sun ? '=~-' : '#=~';
-          g.put(col, row, (wave > 1 ? crest : wave > 0.2 ? swell : flat)!, sun ? INK.glow : INK.page);
-        } else if (wave > 1) g.put(col, row, wave > 1.75 ? '~' : '-', INK.far);
+        const swell = wave(col, row, t, near);
+        if (Math.abs(col * CELL - x) < width && swell > -0.55 + high * 1.1 + (1 - power) * 1.5) {
+          const [crest, slope, flat] = sun ? '=~-' : '#=~';
+          g.put(col, row, (swell > 1 ? crest : swell > 0.2 ? slope : flat)!, sun ? INK.glow : INK.page);
+        } else if (swell > 1) g.put(col, row, swell > 1.75 ? '~' : '-', INK.far);
       }
     }
     if (mist > 0.03)
@@ -363,34 +286,27 @@ export class River {
       const l = Math.hypot(dx, dy) || 1;
       return { ...spine[i]!, tx: dx / l, ty: dy / l, nx: (dy / l) * dir, ny: (-dx / l) * dir };
     };
-    /** Every cell of a disc that is above the water. */
-    const disc = (cx: number, cy: number, r: number, paint: (x: number, y: number, dx: number, dy: number) => void) => {
-      for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(WATER, cy + r + 1); y++)
-        for (let x = Math.floor((cx - r) / CELL); x <= (cx + r) / CELL + 1; x++) {
-          const dx = x * CELL - cx;
-          const dy = y - cy;
-          if (dx * dx + dy * dy <= r * r) paint(x, y, dx / r, dy / r);
-        }
-    };
+    const above: typeof disc = (cx, cy, r, paint) =>
+      disc(cx, cy, r, (x, y, dx, dy) => y <= WATER && paint(x, y, dx, dy));
     const fin = (i: number, side: 1 | -1, back: number, length: number, r: number) => {
       const p = joint(i);
       for (let k = 0; k <= 1; k += 0.12) {
         const out = side * (p.r * 0.8 + k * length * size);
         const lag = k * back * size;
-        disc(p.x + p.nx * out - p.tx * lag, p.y + p.ny * out - p.ty * lag, r * size * (1 - k * 0.55), (x, y) =>
+        above(p.x + p.nx * out - p.tx * lag, p.y + p.ny * out - p.ty * lag, r * size * (1 - k * 0.55), (x, y) =>
           g.solid(x, y, 0.42, dark),
         );
       }
     };
 
     // An empty cell all round, so the body reads against the forest.
-    for (const p of spine) disc(p.x, p.y, p.r + 0.9, (x, y) => y < WATER && g.put(x, y, ' '));
+    for (const p of spine) above(p.x, p.y, p.r + 0.9, (x, y) => y < WATER && g.put(x, y, ' '));
     fin(SPINE, 1, 1.7, 2, 0.6);
     fin(SPINE, -1, 1.7, 1.7, 0.6);
     fin(13, 1, 1.1, 0.9, 0.62);
     for (let i = SPINE; i >= 0; i--) {
       const p = joint(i);
-      disc(p.x, p.y, p.r, (x, y, dx, dy) => {
+      above(p.x, p.y, p.r, (x, y, dx, dy) => {
         const back = dx * p.nx + dy * p.ny;
         g.solid(x, y, dark ? 0.62 + back * 0.36 : 0.5 - back * 0.42, dark);
       });

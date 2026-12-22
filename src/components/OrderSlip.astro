@@ -1,4 +1,5 @@
 ---
+import Bakso from './Bakso.astro';
 import { order } from '../data/off-the-clock';
 
 // An order slip. The dashed rules are the only chrome, no card. The bracketed
@@ -7,30 +8,33 @@ const after = order.length + 2;
 const line = (i: number) => `--i:${i}`;
 ---
 
-<div class="pic slip flex max-w-[26rem] flex-col gap-3 font-mono text-sm">
-  <div class="slip-line flex items-baseline justify-between gap-4 text-xs text-muted-foreground" style={line(0)}>
-    <span>[warung name?]</span>
-    <span class="tabular-nums">[any given evening]</span>
-  </div>
-  <div class="slip-line border-t border-dashed border-input" style={line(1)}></div>
-  <ul class="flex flex-col gap-2">
-    {
-      order.map((item, i) => (
-        <li class="slip-line flex items-baseline gap-3" style={line(i + 2)}>
-          <span class="min-w-10 shrink-0 whitespace-nowrap tabular-nums text-foreground">{item.qty}</span>
-          <span class="text-foreground">{item.name}</span>
-          {item.note && <span class="text-muted-foreground">· {item.note}</span>}
-        </li>
-      ))
-    }
-  </ul>
-  <div class="slip-line border-t border-dashed border-input" style={line(after)}></div>
-  <div class="slip-line flex items-baseline justify-between gap-4" style={line(after + 1)}>
-    <span class="text-muted-foreground">spice level</span>
-    <span class="text-end text-foreground">as high as they will go</span>
-  </div>
-  <div class="slip-line flex items-baseline justify-between gap-4 text-xs text-muted-foreground" style={line(after + 2)}>
-    <span>total</span>
-    <span class="tabular-nums">[?]</span>
+<div class="flex flex-col items-center gap-6 sm:flex-row sm:gap-5">
+  <Bakso />
+  <div class="pic slip flex w-full max-w-[26rem] flex-col gap-3 font-mono text-sm">
+    <div class="slip-line flex items-baseline justify-between gap-4 text-xs text-muted-foreground" style={line(0)}>
+      <span>[warung name?]</span>
+      <span class="tabular-nums">[any given evening]</span>
+    </div>
+    <div class="slip-line border-t border-dashed border-input" style={line(1)}></div>
+    <ul class="flex flex-col gap-2">
+      {
+        order.map((item, i) => (
+          <li class="slip-line flex items-baseline gap-3" style={line(i + 2)}>
+            <span class="min-w-10 shrink-0 whitespace-nowrap tabular-nums text-foreground">{item.qty}</span>
+            <span class="text-foreground">{item.name}</span>
+            {item.note && <span class="text-muted-foreground">· {item.note}</span>}
+          </li>
+        ))
+      }
+    </ul>
+    <div class="slip-line border-t border-dashed border-input" style={line(after)}></div>
+    <div class="slip-line flex items-baseline justify-between gap-4" style={line(after + 1)}>
+      <span class="text-muted-foreground">spice level</span>
+      <span class="text-end text-foreground">as high as they will go</span>
+    </div>
+    <div class="slip-line flex items-baseline justify-between gap-4 text-xs text-muted-foreground" style={line(after + 2)}>
+      <span>total</span>
+      <span class="tabular-nums">[?]</span>
+    </div>
   </div>
 </div>

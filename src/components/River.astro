@@ -1,21 +1,19 @@
-<section data-river class="river" aria-labelledby="river-title">
+---
+import TextArt from './TextArt.astro';
+---
+
+<section data-river class="needs-script" aria-labelledby="river-title">
   <h2 id="river-title" class="sr-only">Pesut in the Mahakam river, at your local time</h2>
-  <div
+  <TextArt
     data-river-art
     class="river-art"
-    role="img"
-    aria-label="Pesut, the round-headed dolphins of the Mahakam, leaping past stilt houses and forest"
-  >
-    <pre></pre>
-    <pre class="river-glow text-accent-text"></pre>
-    <pre class="river-far"></pre>
-  </div>
+    label="Pesut, the round-headed dolphins of the Mahakam, leaping past stilt houses and forest"
+  />
   <p class="flex h-control items-center justify-center gap-[1ch] font-mono text-xs text-muted-foreground">
     <time class="tabular-nums"></time>
     <span data-call hidden>· <button type="button" class="press hit ink-link py-1 text-accent-text">call a dolphin</button></span>
   </p>
 </section>
-<noscript><style is:inline>.river { display: none }</style></noscript>
 <script>
   import '../scripts/river';
 </script>

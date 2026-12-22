@@ -335,22 +335,6 @@ html[data-smooth] {
 .s-draw {
   stroke: var(--input);
 }
-.map-dot {
-  translate: -50% -50%;
-  background-color: var(--primary);
-}
-.map-dot-home {
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 20%, transparent);
-}
-.map-dot-home::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background-color: var(--primary);
-  opacity: 0;
-}
-
 .graph-paper,
 .graph-fade::before {
   background-image:
@@ -373,35 +357,75 @@ html[data-smooth] {
   mask-image: linear-gradient(black 55%, transparent);
 }
 
-/* The river scene, edge to edge. river.ts draws 46 rows of text at line-height
-   1, so 46em is its height before the script has drawn a thing. */
-.river-art,
-.river-gap {
-  font-family: var(--font-mono);
-  font-size: clamp(8px, 2.22vw, 14px);
-  height: 46em;
-}
-.river-art {
+.text-art {
   position: relative;
   overflow: hidden;
+  font-family: var(--font-mono);
   line-height: 1;
   user-select: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.river-art > pre {
+.text-art > pre {
   position: absolute;
   inset: 0;
   margin: 0;
   font: inherit;
   font-variant-ligatures: none;
 }
-.river-art > .river-glow {
+.text-art > .text-art-glow {
   font-weight: 700;
 }
-/* Quiet enough that the dolphins, the houses and the light come forward. */
-.river-far {
+.text-art-far {
   color: color-mix(in oklab, var(--foreground) 48%, transparent);
+}
+@media (scripting: none) {
+  .needs-script,
+  .map-figure [data-map],
+  .map-hint {
+    display: none;
+  }
+  .map-figure .map-list {
+    display: block;
+  }
+}
+
+.river-art,
+.river-gap,
+.riverbed {
+  font-family: var(--font-mono);
+  font-size: clamp(8px, 2.22vw, 14px);
+}
+.river-art,
+.river-gap {
+  height: 46em;
+}
+.riverbed {
+  height: 38em;
+}
+/* It closes the page, so it sits quieter than the scenes that hold the eye. */
+.riverbed > pre:not(.text-art-glow) {
+  color: color-mix(in oklab, var(--foreground) 60%, transparent);
+}
+.riverbed > .text-art-far.text-art-far {
+  color: color-mix(in oklab, var(--foreground) 34%, transparent);
+}
+.riverbed > .text-art-glow {
+  opacity: 0.7;
+}
+.lost-art {
+  flex: 1;
+  font-size: clamp(7px, min(2vw, 1.5svh), 14px);
+  min-height: 37em;
+}
+
+.text-art-fit {
+  font-size: calc(100cqi / (var(--cols) * 0.6));
+  height: calc(var(--rows) * 1em);
+}
+.bakso-art {
+  --cols: 58;
+  --rows: 31;
 }
 
 /* Hero entrance: plays once on load, so it can afford a stagger. */
@@ -474,12 +498,22 @@ html[data-smooth] {
   }
 }
 
-.map-art-dark,
-.dark .map-art-light {
-  display: none;
+.map-art {
+  --cols: 120;
+  height: 100%;
 }
-.dark .map-art-dark {
-  display: block;
+@container map (width < 26rem) {
+  .map-art {
+    --cols: 76;
+  }
+}
+.map-city {
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .map-city:hover {
+    color: var(--accent-text);
+  }
 }
 
 /* The last guard on a label: whatever its name or where its dot sits, it can

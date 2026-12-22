@@ -5,6 +5,8 @@ test('the copy button confirms, then goes back to its copy icon', async ({ page 
 
   const button = page.locator('[data-copy-email]');
   await expect(button).toBeVisible();
+  await expect(page.locator('[data-copy-icon]')).toHaveCSS('opacity', '1');
+  await expect(page.locator('[data-check-icon]')).toHaveCSS('opacity', '0');
   await button.click();
 
   await expect(page.locator('[data-check-icon]')).toHaveAttribute('data-hidden', 'false');

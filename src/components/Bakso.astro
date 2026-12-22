@@ -1,0 +1,12 @@
+---
+import TextArt from './TextArt.astro';
+---
+
+<div data-bakso class="needs-script @container w-full max-w-[22rem] sm:max-w-[14.5rem]">
+  <TextArt class="text-art-fit bakso-art" label="A steaming bowl of bakso with a rooster painted on its side" />
+  <p class="flex h-control items-center justify-center gap-[1ch] font-mono text-xs text-muted-foreground">
+    <span aria-hidden="true">sambal <span data-level></span> ·</span>
+    <button type="button" class="press hit ink-link py-1 text-accent-text">more sambal</button>
+    <span class="sr-only" role="status"></span>
+  </p>
+</div>

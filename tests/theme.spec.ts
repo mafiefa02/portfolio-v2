@@ -131,26 +131,6 @@ test('the hero entrance still plays on the first paint', async ({ page }) => {
   expect(swapping).toBe(false);
 });
 
-for (const scheme of ['light', 'dark'] as const) {
-  test(`only the ${scheme} map art is fetched in ${scheme}`, async ({ page }) => {
-    const fetched: string[] = [];
-    page.on('request', (request) => {
-      const name = request.url().split('/').pop()!;
-      if (name.startsWith('indonesia')) fetched.push(name);
-    });
-    // Set it the way a returning visitor does, so the head script picks it up.
-    if (scheme === 'dark')
-      await page.addInitScript(() => {
-        localStorage.setItem('mode', 'dark');
-      });
-    await page.goto('/');
-    await page.locator('[data-map]').scrollIntoViewIfNeeded();
-    await expect.poll(() => fetched.length).toBe(1);
-    await page.waitForTimeout(500);
-    expect(fetched).toEqual([scheme === 'dark' ? 'indonesia-dark.svg' : 'indonesia.svg']);
-  });
-}
-
 for (const width of [320, 390]) {
   test(`at ${width}px the switch folds into one button that opens every option`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -200,12 +180,6 @@ test('the build ships no section marker', async () => {
 /* The contrast table. Every pair the page renders, measured from the built
    page's computed styles, in all eight combinations. */
 
-function rgb(hex: string) {
-  const h = hex.replace('#', '');
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
-  return `rgb(${r}, ${g}, ${b})`;
-}
-
 function luminance(parsed: number[]) {
   const [r, g, b] = parsed.map((v) => {
     const c = v / 255;
@@ -222,18 +196,6 @@ function ratio(a: string, b: string) {
 }
 
 type Pair = [name: string, need: number, fg: string, bg: string];
-
-/** Stands in for the land fill, which only the built SVG file knows. */
-const LAND = 'land';
-
-/** The land fill lives inside the external art, where no computed style reaches. */
-async function landFill(scheme: 'light' | 'dark') {
-  const file = fileURLToPath(
-    new URL(`../dist/indonesia${scheme === 'dark' ? '-dark' : ''}.svg`, import.meta.url),
-  );
-  const found = /fill="(#[0-9a-f]{6})"/.exec(await readFile(file, 'utf8'));
-  return found![1]!;
-}
 
 async function sample(page: Page): Promise<Pair[]> {
   const read = await page.evaluate(() => {
@@ -267,7 +229,6 @@ async function sample(page: Page): Promise<Pair[]> {
       accent: cs('footer a.ink-link', 'color'),
       ctaFill: cs('a[href="#contact"]', 'backgroundColor'),
       ctaLabel: cs('a[href="#contact"]', 'color'),
-      strong: cs('.map-dot', 'backgroundColor'),
       climb: cs('[data-climb] path', 'stroke'),
       agentBar: cs('[data-agent-bar]', 'backgroundColor'),
       cityLabel: cs('[data-city]:not(:has(span))', 'color'),
@@ -299,10 +260,9 @@ async function sample(page: Page): Promise<Pair[]> {
     ['Wordle solved letter on primary', 4.5, read.correct.label, read.correct.fill],
     ['Wordle present letter on its tile', 4.5, read.present.label, read.present.fill],
     ['lint cross on picture frame', 3, read.lintX, read.surface],
-    ['map label on land', 4.5, read.cityLabel, LAND],
-    ['home label on land', 4.5, read.homeLabel, LAND],
-    ['· home suffix on land', 4.5, read.homeSuffix, LAND],
-    ['map dot on land', 3, read.strong, LAND],
+    ['map label on page', 4.5, read.cityLabel, read.bg],
+    ['home label on page', 4.5, read.homeLabel, read.bg],
+    ['· home suffix on page', 4.5, read.homeSuffix, read.bg],
     ['rank line on page', 3, read.climb, read.bg],
     ['agent bar on page', 3, read.agentBar, read.bg],
     ['focus ring on page', 3, read.ink, read.bg],
@@ -317,12 +277,7 @@ for (const name of themeNames) {
       await pick(page, scheme);
       await pick(page, name);
       await page.locator('[data-map]').scrollIntoViewIfNeeded();
-      // The art ships as a file, so the table is wrong if build-map went stale.
-      const land = await landFill(scheme);
-      expect(land).toBe(tokens.color[scheme].muted.hex.slice(0, 7));
-      const rows = (await sample(page)).map(
-        ([label, need, fg, bg]) => [label, need, fg, bg === LAND ? rgb(land) : bg] satisfies Pair,
-      );
+      const rows = await sample(page);
       const lines = rows.map(
         ([label, need, fg, bg]) =>
           `${ratio(fg, bg) < need ? 'FAIL' : 'ok  '} ${themes[name].padEnd(6)} ${scheme.padEnd(5)} ${label.padEnd(34)} ${ratio(fg, bg).toFixed(2)}:1 (need ${need})`,

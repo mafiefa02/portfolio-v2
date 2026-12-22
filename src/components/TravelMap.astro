@@ -1,12 +1,11 @@
 ---
+import TextArt from './TextArt.astro';
 import { MAP, pctX, pctY } from '../data/geo';
 import { cities, type Place } from '../data/off-the-clock';
+import { landRuns } from '../data/land';
 
-// Dots and labels are HTML over the image, not SVG text: that keeps the labels
-// at a real CSS size on a phone instead of shrinking with the map.
 const at = (city: (typeof cities)[number]) => `left:${pctX(city.lon)}%;top:${pctY(city.lat)}%`;
 
-// Dots land west to east, the way the trips read on the map.
 const westToEast = [...cities].sort((a, b) => a.lon - b.lon);
 const order = (city: (typeof cities)[number]) => `--i:${westToEast.indexOf(city)}`;
 
@@ -49,48 +48,28 @@ function shift(city: (typeof cities)[number]): string {
 
 <figure class="pic map-figure flex max-w-[36rem] flex-col gap-2">
   <div data-map class="relative w-full" style={`aspect-ratio:${MAP.w}/${MAP.h}`}>
-    {/* One file per mode. The hidden one is never fetched, so the swap costs
-        nothing on the mode it is not showing. */}
-    <img
-      src="/indonesia.svg"
-      alt=""
-      width={MAP.w}
-      height={MAP.h}
-      loading="lazy"
-      decoding="async"
-      class="map-art map-art-light size-full"
+    <TextArt
+      class="text-art-fit map-art needs-script"
+      label="Map of Indonesia with a small plane flying between the cities"
+      data-land={landRuns}
     />
-    <img
-      src="/indonesia-dark.svg"
-      alt=""
-      width={MAP.w}
-      height={MAP.h}
-      loading="lazy"
-      decoding="async"
-      class="map-art map-art-dark size-full"
-    />
-    {
-      cities.map((city) => (
-        <span
-          class:list={['map-dot absolute rounded-full', city.home ? 'map-dot-home size-2.5' : 'size-2']}
-          style={`${at(city)};${order(city)}`}
-        />
-      ))
-    }
     <div class="map-labels">
       {
         cities.map((city) => (
-          <span
+          <button
+            type="button"
             data-city
+            data-home={city.home}
+            aria-label={`Fly to ${city.name}${city.home ? ' · home' : ''}`}
             class:list={[
-              'absolute text-[0.8125rem] leading-tight whitespace-nowrap sm:text-xs',
+              'map-city absolute text-[0.8125rem] leading-tight whitespace-nowrap sm:text-xs',
               city.home ? 'font-semibold text-foreground' : 'text-muted-foreground',
             ]}
             style={`${at(city)};${order(city)};transform:${shift(city)}`}
           >
             {city.name}
             {city.home && <span class="font-normal text-muted-foreground"> · home</span>}
-          </span>
+          </button>
         ))
       }
     </div>
@@ -101,6 +80,6 @@ function shift(city: (typeof cities)[number]): string {
   </p>
 
   <figcaption class="font-mono text-xs text-muted-foreground">
-    Natural Earth coastlines, equirectangular projection.
+    <span class="map-hint">Pick a city to fly there. </span>Coastlines from Natural Earth.
   </figcaption>
 </figure>

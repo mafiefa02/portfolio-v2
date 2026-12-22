@@ -4,6 +4,7 @@ import Rows from '../components/Rows.astro';
 import OffTheClock from '../components/OffTheClock.astro';
 import ThemeSwitch from '../components/ThemeSwitch.astro';
 import River from '../components/River.astro';
+import Riverbed from '../components/Riverbed.astro';
 import Loading from '../components/Loading.astro';
 import Contact from '../components/Contact.astro';
 import PicDesign from '../components/pictures/PicDesign.astro';
@@ -92,7 +93,7 @@ const rowSections = (
 
     <River />
 
-    <main class="mx-auto max-w-3xl px-5 pb-16 text-lg [overflow-wrap:anywhere]">
+    <main class="mx-auto max-w-3xl px-5 text-lg [overflow-wrap:anywhere]">
       {
         latest.length > 0 && (
           <section class={sectionGrid} id="writing">
@@ -214,6 +215,8 @@ const rowSections = (
       <Contact class="mt-16 md:mt-24" />
     </main>
 
+    <Riverbed />
+
     {/* After the hero in the DOM, so the hero's button stays the first link to #contact. */}
     <a
       href="#contact"
@@ -233,32 +236,12 @@ const rowSections = (
   // Behind a check so the first-load budget only pays for this one line.
   if ('modelContext' in document) import('../scripts/webmcp');
 
-  // The pinned button only shows while neither the hero's button nor the
-  // contact footer is on screen, so there are never two ways to the same place
-  // in view at once.
-  const float = document.querySelector<HTMLElement>('[data-float-contact]');
-  const anchors = [document.querySelector('header [href="#contact"]'), document.getElementById('contact')];
-  if (float && anchors.every(Boolean)) {
-    const inView = new Map<Element, boolean>();
-    const watch = new IntersectionObserver((entries) => {
-      for (const entry of entries) inView.set(entry.target, entry.isIntersecting);
-      float.toggleAttribute('data-shown', ![...inView.values()].some(Boolean));
-    });
-    for (const anchor of anchors) watch.observe(anchor!);
-  }
-
-  // The hover cards load as the chart nears the screen, so the first visit doesn't
-  // pay for them. Focus scrolls the chart in, so keyboards trigger it too.
-  const climb = document.querySelector('[data-climb]');
-  if (climb) {
-    new IntersectionObserver(
-      (entries, seen) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        seen.disconnect();
-        import('../scripts/valorant');
-      },
-      { rootMargin: '50%' },
-    ).observe(climb);
-  }
+  const main = document.querySelector('main');
+  if (main)
+    new IntersectionObserver((entries, first) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      first.disconnect();
+      import('../scripts/below-river');
+    }).observe(main);
 </script>
 <script src="../scripts/switch.ts"></script>
