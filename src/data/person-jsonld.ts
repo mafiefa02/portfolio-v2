@@ -7,7 +7,7 @@ const person = {
   '@type': 'Person',
   '@id': personId,
   name: profile.name,
-  alternateName: 'Muhammad Afief Abdurrahman',
+  alternateName: profile.fullName,
   jobTitle: 'Full-Stack Engineer',
   description: seo.description,
   url: seo.canonical,
