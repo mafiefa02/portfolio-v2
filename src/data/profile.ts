@@ -36,8 +36,9 @@ export type Project = {
 
 export const profile = {
   name: 'Afief Abdurrahman',
+  fullName: 'Muhammad Afief Abdurrahman',
   tagline: 'I build software with a team of AI agents.',
-  subline: 'Full-stack engineer · Go, TypeScript, Next.js, Kotlin, Swift',
+  subline: 'Full-stack engineer in Indonesia · Go, TypeScript, Next.js, Kotlin, Swift',
   intro:
     'I studied physics, so I treat software like an experiment: change one thing, measure it, keep what holds up. These days I direct AI agents that write most of the code, and I own the decisions, the reviews and the proof that it works.',
   email: 'afief@afiefabd.com',
@@ -50,9 +51,9 @@ export const profile = {
 
 export const seo = {
   canonical: `${SITE}/`,
-  title: 'Afief Abdurrahman, Full-Stack Engineer',
+  title: 'Afief Abdurrahman, Full-Stack Engineer in Indonesia',
   description:
-    'Afief Abdurrahman is a full-stack engineer in Indonesia who builds web and mobile software with a team of AI agents.',
+    'Muhammad Afief Abdurrahman is a full-stack engineer in Indonesia who builds web and mobile apps in Go, Next.js, Kotlin and Swift with a team of AI agents.',
   ogImage: `${SITE}/og.png`,
   ogImageAlt: 'Afief Abdurrahman, I build software with a team of AI agents.',
   // The token hex is #rrggbbaa; the colour is opaque, so the alpha byte goes.

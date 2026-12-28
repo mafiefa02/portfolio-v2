@@ -1,6 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { profile } from '../src/data/profile.ts';
 import { SITE } from '../src/data/site.ts';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -47,6 +48,13 @@ async function checkPage(path: string, fail: (message: string) => void) {
   if (!description) fail('no meta description');
   else if (description.length < 50 || description.length > 160)
     fail(`meta description is ${description.length} chars, want 50-160`);
+
+  // Google reports a searched word as missing when only the JSON-LD has it.
+  if (url === HOME) {
+    if (!description?.includes(profile.fullName)) fail(`meta description does not say ${profile.fullName}`);
+    const body = html.slice(html.indexOf('<body')).replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '');
+    if (!body.replace(/<[^>]*>/g, '').includes(profile.fullName)) fail(`visible text does not say ${profile.fullName}`);
+  }
 
   const canonical = links.find((l) => l.rel === 'canonical')?.href;
   if (canonical !== url) fail(`canonical is ${canonical ?? 'missing'}, want ${url}`);
