@@ -2,9 +2,10 @@
 type State = 'c' | 'p' | 'a';
 const boards = [
   { id: 'en', label: 'EN', name: 'English', guess: 'SLATE', marks: 'apapa', answer: 'LIGHT' },
-  { id: 'id', label: 'ID', name: 'Indonesian', guess: 'MINUM', marks: 'aapaa', answer: 'MAKAN' },
+  { id: 'id', label: 'ID', name: 'Indonesian', guess: 'MINUM', marks: 'capaa', answer: 'MAKAN' },
   { id: 'su', label: 'SU', name: 'Sundanese', guess: 'HUJAN', marks: 'caaca', answer: 'HAYAM' },
   { id: 'jv', label: 'JV', name: 'Javanese', guess: 'SEGER', marks: 'aapaa', answer: 'LUNGA' },
+  { id: 'af', label: 'AF', name: 'Afrikaans', guess: 'GROEN', marks: 'accaa', answer: 'BROOD' },
 ] as const;
 const tone: Record<State, string> = {
   c: 'bg-primary text-primary-foreground border-transparent',

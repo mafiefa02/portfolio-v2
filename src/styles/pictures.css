@@ -152,7 +152,8 @@
 .pic-wordle:has([value='en']:checked) [data-lang='en'],
 .pic-wordle:has([value='id']:checked) [data-lang='id'],
 .pic-wordle:has([value='su']:checked) [data-lang='su'],
-.pic-wordle:has([value='jv']:checked) [data-lang='jv'] {
+.pic-wordle:has([value='jv']:checked) [data-lang='jv'],
+.pic-wordle:has([value='af']:checked) [data-lang='af'] {
   display: flex;
 }
 .pw-tile {
